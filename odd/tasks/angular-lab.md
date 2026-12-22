@@ -60,4 +60,5 @@ Branches: `feat/design` → `feat/foundation` → `feat/first-lesson` (one slice
 - L15 (owner request, verbatim): "Ok i just want to add another one that is pretty common about eventLoop i know is javascript but still is important in the interviews!".
 - L16: Placement decided by the owner: inside Async data, as "The event loop: what runs first?", first lesson of that topic. The home map keeps three groups of three topics. Its demo: predict the order, run real code, watch the loop drain the microtask queue between macrotasks.
 - L17 (owner feedback, verbatim): "I feel it can be tricky explain it in only one lesson". The event loop became a three-lesson series: order (what runs first), then await, then long tasks. Titles are the owner's to change.
+- L18 (owner feedback, verbatim): "but do not add it in the end adjust where it belongs". The series now sits after "Which response wins the race?", the topic's opening lesson, and before the failures and streams lessons; the plan table shows the same order.
 - L14: The owner paused the L12 layout fix ("Do not change nothing only show the list") and wants to review the whole lesson plan first. The fix stays unapplied.
