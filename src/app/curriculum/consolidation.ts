@@ -23,7 +23,14 @@ export const CONSOLIDATION: Level = {
                   (m) => m.WhenShouldOneComponentBecomeTwo,
                 ),
             },
-            { slug: 'style-it-from-the-outside', title: 'Style it from the outside' },
+            {
+              slug: 'style-it-from-the-outside',
+              title: 'Style it from the outside',
+              load: () =>
+                import('../lessons/style-it-from-the-outside/style-it-from-the-outside').then(
+                  (m) => m.StyleItFromTheOutside,
+                ),
+            },
           ],
         },
         {

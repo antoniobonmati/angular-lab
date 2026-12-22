@@ -1,0 +1,155 @@
+<app-experiment
+  question="How many tags get the thick border?"
+  [choices]="[0, 1, 3]"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p class="intro">
+      Every page of an app uses <code>app-tag</code> for its labels. This page wants a thick border
+      on its three tags, so its styles target the <code>.label</code> inside each tag.
+    </p>
+    <label class="switch">
+      <input
+        #variableBox
+        type="checkbox"
+        [checked]="variable()"
+        (change)="setVariable(variableBox.checked)"
+      />
+      Use a CSS variable that the tag offers
+    </label>
+  </div>
+
+  <div stage>
+    <div class="demo" #demo>
+      @if (!drawn()) {
+        <app-tag>Paid</app-tag>&ngsp;<app-tag>Packed</app-tag>&ngsp;<app-tag>Late</app-tag>
+      } @else if (variable()) {
+        <app-tags-variable />
+      } @else {
+        <app-tags-inner-rule />
+      }
+    </div>
+    <p class="note">
+      Real components and real styles. “Run it” draws the page and asks the browser how wide each
+      border is.
+    </p>
+  </div>
+
+  @if (result(); as result) {
+    <div class="answer">
+      <h2>
+        @if (result.guess === result.count) {
+          Right: {{ result.count }}.
+        } @else {
+          You said {{ result.guess }}. It is {{ result.count }}.
+        }
+      </h2>
+      @if (variable()) {
+        <p>
+          The page sets <code>--tag-edge</code> on <code>app-tag</code>, an element of its own
+          template. CSS variables are inherited, so the label inside reads the value.
+        </p>
+      } @else {
+        <p>
+          Angular keeps a component’s styles to the elements of its own template. The
+          <code>.label</code> is in the tag’s template, not the page’s, so the page’s rule matches
+          nothing.
+        </p>
+        <p>Now turn the switch on and predict again.</p>
+      }
+    </div>
+  }
+</app-experiment>
+
+<section class="code" aria-labelledby="code-title">
+  <h2 id="code-title">The code behind it</h2>
+  <app-code-sample [code]="tagCode" mark="var(--tag-edge, 1px)" />
+  <div class="pair">
+    <div>
+      <h3>The problem: reaching inside</h3>
+      <app-code-sample [code]="innerCode" mark="app-tag .label" />
+    </div>
+    <div>
+      <h3>The fix: set the variable</h3>
+      <app-code-sample [code]="variableCode" mark="--tag-edge: 4px;" />
+    </div>
+  </div>
+</section>
+
+<section class="depth">
+  <h2>In depth</h2>
+  <div>
+    <section>
+      <h3>How the scoping works</h3>
+      <p>
+        By default Angular adds an attribute to the elements of each template and to the component’s
+        CSS selectors. Your rule only matches elements that carry your component’s attribute.
+      </p>
+      <p>
+        <code>app-tag</code> itself is in your template, so you may style it: its margin, its width,
+        its place in your layout.
+      </p>
+    </section>
+
+    <section>
+      <h3>What gets in anyway</h3>
+      <p>
+        Inherited properties, such as <code>color</code> and <code>font-size</code>, pass from
+        <code>app-tag</code> to the text inside unless the tag sets its own.
+      </p>
+      <p>
+        Rules in the global stylesheet are not scoped, so they reach inside every component. The
+        component’s own rule often still wins, because its attribute makes it more specific.
+      </p>
+    </section>
+
+    <section>
+      <h3>A variant with a name</h3>
+      <p>
+        A variable suits a value, such as a width or a colour. When the tag has a second look with a
+        meaning, give it an input and put a class on its own element.
+      </p>
+      <app-code-sample [code]="variantCode" />
+    </section>
+
+    <section>
+      <h3>Forcing your way in</h3>
+      <p>
+        <code>::ng-deep</code> turns the scoping off for everything after it. A rule that starts
+        with it applies to the whole app; <code>:host</code> in front keeps it under your component.
+        <code>ViewEncapsulation.None</code> does the same to a whole stylesheet.
+      </p>
+      <app-code-sample [code]="deepCode" />
+      <p>
+        Your CSS then depends on markup that belongs to the tag. A change inside the tag can break
+        your page without any error.
+      </p>
+    </section>
+
+    <section>
+      <h3>When to just change the tag</h3>
+      <p>
+        If every page wants the new look, edit the tag’s own CSS. Add a variable or an input when a
+        second page really needs something different.
+      </p>
+    </section>
+  </div>
+</section>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own project, create a <code>Score</code> component that shows its content, with its
+      own font size. Put three on a page. Make the first one bigger from the page’s styles, without
+      <code>::ng-deep</code>.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    Only the first score is bigger, and the other two look as before.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="scoreCode" mark="var(--score-size, 1rem)" />
+    <app-code-sample [code]="scoresCode" mark="--score-size: 2rem;" />
+  </ng-container>
+</app-build-it>
