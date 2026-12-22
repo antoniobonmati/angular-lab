@@ -1,5 +1,8 @@
 @if (current(); as current) {
   <header>
+    <p>
+      <a [routerLink]="['/learn', current.level.slug]">{{ current.level.title }}</a>
+    </p>
     <p>{{ current.topic.title }}, lesson {{ current.number }}</p>
     <h1 tabindex="-1">{{ current.lesson.title }}</h1>
   </header>

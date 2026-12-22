@@ -1,7 +1,7 @@
 # Angular Lab
 
-Public, free website that teaches Angular 22 in depth: predict, run, watch, understand.
-Branches: `feat/design` → `feat/foundation` → `feat/first-lesson` (one slice each) · Delivery: one reviewed slice at a time, `ask-on-risk` · Test runner: Vitest through `ng test`, Playwright for browser journeys.
+Public, free website that takes a visitor from beginner to expert in Angular 22, in three levels: predict, run, watch, understand.
+Branches: `feat/design` → `feat/foundation` → `feat/first-lesson` → `feat/three-levels` (one slice each) · Delivery: one reviewed slice at a time, `ask-on-risk` · Test runner: Vitest through `ng test`, Playwright for browser journeys.
 
 ## Specs
 
@@ -24,13 +24,30 @@ Branches: `feat/design` → `feat/foundation` → `feat/first-lesson` (one slice
 - S17 (lesson flow, from `01-injector-map.html`): choose where the store is provided, predict 1, 2 or 3, run, see the tree with the traced lookups, read why, then press "Add item" and see which numbers move together. Changing a provider asks for a new prediction.
 - S18 (depth): the lesson also explains lookup order, creation on first request, how long each instance lives, when two instances are a bug and when they are what you want. Every technical claim is checked against the installed Angular source or a test.
 - S19 (saved progress): a lesson counts as done after its first run. Done lessons show on the home page and in the lesson list after a reload. If storage is unavailable, lessons still work.
+- S20: "I want to add 3 layers first steps, consolidation and the one we have deep knowlege. Each one as the one we have with his own syllabus. The goal here is to go from begginer to an expert with Angular to build incredible stuff".
+- S21 (syllabus, approved by the owner): each level has nine topics in three groups and its own final project. First steps has 29 lessons, Consolidation 30, Deep knowledge 45: its 36 plus the nine additions approved earlier, all of which stay in Deep knowledge. The titles live in `src/app/curriculum.ts`.
+- S22 (starting point, chosen by the owner): "Basic HTML, CSS and JavaScript". First steps starts at Angular and teaches only the TypeScript it needs.
+- S23 (navigation, chosen by the owner): "Home shows the levels, each has its page". Home keeps the opening question; each level page has its own topic map. Technical decision: a level lives at `/learn/:level`, and lesson addresses stay `/learn/:topic/:lesson`, so topic and lesson slugs are unique across levels.
+- S24 (order): "first step by step but finished the one we had almost complete as guide". The written lesson is finished first and is the guide for the others; then First steps, topic by topic.
 
 ## Tasks
+
+In the order they are done; IDs are stable.
 
 - [x] T1 (S7, S12) Three design directions, each with home and lesson. Route: parent inline. Commit: `docs: add three design directions`.
 - [x] T2 (S1, S7, S10, S13-S15) Angular workspace, prerendering, design tokens, shell, theme, home page with the opening question and the topic map, view transitions, tests. Route: gentle-ai-worker. Commit: `feat: add the site foundation with home page, themes and tests`.
 - [x] T3 (S9, S11, S15-S19) Lesson page, predict/run/explain, injector tree, code viewer, saved progress, and the first Providers lesson on top of them. Route: gentle-ai-worker. Commit: `feat: add the lesson page and the first providers lesson`.
-- [ ] T4 (S2, S3) The remaining four Providers lessons. Waits for the owner to approve the lesson format from T3.
+- [x] T15 (S20-S23) Three levels: registry, level pages, home and lesson navigation. Route: parent inline. Commit: `feat: organize the curriculum in three levels`.
+- [x] T16 (S24) Finish the guide lesson: its text uses the desktop width (L12). Route: parent inline. Commit: `fix: use the desktop width below the lesson's code`.
+- [ ] T17 (S22, S24) First steps: Your first component, Templates, TypeScript you need.
+- [ ] T18 (S22, S24) First steps: First signals, Components that talk, Your first service.
+- [ ] T19 (S22, S24) First steps: Your first pages, Your first form, Your first data.
+- [ ] T20 (S21) First steps final project.
+- [ ] T21 (S21) Consolidation: Component design, State, Forms people finish.
+- [ ] T22 (S21) Consolidation: Navigation, Working with a server, RxJS you need.
+- [ ] T23 (S21) Consolidation: Interfaces for everyone, First tests, A real project.
+- [ ] T24 (S21) Consolidation final project.
+- [ ] T4 (S2, S3) The remaining four Providers lessons.
 - [ ] T5 (S2, S3) Dependency injection module.
 - [ ] T6 (S2, S4) Routing module, including stores shared through a parent route.
 - [ ] T7 (S2) Signals module.
@@ -39,7 +56,7 @@ Branches: `feat/design` → `feat/foundation` → `feat/first-lesson` (one slice
 - [ ] T10 (S5) Signal Forms module.
 - [ ] T11 (S2) Performance and rendering module.
 - [ ] T12 (S2) Testing module.
-- [ ] T13 (S8) Capstone.
+- [ ] T13 (S8) Deep knowledge final project.
 - [ ] T14 (S6) Deploy. Needs the owner's Vercel account and explicit permission to publish.
 
 ## Log
@@ -62,3 +79,8 @@ Branches: `feat/design` → `feat/foundation` → `feat/first-lesson` (one slice
 - L17 (owner feedback, verbatim): "I feel it can be tricky explain it in only one lesson". The event loop became a three-lesson series: order (what runs first), then await, then long tasks. Titles are the owner's to change.
 - L18 (owner feedback, verbatim): "but do not add it in the end adjust where it belongs". The series now sits after "Which response wins the race?", the topic's opening lesson, and before the failures and streams lessons; the plan table shows the same order.
 - L14: The owner paused the L12 layout fix ("Do not change nothing only show the list") and wants to review the whole lesson plan first. The fix stays unapplied.
+- L19 (owner request, verbatim): "I want to augment the scope. I want to add 3 layers first steps, consolidation and the one we have deep knowlege. Each one as the one we have with his own syllabus. The goal here is to go from begginer to an expert with Angular to build incredible stuff"
+- L20 (owner answers, verbatim) to the proposed syllabus: "Yes, but keep the ★ lessons in Deep knowledge"; "Basic HTML, CSS and JavaScript"; "Home shows the levels, each has its page"; "first step by step but finished the one we had almost complete as guide". The ★ lessons were five of the nine additions, which had been proposed for Consolidation.
+- L21: The plan is reviewed, so the L14 pause ends. "The one we had almost complete" is read as the lesson "One service, how many instances?", whose only open item is L12.
+- L22: T15 and T16 checked by the parent on Node 24.22.3: 40 unit tests, 6 prerendered routes, 46 Playwright tests at 390 and 1440 px; ESLint clean. Seen in screenshots: home, First steps and the guide lesson, light at 1440 px and dark at 390 px. "In depth" reads in two columns on desktop, so "A new parameter is not a new component" moved before "How long each instance lives" to even them out; the lesson list uses the width too. A level page shows topics and their questions, not lesson titles, as the home map did. Not checked: screen readers, Safari, Firefox, real phones.
+- L23: Next step: the owner reviews this slice; then T17.

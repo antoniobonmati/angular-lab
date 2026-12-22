@@ -28,6 +28,29 @@ test('home has no horizontal overflow', async ({ page }) => {
   expect(await overflow()).toBeLessThanOrEqual(0);
 });
 
+test('each level card holds all its text', async ({ page }) => {
+  await page.goto('/');
+  const cards = page.getByRole('region', { name: 'Levels' }).getByRole('listitem');
+  await expect(cards).toHaveCount(3);
+  for (const card of await cards.all()) {
+    const box = (await card.boundingBox())!;
+    const text = (await card.locator('small').boundingBox())!;
+    expect(text.y + text.height).toBeLessThan(box.y + box.height);
+  }
+});
+
+for (const level of ['first-steps', 'consolidation', 'deep-knowledge']) {
+  test(`the ${level} page has no horizontal overflow`, async ({ page }) => {
+    await page.goto(`/learn/${level}`);
+    await expect(page.getByRole('region', { name: 'Topics' })).toBeVisible();
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      ),
+    ).toBeLessThanOrEqual(0);
+  });
+}
+
 test('theme persists after reload with no wrong-theme first paint', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'light' });
   await page.goto('/');
@@ -85,25 +108,38 @@ test('an unknown URL inside the app shows the not-found page and focuses its hea
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
 
-  test('the topic list is readable', async ({ page }) => {
+  test('the home page links the three levels, in order', async ({ page }) => {
     await page.goto('/');
-    const topics = page.getByRole('region', { name: 'Topics' });
-    for (const title of [
-      'Signals',
-      'Components',
-      'Signal Forms',
-      'Dependency injection',
-      'Providers',
-      'Routing',
-      'Async data',
-      'Performance',
-      'Testing',
-      'Final project',
-    ]) {
-      await expect(topics.getByText(title, { exact: true })).toBeVisible();
-    }
-    await expect(topics.getByText('Coming soon')).toHaveCount(9);
-    await expect(topics.getByRole('link')).toHaveText(['Providers']);
-    await expect(topics.locator('a, button, [tabindex]')).toHaveCount(1);
+    const levels = page.getByRole('region', { name: 'Levels' });
+
+    await expect(levels.getByRole('link')).toHaveText([
+      'First steps',
+      'Consolidation',
+      'Deep knowledge',
+    ]);
+    await expect(levels.getByText('29 lessons, coming soon')).toBeVisible();
+    await expect(levels.getByText('30 lessons, coming soon')).toBeVisible();
+    await expect(levels.getByText('0 of 45 lessons done')).toBeVisible();
   });
+
+  for (const { name, first, links } of [
+    { name: 'First steps', first: 'Your first component', links: [] },
+    { name: 'Consolidation', first: 'Component design', links: [] },
+    { name: 'Deep knowledge', first: 'Signals', links: ['Providers'] },
+  ]) {
+    test(`${name} has its own readable topic list`, async ({ page }) => {
+      await page.goto('/');
+      await page.getByRole('link', { name }).click();
+
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(name);
+      await expect(page).toHaveTitle(`${name} · Angular Lab`);
+      const topics = page.getByRole('region', { name: 'Topics' });
+      await expect(topics.locator('strong')).toHaveCount(10);
+      await expect(topics.locator('strong').first()).toHaveText(first);
+      await expect(topics.locator('strong').last()).toHaveText('Final project');
+      await expect(topics.getByText('Coming soon')).toHaveCount(10 - links.length);
+      await expect(topics.getByRole('link')).toHaveText(links);
+      await expect(topics.locator('a, button, [tabindex]')).toHaveCount(links.length);
+    });
+  }
 });

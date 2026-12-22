@@ -1,21 +1,20 @@
 import { Component } from '@angular/core';
-import { CURRICULUM, FINAL_PROJECT } from '../curriculum';
+import { LevelList } from './level-list';
 import { OpeningQuestion } from './opening-question';
-import { TopicTree } from './topic-tree';
 
 @Component({
   selector: 'app-home-page',
-  imports: [OpeningQuestion, TopicTree],
+  imports: [LevelList, OpeningQuestion],
   template: `
     <app-opening-question />
     <div class="intro">
-      <h2>See what Angular does with your code</h2>
+      <h2>From your first component to expert</h2>
       <p>
         Predict the result, run it, and watch the answer appear on a live diagram. Free, no account.
         Your progress stays in this browser.
       </p>
     </div>
-    <app-topic-tree [groups]="groups" [finalProject]="finalProject" />
+    <app-level-list />
   `,
   styles: `
     :host {
@@ -57,7 +56,4 @@ import { TopicTree } from './topic-tree';
     }
   `,
 })
-export class HomePage {
-  protected readonly groups = CURRICULUM;
-  protected readonly finalProject = FINAL_PROJECT;
-}
+export class HomePage {}

@@ -137,7 +137,10 @@ test('the lookup lines follow the boxes, and appear at once with reduced motion'
 
 test('progress shows on the home page and the lesson after a reload', async ({ page }) => {
   await page.goto('/');
+  const levels = page.getByRole('region', { name: 'Levels' });
   const topics = page.getByRole('region', { name: 'Topics' });
+  await expect(levels.getByText('0 of 45 lessons done')).toBeVisible();
+  await levels.getByRole('link', { name: 'Deep knowledge' }).click();
   await expect(topics.getByText('0 of 5 lessons done')).toBeVisible();
   await topics.getByRole('link', { name: 'Providers' }).click();
 
@@ -148,8 +151,10 @@ test('progress shows on the home page and the lesson after a reload', async ({ p
 
   await page.reload();
   await expect(lessons.getByText('Done', { exact: true })).toBeVisible();
-  await page.goto('/');
+  await page.getByRole('main').getByRole('link', { name: 'Deep knowledge' }).click();
   await expect(topics.getByText('1 of 5 lessons done')).toBeVisible();
+  await page.goto('/');
+  await expect(levels.getByText('1 of 45 lessons done')).toBeVisible();
 });
 
 test('the lesson list links only the written lesson', async ({ page }) => {
@@ -162,7 +167,11 @@ test('the lesson list links only the written lesson', async ({ page }) => {
   await expect(lessons.locator('button, [tabindex]')).toHaveCount(0);
 });
 
-for (const url of ['/learn/providers/when-an-instance-dies', '/learn/routing/how-many-instances']) {
+for (const url of [
+  '/learn/providers/when-an-instance-dies',
+  '/learn/routing/how-many-instances',
+  '/learn/no-such-level',
+]) {
   test(`${url} shows the not-found page`, async ({ page }) => {
     const response = await page.goto(url, { waitUntil: 'networkidle' });
 

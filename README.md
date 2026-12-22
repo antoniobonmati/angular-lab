@@ -1,12 +1,19 @@
 # Angular Lab
 
-A free, public website that teaches Angular 22 in depth: you guess what Angular will do, then see
-the answer.
+A free, public website that teaches Angular 22 from beginner to expert: you guess what Angular will
+do, then see the answer.
 
-The site currently has a home page with an opening question and the map of topics, a light and a
-dark theme, a not-found page and one lesson, "One service, how many instances?" in Providers. Every
-other topic says "Coming soon". A lesson counts as done after its first run; that is remembered in
-the browser's `localStorage`, and lessons still work without it.
+There are three levels, each with nine topics and its own final project:
+
+| Level          | For somebody who                       | Lessons |
+| -------------- | -------------------------------------- | ------- |
+| First steps    | knows basic HTML, CSS and JavaScript   | 29      |
+| Consolidation  | can build a page and wants a whole app | 30      |
+| Deep knowledge | ships apps and wants to know why       | 45      |
+
+One lesson is written so far, "One service, how many instances?" in Deep knowledge, Providers. It is
+the guide for the others. Every other topic says "Coming soon". A lesson counts as done after its
+first run; that is remembered in the browser's `localStorage`, and lessons still work without it.
 
 ## Setup
 
@@ -30,9 +37,10 @@ npx playwright install chromium
 
 ## Hosting
 
-The build is static files. `index.html` is the home page, each written lesson has its own
-`learn/<topic>/<lesson>/index.html`, and `404/index.html` is the not-found page:
-the host must serve the latter, with status 404, for any URL that has no file.
+The build is static files. `index.html` is the home page. Each level has its own
+`learn/<level>/index.html`, and each written lesson its own `learn/<topic>/<lesson>/index.html`.
+`404/index.html` is the not-found page: the host must serve it, with status 404, for any URL that
+has no file.
 
 ## Structure
 
@@ -42,13 +50,14 @@ src/
   styles.css             design tokens and global styles
   app/
     app.ts, app.html     shell: skip link, header, main; focus after navigation
-    app.routes.ts        "/", "/learn/:topic/:lesson" and the not-found page
-    curriculum.ts        the only list of topics and lessons
+    app.routes.ts        "/", "/learn/:level", "/learn/:topic/:lesson", not found
+    curriculum.ts        the only list of levels, topics and lessons
     progress.ts          done lessons, saved in this browser
     theme.ts             device theme, until the visitor chooses
-    home/                opening question and topic tree
+    home/                opening question and the three levels
+    level/               level page and its topic tree
     lesson/              lesson page and the pieces lessons are built from
-      lesson-page        breadcrumb, heading, lesson body, lessons of the topic
+      lesson-page        link to the level, heading, lesson body, lessons of the topic
       experiment         predict, run, answer
       injector-tree      lines between boxes, and traced lookups
       code-sample        code with one piece marked
@@ -72,7 +81,7 @@ odd/tasks/angular-lab.md the specification
    load: () => import('./lessons/my-lesson/my-lesson').then((m) => m.MyLesson),
    ```
 
-   That is what makes it available: its page is prerendered, and the home page and the lesson list
+   That is what makes it available: its page is prerendered, and the level page and the lesson list
    link to it. Without `load` it says "Coming soon".
 
 4. Update the list of written lessons in `curriculum.spec.ts`.

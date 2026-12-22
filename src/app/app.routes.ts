@@ -1,11 +1,16 @@
 import { Type } from '@angular/core';
 import { CanMatchFn, ResolveFn, Route, Routes } from '@angular/router';
-import { findLesson } from './curriculum';
+import { findLesson, findLevel } from './curriculum';
 
 const notFound: Route = {
   title: 'Page not found · Angular Lab',
   loadComponent: () => import('./not-found-page').then((m) => m.NotFoundPage),
 };
+
+const levelExists: CanMatchFn = (_route, [, level]) => !!findLevel(level?.path ?? '');
+
+const levelTitle: ResolveFn<string> = ({ params }) =>
+  `${findLevel(params['level'])?.title} · Angular Lab`;
 
 // Unless the lesson is written, the lesson route does not match and "**" answers.
 const lessonIsWritten: CanMatchFn = (_route, [, topic, lesson]) =>
@@ -22,6 +27,12 @@ export const routes: Routes = [
     path: '',
     title: 'Angular Lab',
     loadComponent: () => import('./home/home-page').then((m) => m.HomePage),
+  },
+  {
+    path: 'learn/:level',
+    canMatch: [levelExists],
+    title: levelTitle,
+    loadComponent: () => import('./level/level-page').then((m) => m.LevelPage),
   },
   {
     path: 'learn/:topic/:lesson',
