@@ -1,0 +1,25 @@
+:host {
+  display: grid;
+  gap: 8px;
+  padding: 14px;
+  border: 2px solid var(--line);
+  border-radius: 14px;
+}
+
+small {
+  color: var(--soft);
+}
+
+ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+li {
+  padding: 6px 16px;
+  border: 2px solid var(--one);
+  border-radius: 99px;
+  color: var(--one);
+  font-weight: 700;
+}

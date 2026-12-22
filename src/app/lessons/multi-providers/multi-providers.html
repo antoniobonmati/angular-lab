@@ -1,0 +1,93 @@
+<app-experiment
+  question="How many formats does the report screen get?"
+  [choices]="[1, 2, 3]"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p>
+      The app registers CSV and JSON for the <b>EXPORT_FORMATS</b> token. The report screen
+      registers PDF. All three lines say <b>multi: true</b>.
+    </p>
+    <label>
+      <input #app type="checkbox" [checked]="inApp()" (change)="moveLine(app.checked)" />
+      Register PDF in the app instead
+    </label>
+  </div>
+
+  <div stage>
+    @if (asked()) {
+      @if (inApp()) {
+        <app-demo-app-all #demo />
+      } @else {
+        <app-demo-app #demo />
+      }
+      <p class="note">The demo’s outer component plays the app.</p>
+    } @else {
+      <ul>
+        <li>The app registers CSV and JSON{{ inApp() ? ' and PDF' : '' }}</li>
+        <li>The report screen {{ inApp() ? 'registers nothing' : 'registers PDF' }}</li>
+      </ul>
+    }
+  </div>
+
+  @if (asked(); as asked) {
+    @if (count(); as count) {
+      <div class="answer">
+        <h2>
+          @if (asked.guess === count) {
+            Right: {{ count }}.
+          } @else {
+            You said {{ asked.guess }}. The screen got {{ count }}.
+          }
+        </h2>
+        @if (inApp()) {
+          <p>
+            All three are in one injector, so they make one array, in the order of the provider
+            lines.
+          </p>
+        } @else {
+          <p>
+            <code>multi: true</code> gathers the values of <em>one</em> injector. The search stops
+            at the first injector that has the token, here the screen’s, and returns its array. The
+            app is never asked for CSV or JSON.
+          </p>
+        }
+      </div>
+    }
+  }
+</app-experiment>
+
+<section class="code" aria-labelledby="code-title">
+  <h2 id="code-title">The code behind it</h2>
+  <div>
+    <app-code-sample [code]="appCode()" [mark]="pdfLine" />
+    <app-code-sample [code]="screenCode()" [mark]="pdfLine" />
+  </div>
+</section>
+
+<app-in-depth />
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own project, register “Home” and “Help” in <code>app.config.ts</code> as multi
+      providers of a <code>MENU_LINKS</code> token, and make a <code>Menu</code> component that
+      lists them. Then make an <code>AdminMenu</code> that shows the same <code>Menu</code> with
+      “Users” added.
+    </p>
+    <ol>
+      <li>First try a multi provider for “Users” in <code>AdminMenu</code> and look.</li>
+      <li>Then make it add to the app’s list instead of hiding it.</li>
+    </ol>
+  </ng-container>
+  <ng-container done-when>
+    The main menu shows Home and Help. The admin menu shows Home, Help and Users. After step 1 it
+    showed Users only.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="linksCode" />
+    <app-code-sample [code]="menuCode" />
+    <app-code-sample [code]="adminCode" [mark]="solutionLine" />
+  </ng-container>
+</app-build-it>

@@ -125,7 +125,12 @@ export const DEEP_KNOWLEDGE: Level = {
               load: () =>
                 import('../lessons/swap-the-class/swap-the-class').then((m) => m.SwapTheClass),
             },
-            { slug: 'multi-providers', title: 'Many values, one token' },
+            {
+              slug: 'multi-providers',
+              title: 'Many values, one token',
+              load: () =>
+                import('../lessons/multi-providers/multi-providers').then((m) => m.MultiProviders),
+            },
           ],
         },
         {
