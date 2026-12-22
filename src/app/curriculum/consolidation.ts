@@ -54,7 +54,14 @@ export const CONSOLIDATION: Level = {
                   (m) => m.DeriveItDontCopyIt,
                 ),
             },
-            { slug: 'change-one-item-in-a-list', title: 'Change one item in a list' },
+            {
+              slug: 'change-one-item-in-a-list',
+              title: 'Change one item in a list',
+              load: () =>
+                import('../lessons/change-one-item-in-a-list/change-one-item-in-a-list').then(
+                  (m) => m.ChangeOneItemInAList,
+                ),
+            },
           ],
         },
         {
