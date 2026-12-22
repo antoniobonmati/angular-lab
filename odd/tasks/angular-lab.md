@@ -35,7 +35,7 @@ Branches: `feat/design` → `feat/foundation` → `feat/first-lesson` (one slice
 - [ ] T6 (S2, S4) Routing module, including stores shared through a parent route.
 - [ ] T7 (S2) Signals module.
 - [ ] T8 (S2) Components module.
-- [ ] T9 (S2, S6, S9) Demo API and async data module, including "The event loop: what runs first?".
+- [ ] T9 (S2, S6, S9) Demo API and async data module, including the event loop series: "The event loop: what runs first?", "What does await really do?", "Why does one slow task freeze the page?".
 - [ ] T10 (S5) Signal Forms module.
 - [ ] T11 (S2) Performance and rendering module.
 - [ ] T12 (S2) Testing module.
@@ -59,4 +59,5 @@ Branches: `feat/design` → `feat/foundation` → `feat/first-lesson` (one slice
 - L13 (owner request, verbatim): "can you tell me the other 32 lessons prepared so i might think another". The full registry list goes to the owner; they may replace any title.
 - L15 (owner request, verbatim): "Ok i just want to add another one that is pretty common about eventLoop i know is javascript but still is important in the interviews!".
 - L16: Placement decided by the owner: inside Async data, as "The event loop: what runs first?", first lesson of that topic. The home map keeps three groups of three topics. Its demo: predict the order, run real code, watch the loop drain the microtask queue between macrotasks.
+- L17 (owner feedback, verbatim): "I feel it can be tricky explain it in only one lesson". The event loop became a three-lesson series: order (what runs first), then await, then long tasks. Titles are the owner's to change.
 - L14: The owner paused the L12 layout fix ("Do not change nothing only show the list") and wants to review the whole lesson plan first. The fix stays unapplied.

@@ -148,6 +148,8 @@ export const CURRICULUM: readonly TopicGroup[] = [
         question: 'Which response wins the race?',
         lessons: [
           { slug: 'event-loop-what-runs-first', title: 'The event loop: what runs first?' },
+          { slug: 'what-await-really-does', title: 'What does await really do?' },
+          { slug: 'one-long-task-freezes', title: 'Why does one slow task freeze the page?' },
           { slug: 'which-response-wins', title: 'Which response wins the race?' },
           {
             slug: 'failures-in-one-place',
