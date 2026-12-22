@@ -1,0 +1,142 @@
+<app-experiment
+  question="You press Details on the first order. How many orders show their details?"
+  [choices]="[1, 2, 3]"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p class="intro">
+      An orders page began with one order and one <code>open</code> signal. Now it lists three
+      orders, each with a Details button, and it is still one component.
+    </p>
+    <label class="switch">
+      <input #splitBox type="checkbox" [checked]="split()" (change)="setSplit(splitBox.checked)" />
+      Give each order its own component
+    </label>
+  </div>
+
+  <div stage>
+    <div class="demo" #demo [attr.inert]="result() ? null : ''">
+      @for (current of [round()]; track current) {
+        @if (split()) {
+          <app-orders-in-rows />
+        } @else {
+          <app-orders-together />
+        }
+      }
+    </div>
+    <p class="note">
+      This is the real component. “Run it” draws it again and presses the first Details button for
+      you.
+    </p>
+  </div>
+
+  @if (result(); as result) {
+    <div class="answer">
+      <h2>
+        @if (result.guess === result.count) {
+          Right: {{ result.count }}.
+        } @else {
+          You said {{ result.guess }}. It is {{ result.count }}.
+        }
+      </h2>
+      @if (split()) {
+        <p>
+          Each <code>OrderRow</code> is its own component instance, with its own
+          <code>open</code> signal. Only the row you press changes.
+        </p>
+        <p>Press the other Details buttons: each row remembers its own.</p>
+      } @else {
+        <p>
+          One component has one <code>open</code> signal, and all three orders read it. So they open
+          together.
+        </p>
+        <p>Now turn the switch on and predict again.</p>
+      }
+    </div>
+  }
+</app-experiment>
+
+<section class="code" aria-labelledby="code-title">
+  <h2 id="code-title">The code behind it</h2>
+  <div class="pair">
+    <div>
+      <h3>The problem: one component</h3>
+      <app-code-sample [code]="togetherCode" mark="readonly open = signal(false);" />
+    </div>
+    <div>
+      <h3>The fix: a component for one row</h3>
+      <app-code-sample [code]="rowsCode" mark="readonly open = signal(false);" />
+    </div>
+  </div>
+</section>
+
+<section class="depth">
+  <h2>In depth</h2>
+  <div>
+    <section>
+      <h3>Signs that it is time</h3>
+      <ul>
+        <li>A piece of the page has its own state: open, editing, a draft.</li>
+        <li>The same markup appears in a second place.</li>
+        <li>You need the word “and” to say what the component does.</li>
+      </ul>
+      <p>
+        Angular’s best practices say it in one line: keep components small and focused on a single
+        responsibility.
+      </p>
+    </section>
+
+    <section>
+      <h3>When one component is enough</h3>
+      <p>
+        A long template with no state of its own is still one thing. And if only one order may be
+        open at a time, one signal in the list is the simple answer: remember which one.
+      </p>
+      <app-code-sample [code]="openIdCode" />
+      <p>
+        Once a row also needs to be edited, to keep a draft and to show that it is saving, the list
+        holds many things about each row. That row is a component.
+      </p>
+    </section>
+
+    <section>
+      <h3>What the split costs</h3>
+      <p>
+        The child cannot see the parent’s fields. Data goes down through <code>input()</code> and
+        events come back through <code>output()</code>. If the new component needs a long list of
+        both, you probably cut in the wrong place.
+      </p>
+    </section>
+
+    <section>
+      <h3>A row’s state follows <code>track</code></h3>
+      <p>
+        With <code>track order.id</code>, each row component stays with its order when the list is
+        reordered, open or closed. With <code>track $index</code> it stays in its position, so
+        another order appears open.
+      </p>
+      <p>
+        A row that leaves the list loses its state. Keep what must survive in the parent or in a
+        service.
+      </p>
+    </section>
+  </div>
+</section>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own project, list three questions, each with a “Show answer” button. First build the
+      list as one component with one <code>open</code> signal, and press a button. Then give one
+      question its own component, <code>FaqItem</code>.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    “Show answer” opens only its own question. The other questions stay as they were.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="itemCode" mark="readonly open = signal(false);" />
+    <app-code-sample [code]="faqCode" />
+  </ng-container>
+</app-build-it>

@@ -18,6 +18,10 @@ export const CONSOLIDATION: Level = {
             {
               slug: 'when-should-one-component-become-two',
               title: 'When should one component become two?',
+              load: () =>
+                import('../lessons/when-should-one-component-become-two/when-should-one-component-become-two').then(
+                  (m) => m.WhenShouldOneComponentBecomeTwo,
+                ),
             },
             { slug: 'style-it-from-the-outside', title: 'Style it from the outside' },
           ],
