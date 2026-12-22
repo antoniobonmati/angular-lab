@@ -58,6 +58,7 @@ src/
     curriculum/          one file per level: first-steps, consolidation, deep-knowledge
     progress.ts          done lessons, saved in this browser
     theme.ts             device theme, until the visitor chooses
+    demo-api/            answers requests under /api/ in the browser
     home/                opening question and the three levels
     level/               level page and its topic tree
     lesson/              lesson page and the pieces lessons are built from
@@ -73,6 +74,36 @@ e2e/                     browser tests and the static server they run against; a
 design/                  design mockups
 odd/tasks/angular-lab.md the specification
 ```
+
+## The demo API
+
+There is no backend. An interceptor (`src/app/demo-api/`) answers every request whose address starts
+with `/api/`; every other request goes out as usual. It works with `HttpClient` and `httpResource`,
+in the browser and in tests. The data lives in memory, so each visitor has their own and it starts
+again on reload. These requests do not show in the browser's Network tab.
+
+| Request                 | Answer                                                           |
+| ----------------------- | ---------------------------------------------------------------- |
+| `GET /api/books`        | every `Book`: `{ id, title, author, read }`                      |
+| `GET /api/books?q=text` | the books whose title or author contains the text, whatever case |
+| `GET /api/books/1`      | one book                                                         |
+| `POST /api/books`       | adds `{ title, author, read }`, answers 201 with the new book    |
+| `PUT /api/books/1`      | replaces that book's title, author and read, answers with it     |
+| `DELETE /api/books/1`   | deletes it, answers 204                                          |
+
+An unknown id or address answers 404. A blank or missing `title` or `author`, or a `read` that is
+not a boolean, answers 400 and changes nothing.
+
+A lesson asks for trouble in the address of one request, where the visitor can read it:
+
+```ts
+httpResource<Book[]>(() => '/api/books?delay=800'); // answers after 800 ms
+http.post('/api/books?error=500', book); // fails with 500, adds nothing
+```
+
+Both work together, and `params` works as well as the address. Unsubscribing before the answer
+(which `httpResource` does when its request changes) cancels the request: it never changes the data.
+While prerendering there is no delay, so the build never waits.
 
 ## Adding a lesson
 
