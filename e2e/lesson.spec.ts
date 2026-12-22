@@ -91,6 +91,22 @@ test('the lesson has no horizontal overflow and no console errors', async ({ pag
   expect(errors).toEqual([]);
 });
 
+test('the diagram stops before the code and the text below it', async ({ page }) => {
+  await page.goto(lesson, { waitUntil: 'networkidle' });
+  await page.getByRole('radio', { name: '2' }).check();
+  await run(page).click();
+  const diagram = page.getByRole('region', { name: 'Injector tree' });
+  const code = page.getByRole('region', { name: 'The code behind it' });
+
+  for (const title of ['The code behind it', 'In depth', 'When two instances are a bug']) {
+    await page
+      .getByRole('heading', { name: title })
+      .evaluate((heading) => heading.scrollIntoView({ block: 'center' }));
+    const box = (await diagram.boundingBox())!;
+    expect(box.y + box.height, title).toBeLessThanOrEqual((await code.boundingBox())!.y);
+  }
+});
+
 test('the lookup lines follow the boxes, and appear at once with reduced motion', async ({
   page,
 }) => {

@@ -43,7 +43,9 @@ import { Component, input, model, output } from '@angular/core';
         </p>
       </div>
     </section>
-    <div class="stage"><ng-content select="[stage]" /></div>
+    <div class="stage">
+      <div class="pin"><ng-content select="[stage]" /></div>
+    </div>
     <div class="why" aria-live="polite"><ng-content /></div>
   `,
   styleUrl: './experiment.css',

@@ -11,6 +11,11 @@
 .stage {
   grid-column: 2;
   grid-row: 1 / span 3;
+  align-self: stretch;
+}
+
+/* Follows the reader inside .stage, which is as tall as the experiment, and stops there. */
+.pin {
   position: sticky;
   top: 16px;
   padding: clamp(14px, 2.6vw, 36px);
@@ -98,9 +103,12 @@ input:focus-visible + span {
 
 @media (max-width: 860px) {
   .stage {
-    position: static;
     grid-column: 1;
     grid-row: auto;
     margin-top: 26px;
+  }
+
+  .pin {
+    position: static;
   }
 }
