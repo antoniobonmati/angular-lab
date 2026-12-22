@@ -42,8 +42,8 @@ The visitor knows basic HTML, CSS and JavaScript (S22) and nothing about Angular
 
 - One commit per lesson: `feat: add the <title> lesson`, with its tests. All checks in `AGENTS.md` pass.
 - Look at each lesson at 390 and 1440 px, light and dark, before you check it off.
-- After the first topic, stop and let the owner review it. After their yes, go on through the level
-  and report at the end of each topic.
+- Work topic by topic and report at the end of each one. The session that launched the agents checks
+  each topic and commits it; the owner chose not to stop after the first topic.
 - Do not push, open a pull request, or merge. Those are the owner's decisions.
 
 ## Tasks
