@@ -1,0 +1,122 @@
+<app-experiment
+  question="How many of the three values appear on the page?"
+  [choices]="[1, 2, 3]"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p>
+      A <b>component</b> is a piece of the page. You write it as two things: a JavaScript
+      <b>class</b>, which holds values, and a <b>template</b>, which is HTML that says what to show.
+      The <code>&#64;Component(…)</code> label above the class joins them. It is called a
+      <b>decorator</b>.
+    </p>
+    <app-code-sample [code]="profileCode" />
+    <p>
+      This class holds three values: <code>name</code>, <code>city</code> and <code>food</code>.
+    </p>
+  </div>
+
+  <div stage>
+    <figure class="window">
+      <figcaption>What Angular draws</figcaption>
+      <div class="page" #page>
+        @if (predicted() === null) {
+          <p class="waiting">
+            <code>&lt;app-profile /&gt;</code> goes here. Run it to see what Angular draws.
+          </p>
+        } @else {
+          <app-profile />
+        }
+      </div>
+    </figure>
+  </div>
+
+  @if (shown(); as shown) {
+    <div class="answer">
+      <h2>
+        @if (predicted() === shown) {
+          Right: {{ shown }}.
+        } @else {
+          You said {{ predicted() }}. The page shows {{ shown }}.
+        }
+      </h2>
+      <p>
+        The page shows what the template asks for, not everything the class holds. A value kept in a
+        class is called a <b>field</b>. <code ngNonBindable>{{ name }}</code> in the template means:
+        read the field <code>name</code> and put its value here.
+      </p>
+      <p>
+        The template asks for <code>name</code> and <code>city</code>. Nothing asks for
+        <code>food</code>.
+      </p>
+    </div>
+  }
+</app-experiment>
+
+<section class="block code" aria-labelledby="code-title">
+  <h2 id="code-title">The code behind it</h2>
+  <p>
+    <code>selector</code> is the name of the component’s own tag. Where a page has that tag, Angular
+    draws the template. <code>template</code> holds the HTML right there in the class’s file.
+  </p>
+  <p>
+    The <code>App</code> of your new project is the same pair in two files:
+    <code>templateUrl</code> names the file that holds the HTML.
+  </p>
+  <div class="samples">
+    <div>
+      <h3>The tag that draws it</h3>
+      <app-code-sample [code]="tagCode" />
+    </div>
+    <div>
+      <h3>A class with its template in a file</h3>
+      <app-code-sample [code]="filesCode" mark="templateUrl: './app.html'," />
+    </div>
+  </div>
+</section>
+
+<section class="block">
+  <h2>In depth</h2>
+  <div class="depth">
+    <section>
+      <h3>A misspelled name stops the build</h3>
+      <p>
+        Write <code ngNonBindable>{{ nmae }}</code> and Angular refuses to build the app. It says
+        <code>Property 'nmae' does not exist on type 'Profile'</code>. You find the mistake before
+        any visitor does.
+      </p>
+    </section>
+    <section>
+      <h3>Not shown is not secret</h3>
+      <p>
+        The whole class is part of the JavaScript your visitors download, including
+        <code>food</code>. Never write a password or a private key in a component.
+      </p>
+    </section>
+    <section>
+      <h3>Why the tag starts with <code>app-</code></h3>
+      <p>
+        A new project puts <code>app-</code> in front of the selectors it creates, so your tags are
+        not mistaken for HTML’s own, such as <code>&lt;header&gt;</code>.
+      </p>
+    </section>
+  </div>
+</section>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your project, give the <code>App</code> class two fields, <code>name</code> and
+      <code>food</code>. Show both in <code>app.html</code>.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    The page shows your name and your food. Change the food in <code>app.ts</code>, save, and the
+    page changes too.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="solutionClass" />
+    <app-code-sample [code]="solutionTemplate" />
+  </ng-container>
+</app-build-it>

@@ -22,7 +22,14 @@ export const FIRST_STEPS: Level = {
                   (m) => m.CreateAndRunYourFirstApp,
                 ),
             },
-            { slug: 'a-class-and-a-template', title: 'A class and a template' },
+            {
+              slug: 'a-class-and-a-template',
+              title: 'A class and a template',
+              load: () =>
+                import('../lessons/a-class-and-a-template/a-class-and-a-template').then(
+                  (m) => m.AClassAndATemplate,
+                ),
+            },
             { slug: 'a-component-inside-a-component', title: 'A component inside a component' },
             { slug: 'styles-that-stay-home', title: 'Styles that stay home' },
           ],
