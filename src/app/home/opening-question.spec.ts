@@ -1,0 +1,58 @@
+import { TestBed } from '@angular/core/testing';
+import { OpeningQuestion } from './opening-question';
+
+async function render() {
+  const fixture = TestBed.createComponent(OpeningQuestion);
+  await fixture.whenStable();
+  const host: HTMLElement = fixture.nativeElement;
+  const buttons = () => [...host.querySelectorAll('button')];
+  return {
+    async answer(choice: number) {
+      buttons()[choice - 1]?.click();
+      await fixture.whenStable();
+    },
+    users: () => [...host.querySelectorAll('li b')].map((badge) => badge.textContent?.trim()),
+    reply: () => host.querySelector('[aria-live="polite"]')?.textContent?.trim(),
+    pressed: () => buttons().map((button) => button.getAttribute('aria-pressed')),
+  };
+}
+
+const why = 'The panels stop at the route’s provider and share that object.';
+
+describe('OpeningQuestion', () => {
+  it('confirms the right answer and numbers the three users', async () => {
+    const question = await render();
+    expect(question.users()).toEqual(['?', '?', '?']);
+    expect(question.reply()).toBe('Take a guess. Being wrong is the useful part.');
+
+    await question.answer(2);
+
+    expect(question.users()).toEqual(['#1', '#2', '#2']);
+    expect(question.reply()).toContain('Right, two.');
+    expect(question.reply()).toContain(why);
+    expect(question.pressed()).toEqual(['false', 'true', 'false']);
+  });
+
+  it('corrects a wrong answer', async () => {
+    const question = await render();
+
+    await question.answer(3);
+
+    expect(question.users()).toEqual(['#1', '#2', '#2']);
+    expect(question.reply()).toContain('It is two, not three.');
+    expect(question.reply()).toContain(why);
+    expect(question.pressed()).toEqual(['false', 'false', 'true']);
+  });
+
+  it('lets the visitor answer again', async () => {
+    const question = await render();
+
+    await question.answer(1);
+    expect(question.reply()).toContain('It is two, not one.');
+
+    await question.answer(2);
+    expect(question.reply()).toContain('Right, two.');
+    expect(question.reply()).not.toContain('not one');
+    expect(question.pressed()).toEqual(['false', 'true', 'false']);
+  });
+});

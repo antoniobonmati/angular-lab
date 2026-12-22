@@ -1,0 +1,34 @@
+<div>
+  <h1 tabindex="-1">One service, three users. How many objects?</h1>
+  <p class="lead">
+    A header and two cart panels ask Angular for the same CartStore. It is provided in root and
+    again on the panels’ route.
+  </p>
+  <div class="answers" role="group" aria-label="Your answer">
+    @for (choice of choices; track choice) {
+      <button type="button" [attr.aria-pressed]="answer() === choice" (click)="answer.set(choice)">
+        {{ choice }}
+      </button>
+    }
+  </div>
+  <p class="reply" aria-live="polite">
+    @if (answer()) {
+      <strong>{{ verdict() }}</strong> The panels stop at the route’s provider and share that
+      object. The header is outside the route, so it uses the one from root.
+    } @else {
+      Take a guess. Being wrong is the useful part.
+    }
+  </p>
+</div>
+<ul class="cast">
+  @for (user of users; track user.name) {
+    <li>
+      <b [attr.data-instance]="answer() ? user.instance : null">
+        {{ answer() ? '#' + user.instance : '?' }}
+      </b>
+      <span
+        >{{ user.name }}<small>{{ user.where }}</small></span
+      >
+    </li>
+  }
+</ul>
