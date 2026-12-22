@@ -11,6 +11,7 @@ import {
   viewChild,
   ViewContainerRef,
 } from '@angular/core';
+import { BuildIt } from '../../lesson/build-it';
 import { CodeSample } from '../../lesson/code-sample';
 import { Experiment } from '../../lesson/experiment';
 import { Edge, InjectorTree, Lookup } from '../../lesson/injector-tree';
@@ -43,7 +44,7 @@ const NO_PROVIDERS = '// no providers here';
 
 @Component({
   selector: 'app-how-many-instances',
-  imports: [CodeSample, DemoPlace, Experiment, InDepth, InjectorTree, ProviderSlot],
+  imports: [BuildIt, CodeSample, DemoPlace, Experiment, InDepth, InjectorTree, ProviderSlot],
   templateUrl: './how-many-instances.html',
   styleUrl: './how-many-instances.css',
 })
@@ -119,6 +120,35 @@ export class CartPanel {
   readonly cart = inject(CartStore);
 }`,
   );
+
+  // The "Now build it" solution: the source of notes-store.ts and notes.ts. build-it.spec.ts
+  // runs those files and checks that this is the same code.
+  protected readonly notesStoreCode = `@Service()
+export class NotesStore {
+  readonly notes = signal(['Water the plants']);
+
+  add(): void {
+    this.notes.update((notes) => [...notes, \`Note \${notes.length + 1}\`]);
+  }
+}`;
+
+  protected readonly notesComponentCode = `@Component({
+  selector: 'app-notes',
+  providers: [NotesStore],
+  template: \`
+    <ul>
+      @for (note of store.notes(); track note) {
+        <li>{{ note }}</li>
+      }
+    </ul>
+    <button type="button" (click)="store.add()">Add note</button>
+  \`,
+})
+export class Notes {
+  readonly store = inject(NotesStore);
+}`;
+
+  protected readonly notesMark = 'providers: [NotesStore],';
 
   constructor() {
     inject(DestroyRef).onDestroy(() => this.demo?.destroy());

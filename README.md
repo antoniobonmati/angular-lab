@@ -7,13 +7,14 @@ There are three levels, each with nine topics and its own final project:
 
 | Level          | For somebody who                       | Lessons |
 | -------------- | -------------------------------------- | ------- |
-| First steps    | knows basic HTML, CSS and JavaScript   | 29      |
-| Consolidation  | can build a page and wants a whole app | 34      |
-| Deep knowledge | ships apps and wants to know why       | 45      |
+| First steps    | knows basic HTML, CSS and JavaScript   | 30      |
+| Consolidation  | can build a page and wants a whole app | 35      |
+| Deep knowledge | ships apps and wants to know why       | 47      |
 
-One lesson is written so far, "One service, how many instances?" in Deep knowledge, Providers. It is
-the guide for the others. Every other topic says "Coming soon". A lesson counts as done after its
-first run; that is remembered in the browser's `localStorage`, and lessons still work without it.
+Lessons become available as they are written: a lesson with `load` in the curriculum is
+prerendered and linked; every other lesson says "Coming soon" and is never a link. A lesson counts
+as done after its first run; that is remembered in the browser's `localStorage`, and lessons still
+work without it.
 
 ## Setup
 
@@ -35,6 +36,8 @@ npx playwright install chromium
 | `npm test`      | Unit tests, once (Vitest through `ng test`)                        |
 | `npm run e2e`   | Builds, then runs Playwright against the static output (port 4600) |
 
+To run browser tests in two checkouts at once, give one another port: `E2E_PORT=4601 npm run e2e`.
+
 ## Hosting
 
 The build is static files. `index.html` is the home page. Each level has its own
@@ -52,6 +55,7 @@ src/
     app.ts, app.html     shell: skip link, header, main; focus after navigation
     app.routes.ts        "/", "/learn/:level", "/learn/:topic/:lesson", not found
     curriculum.ts        the only list of levels, topics and lessons
+    curriculum/          one file per level: first-steps, consolidation, deep-knowledge
     progress.ts          done lessons, saved in this browser
     theme.ts             device theme, until the visitor chooses
     home/                opening question and the three levels
@@ -61,9 +65,11 @@ src/
       experiment         predict, run, answer
       injector-tree      lines between boxes, and traced lookups
       code-sample        code with one piece marked
+      build-it           "Now build it": the task, and the solution in a <details>
     lessons/             one folder for each written lesson
     not-found-page.ts
-e2e/                     browser tests and the static server they run against
+e2e/                     browser tests and the static server they run against; a level's
+                         lessons are tested in e2e/<level-slug>/
 design/                  design mockups
 odd/tasks/angular-lab.md the specification
 ```
@@ -74,14 +80,17 @@ odd/tasks/angular-lab.md the specification
    calls `Progress.complete(slug())` on its first run.
 2. The lesson page is a two-column grid, so give the component `:host { display: contents }`. Inside
    `<app-experiment>`, mark what goes above the question with `setup` and what the visitor watches
-   with `stage`; the rest is the answer. Anything after it takes `grid-column: 1 / -1`.
-3. Add `load` to the lesson's entry in `curriculum.ts`:
+   with `stage`; the rest is the answer. Anything after it takes `grid-column: 1 / -1`. End the
+   lesson with `<app-build-it>`: a `task` for the visitor's own project, a `done-when` they can see
+   with their own eyes, and a hidden `solution`.
+3. Add `load` to the lesson's entry in the level's file, `src/app/curriculum/<level-slug>.ts`:
 
    ```ts
-   load: () => import('./lessons/my-lesson/my-lesson').then((m) => m.MyLesson),
+   load: () => import('../lessons/my-lesson/my-lesson').then((m) => m.MyLesson),
    ```
 
    That is what makes it available: its page is prerendered, and the level page and the lesson list
    link to it. Without `load` it says "Coming soon".
 
-4. Update the list of written lessons in `curriculum.spec.ts`.
+4. Keep the solution in real files, and test that it does what `done-when` says and that the lesson
+   shows the same code. `how-many-instances/build-it.spec.ts` is the example.

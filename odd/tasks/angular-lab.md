@@ -44,8 +44,8 @@ In the order they are done; IDs are stable.
 - [x] T3 (S9, S11, S15-S19) Lesson page, predict/run/explain, injector tree, code viewer, saved progress, and the first Providers lesson on top of them. Route: gentle-ai-worker. Commit: `feat: add the lesson page and the first providers lesson`.
 - [x] T15 (S20-S23) Three levels: registry, level pages, home and lesson navigation. Route: parent inline. Commit: `feat: organize the curriculum in three levels`.
 - [x] T16 (S24) Finish the guide lesson: its text uses the desktop width (L12). Route: parent inline. Commit: `fix: use the desktop width below the lesson's code`.
-- [ ] T25 (S26, S27, S29) "Now build it" as a shared lesson piece, used by the guide lesson; the four new lessons in the syllabus. Route: gentle-ai-worker (context backstop). Commit: `feat: end lessons with a task to build`.
-- [ ] T26 (S28) One curriculum file per level; tests that read the registry instead of repeating which lessons are written; a test port that can be chosen. Route: gentle-ai-worker (context backstop). Commit: `refactor: let each level grow on its own`.
+- [x] T25 (S26, S27, S29) "Now build it" as a shared lesson piece, used by the guide lesson; the four new lessons in the syllabus. Route: gentle-ai-worker (context backstop). Commit: `feat: end lessons with a task to build`.
+- [x] T26 (S28) One curriculum file per level; tests that read the registry instead of repeating which lessons are written; a test port that can be chosen. Route: gentle-ai-worker (context backstop). Commit: `refactor: let each level grow on its own`.
 - [ ] T27 (S22, S26-S28) Write First steps. Own agent: `odd/tasks/first-steps.md`.
 - [ ] T28 (S25-S28) Write Consolidation. Own agent: `odd/tasks/consolidation.md`.
 - [ ] T29 (S2-S6, S8, S9, S26-S28) Write Deep knowledge. Own agent: `odd/tasks/deep-knowledge.md`.
@@ -81,3 +81,5 @@ T4-T13 and T17-T24 moved into the three level files.
 - L24 (owner request, verbatim): "ill add best practices to the consolidation like folder structure, and thinks like that". Added: "Names that explain themselves", "What may import what?", "Old Angular, new Angular" and "Let the tools catch it", next to "Where does this file go?" for folder structure. Splitting components stays in Component design. The titles are the owner's to change.
 - L25 (owner answer, verbatim) to "Shall I add all four and put \"Now build it\" in the guide lesson": "yeah add the now build it. and make 3 task so i can launch different agents one for each level". Read as yes to the four lessons too.
 - L26: The three levels run at the same time, which replaces the order in S24 between levels. Inside First steps the order stays topic by topic.
+- L27: T25 and T26 built by gentle-ai-worker and corrected by the parent: the first version of the task had no way to change a note, so its two steps looked the same; some shared tests still broke when a lesson became written; the section's styles lived in the guide lesson. Checked on Node 24.22.3: ESLint clean, 45 unit tests, 48 Playwright tests. With one extra lesson temporarily written in each level, all of them still pass unchanged. Not checked: screen readers, Safari, Firefox, real phones.
+- L28: Next step: the owner launches T27, T28 and T29.

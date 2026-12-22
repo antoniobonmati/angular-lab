@@ -111,3 +111,29 @@
 </section>
 
 <app-in-depth />
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own project, create a <code>NotesStore</code> service with a list of notes and a way
+      to add one. Then create a <code>Notes</code> component with the list and an “Add note” button,
+      and put <code>&lt;app-notes /&gt;</code> twice on one page.
+    </p>
+    <ol>
+      <li>Make both show the same notes.</li>
+      <li>Then add one line, so that each has its own.</li>
+    </ol>
+  </ng-container>
+  <ng-container done-when>
+    In step 1, “Add note” in either one adds the note to both. In step 2, only the one you pressed
+    gets it.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="notesStoreCode" />
+    <app-code-sample [code]="notesComponentCode" [mark]="notesMark" />
+    <p>
+      Step 1 is this code without the marked line: both components share the store from root. With
+      the line, each component creates its own.
+    </p>
+  </ng-container>
+</app-build-it>

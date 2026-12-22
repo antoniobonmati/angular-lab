@@ -36,7 +36,7 @@ async function render() {
     uses: () => users.map((id) => /uses #\d/.exec(text(`[data-node="${id}"]`))?.[0]),
     counts: () => users.map((id) => text(`[data-node="${id}"] output`)),
     verdict: () => text('.why[aria-live="polite"]'),
-    marked: () => host.querySelectorAll('mark').length,
+    marked: () => host.querySelectorAll('.code mark').length,
   };
 }
 

@@ -232,4 +232,16 @@ test.describe('without JavaScript', () => {
     await expect(page.getByText('A service class is a recipe')).toBeVisible();
     await expect(page.getByText('export class CartStore').first()).toBeVisible();
   });
+
+  test('the solution opens and closes without JavaScript', async ({ page }) => {
+    await page.goto(lesson);
+    const solution = page.locator('app-build-it details');
+
+    await expect(solution).not.toHaveAttribute('open');
+    await page.locator('app-build-it summary').click();
+    await expect(solution).toHaveAttribute('open');
+    await expect(solution.getByText('export class NotesStore')).toBeVisible();
+    await page.locator('app-build-it summary').click();
+    await expect(solution).not.toHaveAttribute('open');
+  });
 });
