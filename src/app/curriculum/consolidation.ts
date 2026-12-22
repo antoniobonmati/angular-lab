@@ -18,8 +18,19 @@ export const CONSOLIDATION: Level = {
             {
               slug: 'when-should-one-component-become-two',
               title: 'When should one component become two?',
+              load: () =>
+                import('../lessons/when-should-one-component-become-two/when-should-one-component-become-two').then(
+                  (m) => m.WhenShouldOneComponentBecomeTwo,
+                ),
             },
-            { slug: 'style-it-from-the-outside', title: 'Style it from the outside' },
+            {
+              slug: 'style-it-from-the-outside',
+              title: 'Style it from the outside',
+              load: () =>
+                import('../lessons/style-it-from-the-outside/style-it-from-the-outside').then(
+                  (m) => m.StyleItFromTheOutside,
+                ),
+            },
           ],
         },
         {
@@ -27,9 +38,30 @@ export const CONSOLIDATION: Level = {
           title: 'State',
           question: 'Who is allowed to change this state?',
           lessons: [
-            { slug: 'a-store-nobody-can-break', title: 'A store nobody can break' },
-            { slug: 'derive-it-dont-copy-it', title: "Derive it, don't copy it" },
-            { slug: 'change-one-item-in-a-list', title: 'Change one item in a list' },
+            {
+              slug: 'a-store-nobody-can-break',
+              title: 'A store nobody can break',
+              load: () =>
+                import('../lessons/a-store-nobody-can-break/a-store-nobody-can-break').then(
+                  (m) => m.AStoreNobodyCanBreak,
+                ),
+            },
+            {
+              slug: 'derive-it-dont-copy-it',
+              title: "Derive it, don't copy it",
+              load: () =>
+                import('../lessons/derive-it-dont-copy-it/derive-it-dont-copy-it').then(
+                  (m) => m.DeriveItDontCopyIt,
+                ),
+            },
+            {
+              slug: 'change-one-item-in-a-list',
+              title: 'Change one item in a list',
+              load: () =>
+                import('../lessons/change-one-item-in-a-list/change-one-item-in-a-list').then(
+                  (m) => m.ChangeOneItemInAList,
+                ),
+            },
           ],
         },
         {

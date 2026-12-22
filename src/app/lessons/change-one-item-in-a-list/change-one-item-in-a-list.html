@@ -1,0 +1,142 @@
+<app-experiment
+  question="You tick one task. How many does the list say are left?"
+  [choices]="[1, 2, 3]"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p class="intro">
+      A to-do list shows <b>3 left</b>, a number computed from its tasks. Ticking a box sets
+      <code>done</code> on that task, inside <code>update()</code>.
+    </p>
+    <label class="switch">
+      <input
+        #replaceBox
+        type="checkbox"
+        [checked]="replaces()"
+        (change)="setReplaces(replaceBox.checked)"
+      />
+      Make a new object for the changed task
+    </label>
+  </div>
+
+  <div stage>
+    <div class="demo" #demo [attr.inert]="result() ? null : ''">
+      @for (current of [round()]; track current) {
+        @if (replaces()) {
+          <app-tasks-replaced />
+        } @else {
+          <app-tasks-changed />
+        }
+      }
+    </div>
+    <p class="note">This is the real list. “Run it” starts it again and ticks the first task.</p>
+  </div>
+
+  @if (result(); as result) {
+    <div class="answer">
+      <h2>
+        @if (result.guess === result.count) {
+          Right: {{ result.count }}.
+        } @else {
+          You said {{ result.guess }}. It is {{ result.count }}.
+        }
+      </h2>
+      @if (replaces()) {
+        <p>
+          <code>map()</code> made a new array, with a new object for that one task. The signal sees
+          a different value, so <code>computed()</code> counts again.
+        </p>
+      } @else {
+        <p>
+          The task changed, but the array is the same one, so the signal told nobody.
+          <code>computed()</code> kept its old answer.
+        </p>
+        <p>
+          The row still says “done”, because the click made Angular check this component again. Half
+          of the screen is right, which makes the bug easy to miss.
+        </p>
+        <p>Now turn the switch on and predict again.</p>
+      }
+    </div>
+  }
+</app-experiment>
+
+<section class="code" aria-labelledby="code-title">
+  <h2 id="code-title">The code behind it</h2>
+  <div class="pair">
+    <div>
+      <h3>The problem: change it in place</h3>
+      <app-code-sample [code]="changedCode" mark="return tasks; // the same array" />
+    </div>
+    <div>
+      <h3>The fix: copy what changed</h3>
+      <app-code-sample [code]="replacedCode" mark="{ ...task, done: !task.done }" />
+    </div>
+  </div>
+</section>
+
+<section class="depth">
+  <h2>In depth</h2>
+  <div>
+    <section>
+      <h3>Same array, no news</h3>
+      <p>
+        By default a signal compares the old value with the new one using <code>Object.is()</code>.
+        The same array is the same value, whatever changed inside it. Signals have no
+        <code>mutate()</code> method: use <code>set()</code> or <code>update()</code>.
+      </p>
+    </section>
+
+    <section>
+      <h3>Copy one, keep the rest</h3>
+      <p>
+        Only the changed task is a new object. The others are the same objects as before, so copying
+        is cheap. Adding and removing follow the same idea.
+      </p>
+      <app-code-sample [code]="listCode" />
+    </section>
+
+    <section>
+      <h3><code>track</code> keeps the row</h3>
+      <p>
+        With <code>track task.id</code>, the row of a replaced task stays on the page and only its
+        content changes. With <code>track task</code>, the row is removed and created again, and
+        anything in it, such as keyboard focus, is lost.
+      </p>
+    </section>
+
+    <section>
+      <h3>A child row needs a new object</h3>
+      <p>
+        A child component that receives a task through <code>input()</code> compares what it is
+        given. Change the task in place from outside and the child gets the same object, so it does
+        not see a change.
+      </p>
+    </section>
+
+    <section>
+      <h3>When copying gets heavy</h3>
+      <p>
+        If items are deep and change often, each one can hold its own signal. You then set that
+        signal, and the list itself does not change.
+      </p>
+      <app-code-sample [code]="innerSignalCode" />
+    </section>
+  </div>
+</section>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own project, make a shopping list in a signal: each item has a quantity and a “+”
+      button. Show the total quantity with <code>computed()</code>.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    “+” raises that item’s number and the total by one. The other items stay as they were.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="shoppingCode" mark="{ ...item, quantity: item.quantity + 1 }" />
+  </ng-container>
+</app-build-it>

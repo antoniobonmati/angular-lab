@@ -1,0 +1,134 @@
+<app-experiment
+  question="The group form books 3 seats. How many seats are taken then?"
+  [choices]="[4, 5, 7]"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p class="intro">
+      A room has <b>5 seats</b>, and 4 are taken. The store’s <code>book()</code> refuses a booking
+      that does not fit. Later, somebody else writes a form that books 3 seats for a group.
+    </p>
+    <label class="switch">
+      <input #lock type="checkbox" [checked]="locked()" (change)="setLocked(lock.checked)" />
+      Keep the store’s signal private
+    </label>
+  </div>
+
+  <div stage>
+    <div class="demo" #demo [attr.inert]="result() ? null : ''">
+      @for (current of [round()]; track current) {
+        @if (locked()) {
+          <app-safe-group-form />
+        } @else {
+          <app-open-group-form />
+        }
+      }
+    </div>
+    <p class="note">
+      A real store and a real form. “Run it” starts with a new room and presses the button for you.
+    </p>
+  </div>
+
+  @if (result(); as result) {
+    <div class="answer">
+      <h2>
+        @if (result.guess === result.count) {
+          Right: {{ result.count }}.
+        } @else {
+          You said {{ result.guess }}. It is {{ result.count }}.
+        }
+      </h2>
+      @if (locked()) {
+        <p>
+          The form can only read <code>taken</code>. To change it, it must call <code>book()</code>,
+          and <code>book()</code> refuses a group that does not fit.
+        </p>
+      } @else {
+        <p>
+          The signal is public and writable, so the form changed it without asking
+          <code>book()</code>. The rule was only a suggestion.
+        </p>
+        <p>Now turn the switch on and predict again.</p>
+      }
+    </div>
+  }
+</app-experiment>
+
+<section class="code" aria-labelledby="code-title">
+  <h2 id="code-title">The code behind it</h2>
+  <div class="pair">
+    <div>
+      <h3>The problem: anybody may write</h3>
+      <app-code-sample [code]="openCode" mark="this.seats.taken.update((taken) => taken + 3);" />
+    </div>
+    <div>
+      <h3>The fix: only the store writes</h3>
+      <app-code-sample [code]="safeCode" mark="this.booked.asReadonly()" />
+    </div>
+  </div>
+</section>
+
+<section class="depth">
+  <h2>In depth</h2>
+  <div>
+    <section>
+      <h3>What <code>asReadonly()</code> gives</h3>
+      <p>
+        A signal with no <code>set()</code> and no <code>update()</code>. It is not a copy: it
+        always shows the value of the private one.
+      </p>
+    </section>
+
+    <section>
+      <h3>It does not freeze the value</h3>
+      <p>
+        Read-only stops <code>set()</code> and <code>update()</code>. It does not stop somebody from
+        changing an array or an object that the signal holds. Type a list as <code>readonly</code>,
+        and TypeScript refuses those changes too.
+      </p>
+      <app-code-sample [code]="listCode" mark="readonly string[]" />
+    </section>
+
+    <section>
+      <h3>Methods are where the rules live</h3>
+      <p>
+        Name a method after what happens, such as <code>book</code> or <code>cancel</code>, not
+        <code>setTaken</code>. Then each rule is written once, and there is one place to test it.
+      </p>
+    </section>
+
+    <section>
+      <h3>When a plain signal is enough</h3>
+      <p>
+        State that one component uses, with no rule to protect, can stay a signal in that component.
+        A store with a private signal pays off when several parts of the app change the same thing.
+      </p>
+    </section>
+
+    <section>
+      <h3>This is not security</h3>
+      <p>
+        <code>private</code> and <code>readonly</code> are checks TypeScript makes while you build.
+        They protect you from mistakes, not from people: a server must check its own rules.
+      </p>
+    </section>
+  </div>
+</section>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own project, create a <code>VolumeStore</code> with a level from 0 to 10 that starts
+      at 5, and a component with “Louder” and “Quieter” buttons. No component may write the level.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    “Louder” stops at 10, “Quieter” stops at 0, and writing
+    <code>store.level.set(99)</code> anywhere is a compile error.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="volumeStoreCode" mark="this.value.asReadonly()" />
+    <app-code-sample [code]="volumeCode" />
+  </ng-container>
+</app-build-it>

@@ -49,8 +49,8 @@ The visitor finished First steps, or can already build a page, a form and a list
 
 ## Tasks
 
-- [ ] C1 Component design (2 lessons): when to split, and how to style from outside.
-- [ ] C2 State (3): who may change it, what is derived, changing one item.
+- [x] C1 Component design (2 lessons): when to split, and how to style from outside.
+- [x] C2 State (3): who may change it, what is derived, changing one item.
 - [ ] C3 Forms people finish (4): when errors show, shared rules, after Submit, several steps.
 - [ ] C4 Navigation (4): the URL as state, nested layouts, loading first, unsaved changes.
 - [ ] C5 RxJS you need (4): streams, common operators, the four ways to flatten, ending a subscription.

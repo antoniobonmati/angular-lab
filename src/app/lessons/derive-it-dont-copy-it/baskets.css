@@ -1,0 +1,28 @@
+:host {
+  display: grid;
+  gap: 10px;
+}
+
+output {
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+ul {
+  display: grid;
+  gap: 8px;
+}
+
+li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 14px;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+}
+
+.add {
+  justify-self: start;
+}
