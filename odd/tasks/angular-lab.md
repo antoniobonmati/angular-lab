@@ -1,7 +1,7 @@
 # Angular Lab
 
 Public, free website that teaches Angular 22 in depth: predict, run, watch, understand.
-Branch: `feat/design` · Delivery: one reviewed slice at a time, `ask-on-risk` · Test runner: chosen in T2 with the Angular workspace.
+Branch: `feat/foundation` (from `feat/design`) · Delivery: one reviewed slice at a time, `ask-on-risk` · Test runner: Vitest through `ng test`, Playwright for browser journeys.
 
 ## Specs
 
@@ -18,11 +18,13 @@ Branch: `feat/design` · Delivery: one reviewed slice at a time, `ask-on-risk` �
 - S11: Practice is "Live demos + predict the result". No online editor.
 - S12: "Compare a few mockups first": the owner picks a direction for home and lesson before any Angular code.
 - S13 (assumption): reduced motion, keyboard access, AA contrast and dark mode are part of S7.
+- S14: Direction chosen by the owner: "Injector map + opening question": "The tree design, with the home page starting on One step's guess-first question." Visual source: `design/angular-lab/01-injector-map.html`; the question's behavior and copy: the `.quiz` section of `03-one-step.html`, restyled with the Injector map tokens.
+- S15 (technical decisions for T2): Angular 22.3, standalone, strict TypeScript, no UI library. `outputMode: "static"`, so every page is prerendered HTML. Route `/` is home, `/learn/:topic/:lesson` is a lesson, anything else is a not-found page. Topics and lessons come from one typed registry; a lesson that is not written yet is shown as not available, never as a working link. Page changes use the router's view transitions. Light and dark themes: follow the device until the visitor chooses, then remember it, with no flash of the wrong theme.
 
 ## Tasks
 
 - [x] T1 (S7, S12) Three design directions, each with home and lesson. Route: parent inline. Commit: `docs: add three design directions`.
-- [ ] T2 (blocked: owner picks a direction) (S1, S7, S10) Angular workspace, prerendering, design tokens, shell, theme, view transitions, tests.
+- [ ] T2 (S1, S7, S10, S13-S15) Angular workspace, prerendering, design tokens, shell, theme, home page with the opening question and the topic map, view transitions, tests. Route: gentle-ai-worker.
 - [ ] T3 (S9, S11) Lesson engine: lesson registry, predict/run/explain, code viewer, saved progress.
 - [ ] T4 (S2, S3) Providers module, starting with "One service, how many instances?".
 - [ ] T5 (S2, S3) Dependency injection module.
@@ -43,3 +45,4 @@ Branch: `feat/design` · Delivery: one reviewed slice at a time, `ask-on-risk` �
 - L3: Checked in the installed Angular 22.3 types: Signal Forms, `resource()`, `linkedSignal()` and `@Service()` are public API. Route `resources` is developer preview.
 - L4: Vercel's docs list Angular as zero-configuration; Hobby is free with 1M function invocations and 4 active CPU-hours. Whether Hobby permits commercial use is not confirmed.
 - L5: Design directions in `design/angular-lab/`: `01-injector-map.html`, `02-workbench.html`, `03-one-step.html`. Every topic link opens the same sample lesson. Checked in Chromium at 390, 820 and 1440 px: no script errors, no horizontal overflow; all four provider combinations show 1, 2, 3 and 3 instances, with and without reduced motion. The instance counts are simulated in the mockups; T4 must prove them against real Angular. Not checked: screen readers, Safari, Firefox, dark mode of the light directions.
+- L6 (verbatim choice): "Injector map + opening question (Recommended)".
