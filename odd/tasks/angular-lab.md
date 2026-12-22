@@ -25,11 +25,15 @@ Branches: `feat/design` → `feat/foundation` → `feat/first-lesson` → `feat/
 - S18 (depth): the lesson also explains lookup order, creation on first request, how long each instance lives, when two instances are a bug and when they are what you want. Every technical claim is checked against the installed Angular source or a test.
 - S19 (saved progress): a lesson counts as done after its first run. Done lessons show on the home page and in the lesson list after a reload. If storage is unavailable, lessons still work.
 - S20: "I want to add 3 layers first steps, consolidation and the one we have deep knowlege. Each one as the one we have with his own syllabus. The goal here is to go from begginer to an expert with Angular to build incredible stuff".
-- S21 (syllabus, approved by the owner): each level has nine topics in three groups and its own final project. First steps has 29 lessons, Consolidation 34 (its last topic is Best practices, S25), Deep knowledge 45: its 36 plus the nine additions approved earlier, all of which stay in Deep knowledge. The titles live in `src/app/curriculum.ts`.
+- S21 (syllabus, approved by the owner): each level has nine topics in three groups and its own final project. First steps has 30 lessons, Consolidation 35 (its last topic is Best practices, S25), Deep knowledge 47: its first 36, the nine additions approved earlier, and two from S27. The titles live in `src/app/curriculum/`, one file per level.
 - S22 (starting point, chosen by the owner): "Basic HTML, CSS and JavaScript". First steps starts at Angular and teaches only the TypeScript it needs.
 - S23 (navigation, chosen by the owner): "Home shows the levels, each has its page". Home keeps the opening question; each level page has its own topic map. Technical decision: a level lives at `/learn/:level`, and lesson addresses stay `/learn/:topic/:lesson`, so topic and lesson slugs are unique across levels.
 - S24 (order): "first step by step but finished the one we had almost complete as guide". The written lesson is finished first and is the guide for the others; then First steps, topic by topic.
 - S25: "ill add best practices to the consolidation like folder structure, and thinks like that". They are the topic Best practices, which replaces "A real project" and keeps its three lessons, so Consolidation stays at nine topics.
+- S26 (Now build it, approved: "yeah add the now build it"): every lesson ends with "Now build it", a small task the visitor does in their own editor and project, with a hidden solution to compare. It says what to build and how to know it works. The solution opens and closes without JavaScript. The solution's code is proven by a test. It never changes saved progress. No online editor (S11).
+- S27 (four lessons, approved with S26): "Create and run your first app", first in First steps, Your first component; "Sign in and stay signed in", after "Create, edit, delete" in Consolidation, Working with a server; "Find what is slow first", first in Deep knowledge, Performance; "Open a dialog from code", last in Deep knowledge, Components.
+- S28 (three agents): "make 3 task so i can launch different agents one for each level". Each level has its own task file, branch, worktree and test port, and writing a lesson in one level changes no file that another level has to change.
+- S29 (guide task for S26, in "One service, how many instances?"): a `NotesStore` service with a list of notes and a `Notes` component, shown twice on one page. First both show the same notes; then one line gives each its own.
 
 ## Tasks
 
@@ -40,25 +44,14 @@ In the order they are done; IDs are stable.
 - [x] T3 (S9, S11, S15-S19) Lesson page, predict/run/explain, injector tree, code viewer, saved progress, and the first Providers lesson on top of them. Route: gentle-ai-worker. Commit: `feat: add the lesson page and the first providers lesson`.
 - [x] T15 (S20-S23) Three levels: registry, level pages, home and lesson navigation. Route: parent inline. Commit: `feat: organize the curriculum in three levels`.
 - [x] T16 (S24) Finish the guide lesson: its text uses the desktop width (L12). Route: parent inline. Commit: `fix: use the desktop width below the lesson's code`.
-- [ ] T17 (S22, S24) First steps: Your first component, Templates, TypeScript you need.
-- [ ] T18 (S22, S24) First steps: First signals, Components that talk, Your first service.
-- [ ] T19 (S22, S24) First steps: Your first pages, Your first form, Your first data.
-- [ ] T20 (S21) First steps final project.
-- [ ] T21 (S21) Consolidation: Component design, State, Forms people finish.
-- [ ] T22 (S21) Consolidation: Navigation, Working with a server, RxJS you need.
-- [ ] T23 (S21) Consolidation: Interfaces for everyone, First tests, Best practices (S25).
-- [ ] T24 (S21) Consolidation final project.
-- [ ] T4 (S2, S3) The remaining four Providers lessons.
-- [ ] T5 (S2, S3) Dependency injection module.
-- [ ] T6 (S2, S4) Routing module, including stores shared through a parent route.
-- [ ] T7 (S2) Signals module.
-- [ ] T8 (S2) Components module.
-- [ ] T9 (S2, S6, S9) Demo API and async data module, including the event loop series: "The event loop: what runs first?", "What does await really do?", "Why does one slow task freeze the page?".
-- [ ] T10 (S5) Signal Forms module.
-- [ ] T11 (S2) Performance and rendering module.
-- [ ] T12 (S2) Testing module.
-- [ ] T13 (S8) Deep knowledge final project.
+- [ ] T25 (S26, S27, S29) "Now build it" as a shared lesson piece, used by the guide lesson; the four new lessons in the syllabus. Route: gentle-ai-worker (context backstop). Commit: `feat: end lessons with a task to build`.
+- [ ] T26 (S28) One curriculum file per level; tests that read the registry instead of repeating which lessons are written; a test port that can be chosen. Route: gentle-ai-worker (context backstop). Commit: `refactor: let each level grow on its own`.
+- [ ] T27 (S22, S26-S28) Write First steps. Own agent: `odd/tasks/first-steps.md`.
+- [ ] T28 (S25-S28) Write Consolidation. Own agent: `odd/tasks/consolidation.md`.
+- [ ] T29 (S2-S6, S8, S9, S26-S28) Write Deep knowledge. Own agent: `odd/tasks/deep-knowledge.md`.
 - [ ] T14 (S6) Deploy. Needs the owner's Vercel account and explicit permission to publish.
+
+T4-T13 and T17-T24 moved into the three level files.
 
 ## Log
 
@@ -86,3 +79,5 @@ In the order they are done; IDs are stable.
 - L22: T15 and T16 checked by the parent on Node 24.22.3: 40 unit tests, 6 prerendered routes, 46 Playwright tests at 390 and 1440 px; ESLint clean. Seen in screenshots: home, First steps and the guide lesson, light at 1440 px and dark at 390 px. "In depth" reads in two columns on desktop, so "A new parameter is not a new component" moved before "How long each instance lives" to even them out; the lesson list uses the width too. A level page shows topics and their questions, not lesson titles, as the home map did. Not checked: screen readers, Safari, Firefox, real phones.
 - L23: Next step: the owner reviews this slice; then T17.
 - L24 (owner request, verbatim): "ill add best practices to the consolidation like folder structure, and thinks like that". Added: "Names that explain themselves", "What may import what?", "Old Angular, new Angular" and "Let the tools catch it", next to "Where does this file go?" for folder structure. Splitting components stays in Component design. The titles are the owner's to change.
+- L25 (owner answer, verbatim) to "Shall I add all four and put \"Now build it\" in the guide lesson": "yeah add the now build it. and make 3 task so i can launch different agents one for each level". Read as yes to the four lessons too.
+- L26: The three levels run at the same time, which replaces the order in S24 between levels. Inside First steps the order stays topic by topic.
