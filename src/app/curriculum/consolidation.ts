@@ -38,7 +38,14 @@ export const CONSOLIDATION: Level = {
           title: 'State',
           question: 'Who is allowed to change this state?',
           lessons: [
-            { slug: 'a-store-nobody-can-break', title: 'A store nobody can break' },
+            {
+              slug: 'a-store-nobody-can-break',
+              title: 'A store nobody can break',
+              load: () =>
+                import('../lessons/a-store-nobody-can-break/a-store-nobody-can-break').then(
+                  (m) => m.AStoreNobodyCanBreak,
+                ),
+            },
             { slug: 'derive-it-dont-copy-it', title: "Derive it, don't copy it" },
             { slug: 'change-one-item-in-a-list', title: 'Change one item in a list' },
           ],
