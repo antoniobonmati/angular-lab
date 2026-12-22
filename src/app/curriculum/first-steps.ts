@@ -30,7 +30,14 @@ export const FIRST_STEPS: Level = {
                   (m) => m.AClassAndATemplate,
                 ),
             },
-            { slug: 'a-component-inside-a-component', title: 'A component inside a component' },
+            {
+              slug: 'a-component-inside-a-component',
+              title: 'A component inside a component',
+              load: () =>
+                import('../lessons/a-component-inside-a-component/a-component-inside-a-component').then(
+                  (m) => m.AComponentInsideAComponent,
+                ),
+            },
             { slug: 'styles-that-stay-home', title: 'Styles that stay home' },
           ],
         },

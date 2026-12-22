@@ -1,0 +1,134 @@
+<app-experiment
+  question="How many stars are on the page?"
+  [choices]="[2, 3, 6]"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p>
+      A template can use another component: you write its tag. <code>&lt;app-star /&gt;</code> is a
+      short way to write <code>&lt;app-star&gt;&lt;/app-star&gt;</code>.
+    </p>
+    <app-code-sample [code]="starCode" />
+    <app-code-sample [code]="reviewCode" mark="imports: [Star]," />
+    <p>
+      <code>imports: [Star]</code> says that this template uses the <code>Star</code> component. The
+      page writes <code>&lt;app-review /&gt;</code>&ngsp;<b>twice</b>.
+    </p>
+  </div>
+
+  <div stage>
+    <figure class="window">
+      <figcaption>What Angular draws</figcaption>
+      <div class="page" #page>
+        @if (predicted() === null) {
+          <p class="waiting">
+            <code>&lt;app-review /&gt;</code> twice goes here. Run it to see what Angular draws.
+          </p>
+        } @else {
+          <app-review />
+          <app-review />
+        }
+      </div>
+    </figure>
+  </div>
+
+  @if (stars(); as stars) {
+    <div class="answer">
+      <h2>
+        @if (predicted() === stars) {
+          Right: {{ stars }}.
+        } @else {
+          You said {{ predicted() }}. There are {{ stars }}.
+        }
+      </h2>
+      <p>
+        Every tag draws a whole component. Each <code>&lt;app-review /&gt;</code> draws its own
+        template, and that template has three <code>&lt;app-star /&gt;</code> tags. So the page gets
+        2 × 3 = 6 stars.
+      </p>
+    </div>
+  }
+</app-experiment>
+
+<section class="block code" aria-labelledby="code-title">
+  <h2 id="code-title">The code behind it</h2>
+  <p>
+    <code>import</code> brings the class in from its file, as in any JavaScript.
+    <code>imports</code>, inside the decorator, lists the components this template uses. Pages are
+    built like this: small components inside bigger ones.
+  </p>
+  <p>
+    In your project, the Angular CLI writes a new component’s files for you, in a folder with its
+    name.
+  </p>
+  <div class="samples">
+    <div>
+      <h3>In the page’s template</h3>
+      <app-code-sample [code]="pageCode" />
+    </div>
+    <div>
+      <h3>What you get</h3>
+      <app-code-sample [code]="treeCode" />
+    </div>
+    <div>
+      <h3>In a terminal</h3>
+      <app-code-sample [code]="generateCode" />
+    </div>
+  </div>
+</section>
+
+<section class="block">
+  <h2>In depth</h2>
+  <div class="depth">
+    <section>
+      <h3>Forget <code>imports</code> and the build stops</h3>
+      <p>
+        Leave <code>Star</code> out of <code>imports</code> and Angular does not know the tag. It
+        says <code>'app-star' is not a known element</code> and builds nothing.
+      </p>
+    </section>
+    <section>
+      <h3>Each tag gets its own object</h3>
+      <p>
+        Angular makes a new object from the class for every tag. Two
+        <code>&lt;app-review /&gt;</code> tags mean two <code>Review</code> objects, each with its
+        own fields.
+      </p>
+    </section>
+    <section>
+      <h3>The tag stays on the page</h3>
+      <p>
+        Open your browser’s inspector: <code>&lt;app-review&gt;</code> is really there, with its
+        template drawn inside it.
+      </p>
+    </section>
+  </div>
+</section>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your project, run <code>ng generate component tip</code>. Write one sentence of advice in
+      <code>src/app/tip/tip.html</code>, then show the component twice in <code>app.html</code>.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    Your sentence shows twice. Change it in <code>tip.html</code>, save, and both change.
+  </ng-container>
+  <ng-container solution>
+    <div>
+      <h3>src/app/tip/tip.html</h3>
+      <app-code-sample [code]="solutionTip" />
+    </div>
+    <div>
+      <h3>src/app/app.ts</h3>
+      <app-code-sample [code]="solutionClass" mark="imports: [Tip]," />
+    </div>
+    <div>
+      <h3>src/app/app.html</h3>
+      <app-code-sample [code]="solutionTemplate" />
+    </div>
+    <p>Leave <code>tip.ts</code> as the command wrote it.</p>
+  </ng-container>
+</app-build-it>
