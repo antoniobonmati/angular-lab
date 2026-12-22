@@ -118,7 +118,7 @@ test.describe('without JavaScript', () => {
       'Deep knowledge',
     ]);
     await expect(levels.getByText('29 lessons, coming soon')).toBeVisible();
-    await expect(levels.getByText('30 lessons, coming soon')).toBeVisible();
+    await expect(levels.getByText('34 lessons, coming soon')).toBeVisible();
     await expect(levels.getByText('0 of 45 lessons done')).toBeVisible();
   });
 

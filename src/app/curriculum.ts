@@ -270,11 +270,15 @@ const CONSOLIDATION: Level = {
           ],
         },
         {
-          slug: 'real-project',
-          title: 'A real project',
+          slug: 'best-practices',
+          title: 'Best practices',
           question: 'Where does this file go?',
           lessons: [
             { slug: 'where-does-this-file-go', title: 'Where does this file go?' },
+            { slug: 'names-that-explain', title: 'Names that explain themselves' },
+            { slug: 'what-may-import-what', title: 'What may import what?' },
+            { slug: 'old-angular-new-angular', title: 'Old Angular, new Angular' },
+            { slug: 'let-the-tools-catch-it', title: 'Let the tools catch it' },
             { slug: 'read-the-error-find-the-cause', title: 'Read the error, find the cause' },
             { slug: 'from-your-computer-to-the-web', title: 'From your computer to the web' },
           ],

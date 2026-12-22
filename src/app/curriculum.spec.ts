@@ -15,7 +15,7 @@ describe('curriculum registry', () => {
       })),
     ).toEqual([
       { title: 'First steps', groups: [3, 3, 3], lessons: 29, finalProject: 'Final project' },
-      { title: 'Consolidation', groups: [3, 3, 3], lessons: 30, finalProject: 'Final project' },
+      { title: 'Consolidation', groups: [3, 3, 3], lessons: 34, finalProject: 'Final project' },
       { title: 'Deep knowledge', groups: [3, 3, 3], lessons: 45, finalProject: 'Final project' },
     ]);
   });

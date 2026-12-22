@@ -8,7 +8,7 @@ There are three levels, each with nine topics and its own final project:
 | Level          | For somebody who                       | Lessons |
 | -------------- | -------------------------------------- | ------- |
 | First steps    | knows basic HTML, CSS and JavaScript   | 29      |
-| Consolidation  | can build a page and wants a whole app | 30      |
+| Consolidation  | can build a page and wants a whole app | 34      |
 | Deep knowledge | ships apps and wants to know why       | 45      |
 
 One lesson is written so far, "One service, how many instances?" in Deep knowledge, Providers. It is

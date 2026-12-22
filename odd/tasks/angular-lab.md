@@ -25,10 +25,11 @@ Branches: `feat/design` → `feat/foundation` → `feat/first-lesson` → `feat/
 - S18 (depth): the lesson also explains lookup order, creation on first request, how long each instance lives, when two instances are a bug and when they are what you want. Every technical claim is checked against the installed Angular source or a test.
 - S19 (saved progress): a lesson counts as done after its first run. Done lessons show on the home page and in the lesson list after a reload. If storage is unavailable, lessons still work.
 - S20: "I want to add 3 layers first steps, consolidation and the one we have deep knowlege. Each one as the one we have with his own syllabus. The goal here is to go from begginer to an expert with Angular to build incredible stuff".
-- S21 (syllabus, approved by the owner): each level has nine topics in three groups and its own final project. First steps has 29 lessons, Consolidation 30, Deep knowledge 45: its 36 plus the nine additions approved earlier, all of which stay in Deep knowledge. The titles live in `src/app/curriculum.ts`.
+- S21 (syllabus, approved by the owner): each level has nine topics in three groups and its own final project. First steps has 29 lessons, Consolidation 34 (its last topic is Best practices, S25), Deep knowledge 45: its 36 plus the nine additions approved earlier, all of which stay in Deep knowledge. The titles live in `src/app/curriculum.ts`.
 - S22 (starting point, chosen by the owner): "Basic HTML, CSS and JavaScript". First steps starts at Angular and teaches only the TypeScript it needs.
 - S23 (navigation, chosen by the owner): "Home shows the levels, each has its page". Home keeps the opening question; each level page has its own topic map. Technical decision: a level lives at `/learn/:level`, and lesson addresses stay `/learn/:topic/:lesson`, so topic and lesson slugs are unique across levels.
 - S24 (order): "first step by step but finished the one we had almost complete as guide". The written lesson is finished first and is the guide for the others; then First steps, topic by topic.
+- S25: "ill add best practices to the consolidation like folder structure, and thinks like that". They are the topic Best practices, which replaces "A real project" and keeps its three lessons, so Consolidation stays at nine topics.
 
 ## Tasks
 
@@ -45,7 +46,7 @@ In the order they are done; IDs are stable.
 - [ ] T20 (S21) First steps final project.
 - [ ] T21 (S21) Consolidation: Component design, State, Forms people finish.
 - [ ] T22 (S21) Consolidation: Navigation, Working with a server, RxJS you need.
-- [ ] T23 (S21) Consolidation: Interfaces for everyone, First tests, A real project.
+- [ ] T23 (S21) Consolidation: Interfaces for everyone, First tests, Best practices (S25).
 - [ ] T24 (S21) Consolidation final project.
 - [ ] T4 (S2, S3) The remaining four Providers lessons.
 - [ ] T5 (S2, S3) Dependency injection module.
@@ -84,3 +85,4 @@ In the order they are done; IDs are stable.
 - L21: The plan is reviewed, so the L14 pause ends. "The one we had almost complete" is read as the lesson "One service, how many instances?", whose only open item is L12.
 - L22: T15 and T16 checked by the parent on Node 24.22.3: 40 unit tests, 6 prerendered routes, 46 Playwright tests at 390 and 1440 px; ESLint clean. Seen in screenshots: home, First steps and the guide lesson, light at 1440 px and dark at 390 px. "In depth" reads in two columns on desktop, so "A new parameter is not a new component" moved before "How long each instance lives" to even them out; the lesson list uses the width too. A level page shows topics and their questions, not lesson titles, as the home map did. Not checked: screen readers, Safari, Firefox, real phones.
 - L23: Next step: the owner reviews this slice; then T17.
+- L24 (owner request, verbatim): "ill add best practices to the consolidation like folder structure, and thinks like that". Added: "Names that explain themselves", "What may import what?", "Old Angular, new Angular" and "Let the tools catch it", next to "Where does this file go?" for folder structure. Splitting components stays in Component design. The titles are the owner's to change.
