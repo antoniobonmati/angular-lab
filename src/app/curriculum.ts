@@ -147,6 +147,7 @@ export const CURRICULUM: readonly TopicGroup[] = [
         title: 'Async data',
         question: 'Which response wins the race?',
         lessons: [
+          { slug: 'event-loop-what-runs-first', title: 'The event loop: what runs first?' },
           { slug: 'which-response-wins', title: 'Which response wins the race?' },
           {
             slug: 'failures-in-one-place',

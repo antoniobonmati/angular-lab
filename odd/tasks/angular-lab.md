@@ -35,7 +35,7 @@ Branches: `feat/design` → `feat/foundation` → `feat/first-lesson` (one slice
 - [ ] T6 (S2, S4) Routing module, including stores shared through a parent route.
 - [ ] T7 (S2) Signals module.
 - [ ] T8 (S2) Components module.
-- [ ] T9 (S2, S6, S9) Demo API and async data module.
+- [ ] T9 (S2, S6, S9) Demo API and async data module, including "The event loop: what runs first?".
 - [ ] T10 (S5) Signal Forms module.
 - [ ] T11 (S2) Performance and rendering module.
 - [ ] T12 (S2) Testing module.
@@ -57,4 +57,6 @@ Branches: `feat/design` → `feat/foundation` → `feat/first-lesson` (one slice
 - L11 (owner feedback, verbatim): "is really good but image in desktop goes over everything i would stop it before the code behind it". Fixed: the sticky diagram now sits in a wrapper as tall as the experiment, so it stops before "The code behind it". RED: on desktop its bottom was at 634 px with the code starting at 432 px; GREEN: 28 Playwright tests pass.
 - L12 (owner feedback, verbatim): "Use all the space after the code behind it in desktop it has too much empty space on the right". The sections after the experiment keep the narrow left column. Open: widen them on desktop while text stays readable; phones unchanged.
 - L13 (owner request, verbatim): "can you tell me the other 32 lessons prepared so i might think another". The full registry list goes to the owner; they may replace any title.
+- L15 (owner request, verbatim): "Ok i just want to add another one that is pretty common about eventLoop i know is javascript but still is important in the interviews!".
+- L16: Placement decided by the owner: inside Async data, as "The event loop: what runs first?", first lesson of that topic. The home map keeps three groups of three topics. Its demo: predict the order, run real code, watch the loop drain the microtask queue between macrotasks.
 - L14: The owner paused the L12 layout fix ("Do not change nothing only show the list") and wants to review the whole lesson plan first. The fix stays unapplied.
