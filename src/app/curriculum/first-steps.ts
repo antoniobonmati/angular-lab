@@ -17,6 +17,10 @@ export const FIRST_STEPS: Level = {
             {
               slug: 'create-and-run-your-first-app',
               title: 'Create and run your first app',
+              load: () =>
+                import('../lessons/create-and-run-your-first-app/create-and-run-your-first-app').then(
+                  (m) => m.CreateAndRunYourFirstApp,
+                ),
             },
             { slug: 'a-class-and-a-template', title: 'A class and a template' },
             { slug: 'a-component-inside-a-component', title: 'A component inside a component' },

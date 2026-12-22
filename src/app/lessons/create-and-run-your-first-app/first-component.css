@@ -1,0 +1,115 @@
+/* The four lessons of "Your first component" share this sheet. */
+
+/* No box of its own: the parts are placed by the grid of the lesson page. */
+:host {
+  display: contents;
+}
+
+[setup],
+.depth section {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  min-width: 0;
+}
+
+[setup] > p,
+.note,
+.waiting {
+  color: var(--soft);
+}
+
+[setup] b {
+  color: var(--ink);
+}
+
+code {
+  overflow-wrap: anywhere;
+}
+
+ol {
+  margin: 0;
+  padding-left: 22px;
+}
+
+/* A pretend browser window around what Angular draws. */
+.window {
+  margin: 0;
+  overflow: hidden;
+  border: 2px solid var(--line);
+  border-radius: 14px;
+}
+
+.window figcaption {
+  padding: 6px 14px;
+  border-bottom: 2px solid var(--line);
+  color: var(--soft);
+  font-size: 0.85rem;
+}
+
+.page {
+  min-height: 150px;
+  padding: 16px;
+  overflow-wrap: anywhere;
+}
+
+app-review {
+  display: block;
+  margin-bottom: 10px;
+  padding: 8px 14px;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+}
+
+.note {
+  margin-top: 12px;
+  font-size: 0.85rem;
+}
+
+.answer {
+  display: grid;
+  gap: 8px;
+  animation: rise 0.5s var(--ease);
+}
+
+h2 {
+  font-size: 1.35rem;
+  line-height: 1.3;
+}
+
+.block {
+  grid-column: 1 / -1;
+  margin-top: 36px;
+}
+
+.block > p {
+  max-width: 42rem;
+  margin-top: 8px;
+}
+
+.samples,
+.depth {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 350px), 1fr));
+  align-items: start;
+  gap: 16px 32px;
+  margin-top: 12px;
+}
+
+.samples > div {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+h3 {
+  font-size: 1.05rem;
+  line-height: 1.3;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
