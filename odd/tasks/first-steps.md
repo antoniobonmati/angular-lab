@@ -48,7 +48,7 @@ The visitor knows basic HTML, CSS and JavaScript (S22) and nothing about Angular
 
 ## Tasks
 
-- [ ] F1 Your first component (4 lessons): from an empty folder to a page made of components.
+- [x] F1 Your first component (4 lessons): from an empty folder to a page made of components.
 - [ ] F2 Templates (5): values, properties, events, conditions and lists.
 - [ ] F3 TypeScript you need (3): only the types a component needs.
 - [ ] F4 First signals (3): why the screen follows a signal and not a plain field or a changed array.

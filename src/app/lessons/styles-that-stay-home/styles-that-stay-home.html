@@ -1,0 +1,133 @@
+<app-experiment
+  question="How many of the three paragraphs turn yellow?"
+  [choices]="[1, 2, 3]"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p>
+      A component can have its own CSS, written in <code>styles</code>. Here the
+      <code>Card</code> component paints every <code>p</code> yellow: <code>var(--mark)</code> is
+      this site’s highlight colour.
+    </p>
+    <app-code-sample [code]="cardCode" />
+    <p>The <code>Board</code> component writes two paragraphs of its own, then uses the card.</p>
+    <app-code-sample [code]="boardCode" />
+  </div>
+
+  <div stage>
+    <figure class="window">
+      <figcaption>What Angular draws</figcaption>
+      <div class="page" #page>
+        @if (predicted() === null) {
+          <p class="waiting">
+            <code>&lt;app-board /&gt;</code> goes here. Run it to see which paragraphs turn yellow.
+          </p>
+        } @else {
+          <app-board />
+        }
+      </div>
+    </figure>
+  </div>
+
+  @if (painted(); as painted) {
+    <div class="answer">
+      <h2>
+        @if (predicted() === painted) {
+          Right: {{ painted }}.
+        } @else {
+          You said {{ predicted() }}. Only {{ painted }} does.
+        }
+      </h2>
+      <p>
+        In a plain HTML page, a <code>p</code> rule reaches every paragraph. A component’s styles
+        stay with its own template: the card’s rule paints the paragraph the card wrote, and no
+        other.
+      </p>
+    </div>
+  }
+</app-experiment>
+
+<section class="block code" aria-labelledby="code-title">
+  <h2 id="code-title">The code behind it</h2>
+  <p>
+    For a component that has styles, Angular adds an attribute of its own to the elements in that
+    component’s template, and adds the same attribute to its CSS rules. So a rule finds only those
+    elements. The <code>Board</code> has no styles, so its paragraphs need no attribute. The real
+    attribute names are longer than this one.
+  </p>
+  <p>
+    The component’s own tag is a new tag to the browser, so it sits in the line like a
+    <code>&lt;span&gt;</code>. Inside the component’s CSS, <code>:host</code> means that tag.
+  </p>
+  <div class="samples">
+    <div>
+      <h3>What the browser gets</h3>
+      <app-code-sample [code]="attributesCode" mark="p[_ngcontent-card]" />
+    </div>
+    <div>
+      <h3>Style the component’s own tag</h3>
+      <app-code-sample [code]="hostCode" mark=":host" />
+    </div>
+  </div>
+</section>
+
+<section class="block">
+  <h2>In depth</h2>
+  <div class="depth">
+    <section>
+      <h3>It holds in both directions</h3>
+      <p>
+        A <code>p</code> rule written in <code>Board</code>’s styles would not reach the card’s
+        paragraph either. A parent does not restyle its child by accident.
+      </p>
+    </section>
+    <section>
+      <h3>Some things still flow down</h3>
+      <p>
+        CSS passes <code>color</code> and <code>font</code> from an element to everything inside it.
+        A colour set on a parent’s element still reaches the text of a child component, unless the
+        child sets its own.
+      </p>
+    </section>
+    <section>
+      <h3>Styles for the whole page</h3>
+      <p>
+        Rules in <code>src/styles.css</code> are not kept to one component. They reach every
+        element, so that is the place for your fonts and colours.
+      </p>
+    </section>
+    <section>
+      <h3>CSS in its own file</h3>
+      <p>
+        <code>styleUrl: './card.css'</code> names a file instead of writing
+        <code>styles</code> here. The rules stay with the component in the same way.
+      </p>
+    </section>
+  </div>
+</section>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your project, give your tip a border: write a rule for <code>p</code> in
+      <code>src/app/tip/tip.css</code>. Then add a paragraph of your own to <code>app.html</code>.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    Both tips have a border, and your own paragraph in <code>app.html</code> has none.
+  </ng-container>
+  <ng-container solution>
+    <div>
+      <h3>src/app/tip/tip.css</h3>
+      <app-code-sample [code]="solutionStyles" />
+    </div>
+    <div>
+      <h3>src/app/app.html</h3>
+      <app-code-sample [code]="solutionTemplate" />
+    </div>
+    <p>
+      <code>tip.ts</code> already names this file in <code>styleUrl</code>, so nothing else changes.
+    </p>
+  </ng-container>
+</app-build-it>

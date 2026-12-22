@@ -1,0 +1,166 @@
+<app-experiment
+  question="Which of the three is right?"
+  [choices]="[1, 2, 3]"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p>
+      <b>Angular</b> is a tool for building web pages. An Angular <b>project</b> is a folder of
+      files, and one command creates it for you. Its code is in <code>.ts</code> files:
+      <b>TypeScript</b>, which is JavaScript with types added. A later topic teaches the little you
+      need.
+    </p>
+    <p>What does a new project show in the browser, and which file do you change to change it?</p>
+    <ol>
+      <li>An empty white page. You change <code>src/index.html</code>.</li>
+      <li>A welcome page made by Angular. You change <code>src/index.html</code>.</li>
+      <li>A welcome page made by Angular. You change <code>src/app/app.html</code>.</li>
+    </ol>
+  </div>
+
+  <div stage>
+    <figure class="window">
+      <figcaption>localhost:4200</figcaption>
+      <div class="page">
+        @if (predicted() === null) {
+          <p class="waiting">
+            <code>index.html</code> puts one empty tag on the page,
+            <code>&lt;app-root&gt;&lt;/app-root&gt;</code>. Run it to see what Angular draws there.
+          </p>
+        } @else {
+          <app-root />
+        }
+      </div>
+    </figure>
+    <p class="note">
+      Angular draws this here from the two lines of the new project’s <code>app.html</code> that
+      hold the words. The real page also has the Angular logo and some links.
+    </p>
+  </div>
+
+  @if (predicted(); as predicted) {
+    <div class="answer">
+      <h2>
+        @if (predicted === 3) {
+          Right: 3.
+        } @else {
+          You said {{ predicted }}. The answer is 3.
+        }
+      </h2>
+      <p>
+        A new project opens on a welcome page that says “Hello, my-first-app” and “Congratulations!
+        Your app is running.”
+      </p>
+      <p>
+        Those words are not in <code>src/index.html</code>. That file has only the empty tag.
+        Angular fills the tag with a <b>component</b>: a piece of the page that Angular draws from
+        your files. This component is called <code>App</code>, and what it shows is written in
+        <code>src/app/app.html</code>.
+      </p>
+    </div>
+  }
+</app-experiment>
+
+<section class="block code" aria-labelledby="code-title">
+  <h2 id="code-title">The code behind it</h2>
+  <p>
+    First install <b>Node.js</b>, which runs JavaScript outside the browser: version 22.22.3 or a
+    newer 22, 24.15 or a newer 24, or 26 and up. It brings <code>npm</code>, which downloads
+    packages. Then type these lines in a terminal, one at a time.
+  </p>
+  <p>
+    The first line installs the <b>Angular CLI</b>, the <code>ng</code> command.
+    <code>ng new</code> creates the folder and asks a few questions, such as which stylesheet system
+    you want; press Enter to keep the suggested answer. <code>ng serve</code> starts your app at
+    <code>http://localhost:4200</code> and keeps running. Save a file and the browser updates by
+    itself.
+  </p>
+  <div class="samples">
+    <div>
+      <h3>In a terminal</h3>
+      <app-code-sample [code]="commands" />
+    </div>
+    <div>
+      <h3>The files that matter today</h3>
+      <app-code-sample [code]="tree" />
+    </div>
+    <div>
+      <h3>src/index.html, the part you see</h3>
+      <app-code-sample [code]="indexCode" mark="<app-root></app-root>" />
+    </div>
+    <div>
+      <h3>src/app/app.ts, without the lines for pages and styles</h3>
+      <app-code-sample [code]="appCode" mark="'app-root'" />
+    </div>
+    <div>
+      <h3>src/app/app.html, the two lines with words</h3>
+      <app-code-sample [code]="templateCode" />
+    </div>
+  </div>
+  <p>
+    <code>selector</code> names the tag this component fills. <code>templateUrl</code> names the
+    file with what to show. <code>title</code> holds the project’s name, and
+    <code ngNonBindable>{{ title() }}</code> puts it on the page. The word <code>signal</code> and
+    the <code>()</code> after <code>title</code> belong to a later topic.
+  </p>
+</section>
+
+<section class="block">
+  <h2>In depth</h2>
+  <div class="depth">
+    <section>
+      <h3>What starts it all</h3>
+      <p>
+        The browser loads <code>index.html</code> and then your code. <code>main.ts</code> calls
+        <code>bootstrapApplication(App, appConfig)</code>: start Angular with <code>App</code>.
+        Angular finds the tag named in <code>App</code>’s selector and draws there.
+      </p>
+    </section>
+    <section>
+      <h3>The tab title is somewhere else</h3>
+      <p>
+        The browser tab says “MyFirstApp” because <code>index.html</code> has a
+        <code>&lt;title&gt;</code> line. That file is the frame around your app, so it still
+        matters.
+      </p>
+    </section>
+    <section>
+      <h3>The welcome page is only a placeholder</h3>
+      <p>
+        <code>app.html</code> is long: a logo, links, styles, and a comment that says to delete it
+        all. Its last line, <code>&lt;router-outlet /&gt;</code>, is a place for other pages, used
+        later in this level.
+      </p>
+    </section>
+    <section>
+      <h3>If port 4200 is busy</h3>
+      <p>
+        If another program already uses it, <code>ng serve</code> says so.
+        <code>ng serve --port 4300</code> picks another. <code>npm start</code> is a shortcut for
+        <code>ng serve</code>.
+      </p>
+    </section>
+  </div>
+</section>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      Run the four commands on your own computer. Then, with <code>ng serve</code> still running,
+      delete everything in <code>src/app/app.html</code>, write a heading with your name and one
+      sentence about yourself, and save.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    The browser shows only your heading and your sentence, and you did not reload it.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="solutionCode" />
+    <p>
+      The terminal may warn that <code>RouterOutlet</code> is not used, because you removed
+      <code>&lt;router-outlet /&gt;</code>. It is only a warning. To stop it, remove the line
+      <code>imports: [RouterOutlet],</code> from <code>app.ts</code>.
+    </p>
+  </ng-container>
+</app-build-it>

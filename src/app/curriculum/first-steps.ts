@@ -17,10 +17,35 @@ export const FIRST_STEPS: Level = {
             {
               slug: 'create-and-run-your-first-app',
               title: 'Create and run your first app',
+              load: () =>
+                import('../lessons/create-and-run-your-first-app/create-and-run-your-first-app').then(
+                  (m) => m.CreateAndRunYourFirstApp,
+                ),
             },
-            { slug: 'a-class-and-a-template', title: 'A class and a template' },
-            { slug: 'a-component-inside-a-component', title: 'A component inside a component' },
-            { slug: 'styles-that-stay-home', title: 'Styles that stay home' },
+            {
+              slug: 'a-class-and-a-template',
+              title: 'A class and a template',
+              load: () =>
+                import('../lessons/a-class-and-a-template/a-class-and-a-template').then(
+                  (m) => m.AClassAndATemplate,
+                ),
+            },
+            {
+              slug: 'a-component-inside-a-component',
+              title: 'A component inside a component',
+              load: () =>
+                import('../lessons/a-component-inside-a-component/a-component-inside-a-component').then(
+                  (m) => m.AComponentInsideAComponent,
+                ),
+            },
+            {
+              slug: 'styles-that-stay-home',
+              title: 'Styles that stay home',
+              load: () =>
+                import('../lessons/styles-that-stay-home/styles-that-stay-home').then(
+                  (m) => m.StylesThatStayHome,
+                ),
+            },
           ],
         },
         {
