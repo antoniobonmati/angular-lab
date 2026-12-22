@@ -119,7 +119,12 @@ export const DEEP_KNOWLEDGE: Level = {
                   (m) => m.PrivateToTheView,
                 ),
             },
-            { slug: 'swap-the-class', title: 'Swap the class, keep the name' },
+            {
+              slug: 'swap-the-class',
+              title: 'Swap the class, keep the name',
+              load: () =>
+                import('../lessons/swap-the-class/swap-the-class').then((m) => m.SwapTheClass),
+            },
             { slug: 'multi-providers', title: 'Many values, one token' },
           ],
         },

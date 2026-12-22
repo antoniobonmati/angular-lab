@@ -1,0 +1,30 @@
+:host {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  padding: 14px;
+  border: 2px solid var(--line);
+  border-radius: 14px;
+}
+
+small {
+  color: var(--soft);
+}
+
+ul {
+  list-style: disc;
+  padding-left: 20px;
+}
+
+button {
+  min-width: 8rem;
+  min-height: 44px;
+  padding: 7px 12px;
+  border: 2px solid var(--control);
+  border-radius: 9px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}

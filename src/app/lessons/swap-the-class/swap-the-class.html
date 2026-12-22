@@ -1,0 +1,101 @@
+<app-experiment
+  question="How many AuditLogger objects does Angular create?"
+  [choices]="[1, 2, 3]"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p>
+      The app provides <b>AuditLogger</b> once, at the top, and the audit screen injects it. The
+      checkout injects <b>Logger</b>, and its own providers say what that name means there.
+    </p>
+    <label>
+      <input
+        #existingBox
+        type="checkbox"
+        [checked]="existing()"
+        (change)="setExisting(existingBox.checked)"
+      />
+      The checkout uses useExisting, not useClass
+    </label>
+  </div>
+
+  <div stage>
+    @if (asked(); as asked) {
+      @for (run of [asked.run]; track run) {
+        <app-shop [existing]="existing()" />
+      }
+      <p class="note">The demo provides AuditLogger in place of root, afresh on every run.</p>
+    } @else {
+      <ul>
+        <li>The app provides AuditLogger</li>
+        <li>The audit screen injects AuditLogger</li>
+        <li>
+          The checkout injects Logger, with <code>{{ providerLine() }}</code>
+        </li>
+      </ul>
+    }
+  </div>
+
+  @if (asked(); as asked) {
+    @if (count(); as count) {
+      <div class="answer">
+        <h2>
+          @if (asked.guess === count) {
+            Right: {{ count }}.
+          } @else {
+            You said {{ asked.guess }}. Angular made {{ count }}.
+          }
+        </h2>
+        @if (existing()) {
+          <p>
+            <code>useExisting</code> is an alias: asked for <code>Logger</code> here, ask for
+            <code>AuditLogger</code> instead. That search finds the one the app already has.
+          </p>
+        } @else {
+          <p>
+            <code>useClass</code> is a recipe: to answer <code>Logger</code> here, construct an
+            <code>AuditLogger</code>. Angular does not look for one that exists, so the checkout
+            gets its own and the audit screen never hears from it.
+          </p>
+        }
+        <p>Press “Pay” and see whether the audit screen gets the line.</p>
+      </div>
+    }
+  }
+</app-experiment>
+
+<section class="code" aria-labelledby="code-title">
+  <h2 id="code-title">The code behind it</h2>
+  <div>
+    <app-code-sample [code]="loggerCode" />
+    <app-code-sample [code]="checkoutCode()" [mark]="providerLine()" />
+    <app-code-sample [code]="auditCode" />
+  </div>
+</section>
+
+<app-in-depth />
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own project, create a <code>Logger</code> that keeps lines and a
+      <code>FileLogger</code> that extends it. A <code>SaveButton</code> injects
+      <code>Logger</code>. A <code>Report</code> shows the button and lists the lines of
+      <code>FileLogger</code>.
+    </p>
+    <ol>
+      <li>Add one provider to the report so that a press shows up in its list.</li>
+      <li>Then try the same provider with <code>useClass</code>.</li>
+    </ol>
+  </ng-container>
+  <ng-container done-when>
+    With your provider, each press of “Save” adds a line under the button. With
+    <code>useClass</code>, nothing appears.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="loggersCode" />
+    <app-code-sample [code]="buttonCode" />
+    <app-code-sample [code]="reportCode" [mark]="solutionLine" />
+  </ng-container>
+</app-build-it>
