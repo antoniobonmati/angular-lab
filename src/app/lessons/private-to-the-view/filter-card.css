@@ -1,0 +1,13 @@
+:host {
+  display: grid;
+  gap: 8px;
+  padding: 14px;
+  border: 2px solid var(--line);
+  border-radius: 16px;
+}
+
+.where {
+  margin-top: 8px;
+  color: var(--soft);
+  font-size: 0.9rem;
+}

@@ -1,0 +1,9 @@
+<b>Audit screen</b>
+<small>inject(AuditLogger)</small>
+<ul>
+  @for (line of logger.lines(); track $index) {
+    <li>{{ line }}</li>
+  } @empty {
+    <li>Nothing yet</li>
+  }
+</ul>

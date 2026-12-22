@@ -103,10 +103,34 @@ export const DEEP_KNOWLEDGE: Level = {
                   (m) => m.HowManyInstances,
                 ),
             },
-            { slug: 'when-an-instance-dies', title: 'When does an instance die?' },
-            { slug: 'private-to-the-view', title: 'Private to the view' },
-            { slug: 'swap-the-class', title: 'Swap the class, keep the name' },
-            { slug: 'multi-providers', title: 'Many values, one token' },
+            {
+              slug: 'when-an-instance-dies',
+              title: 'When does an instance die?',
+              load: () =>
+                import('../lessons/when-an-instance-dies/when-an-instance-dies').then(
+                  (m) => m.WhenAnInstanceDies,
+                ),
+            },
+            {
+              slug: 'private-to-the-view',
+              title: 'Private to the view',
+              load: () =>
+                import('../lessons/private-to-the-view/private-to-the-view').then(
+                  (m) => m.PrivateToTheView,
+                ),
+            },
+            {
+              slug: 'swap-the-class',
+              title: 'Swap the class, keep the name',
+              load: () =>
+                import('../lessons/swap-the-class/swap-the-class').then((m) => m.SwapTheClass),
+            },
+            {
+              slug: 'multi-providers',
+              title: 'Many values, one token',
+              load: () =>
+                import('../lessons/multi-providers/multi-providers').then((m) => m.MultiProviders),
+            },
           ],
         },
         {

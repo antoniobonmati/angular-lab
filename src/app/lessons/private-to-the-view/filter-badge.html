@@ -1,0 +1,6 @@
+<b>{{ name() }}</b>
+<span data-uses>uses {{ uses }}</span>
+<output>{{ store.count() }}</output>
+<button type="button" [attr.aria-label]="'Add filter from ' + name()" (click)="store.add()">
+  Add filter
+</button>

@@ -50,8 +50,8 @@ The visitor ships Angular apps and wants to know why it behaves as it does. One 
 
 ## Tasks
 
-- [ ] D1 Demo API, shared by the three levels. Its own commit and review.
-- [ ] D2 Providers: the 4 lessons after the guide.
+- [x] D1 Demo API, shared by the three levels. Its own commit and review.
+- [x] D2 Providers: the 4 lessons after the guide.
 - [ ] D3 Dependency injection (3).
 - [ ] D4 Routing (5), including stores shared through a parent route.
 - [ ] D5 Signals (5).
