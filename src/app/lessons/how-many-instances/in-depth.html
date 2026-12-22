@@ -1,0 +1,61 @@
+<h2>In depth</h2>
+
+<h3>A class is only a recipe</h3>
+<p>
+  A service class is a recipe. Each injector that provides it makes its own object, keeps it, and
+  hands that same object to everyone who asks it again. Two injectors that provide
+  <code>CartStore</code> mean two carts.
+</p>
+
+<h3>Who is asked, and in which order</h3>
+<p>
+  <code>inject(CartStore)</code> looks first at the <code>providers</code> of the component itself,
+  then up the component tree, including components around <code>&lt;router-outlet&gt;</code>. Only
+  then does it ask the route’s injector (and those of parent routes), and root comes last. The first
+  provider found answers.
+</p>
+<app-code-sample [code]="orderCode" />
+
+<h3>Nothing exists until something asks</h3>
+<p>
+  A provider is an offer. Angular creates the object the first time something asks that injector for
+  it. With both switches on, each panel answers its own request, so the route’s provider creates
+  nothing.
+</p>
+
+<h3>How long each instance lives</h3>
+<ul>
+  <li>A component’s instance is destroyed together with the component.</li>
+  <li>
+    A route’s injector is created when the router first needs the route. By default it survives
+    leaving: come back and the same cart is still there.
+  </li>
+  <li>A root instance lives as long as the application.</li>
+</ul>
+<p>
+  To have the router destroy the injectors of routes you have left, opt in with
+  <code>withAutoCleanupInjectors()</code>, public since Angular 22.2. A custom
+  <code>RouteReuseStrategy</code> can keep some of them through
+  <code>shouldDestroyInjector()</code>.
+</p>
+<app-code-sample [code]="cleanupCode" />
+
+<h3>A new parameter is not a new component</h3>
+<p>
+  Going from <code>/items/1</code> to <code>/items/2</code> matches the same route, so by default
+  Angular keeps the component. Its store is not created again either: whatever it holds about item 1
+  is still there.
+</p>
+
+<h3>When two instances are a bug</h3>
+<p>
+  Someone adds a root service to a component’s <code>providers</code>. It compiles and runs, but
+  that component now talks to a new, empty store, and what it adds is lost when it goes away.
+</p>
+<app-code-sample [code]="bugCode" />
+
+<h3>When two instances are what you want</h3>
+<p>
+  Two widgets that must not affect each other, such as two tables with their own filters. Each
+  provides its own store, so changing one leaves the other alone.
+</p>

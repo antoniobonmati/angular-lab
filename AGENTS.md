@@ -14,7 +14,11 @@ Visitors read this code to learn Angular, so keep it idiomatic.
 - Follow `node_modules/@angular/core/resources/best-practices.md` of the installed version.
 - Signals, `computed()` and `input()`; native control flow; `host` bindings; `@Service()`.
 - Do not set `standalone` or `changeDetection`; the defaults are what we want.
-- Topics and lessons come only from `src/app/curriculum.ts`. An unavailable lesson is never a link.
+- Topics and lessons come only from `src/app/curriculum.ts`. A lesson is available when its entry
+  has `load`; an unavailable lesson is never a link.
+- A lesson lives in `src/app/lessons/<slug>/` and is built from the pieces in `src/app/lesson/`.
+  "Adding a lesson" and "Structure" in `README.md` say how.
+- What a lesson claims about Angular is checked against the installed source or a test.
 - Colours come from the tokens in `src/styles.css` and must work in both themes.
 - Keep `inlineCritical` off in `angular.json`: inlined CSS drops the saved-theme rules.
 

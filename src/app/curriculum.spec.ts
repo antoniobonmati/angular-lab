@@ -1,4 +1,5 @@
-import { CURRICULUM, FINAL_PROJECT } from './curriculum';
+import { CURRICULUM, FINAL_PROJECT, findLesson } from './curriculum';
+import { HowManyInstances } from './lessons/how-many-instances/how-many-instances';
 
 const topics = CURRICULUM.flatMap((group) => group.topics);
 
@@ -20,5 +21,23 @@ describe('curriculum registry', () => {
     expect(lessonSlugs.length).toBeGreaterThan(0);
     expect(new Set(topicSlugs).size).toBe(topicSlugs.length);
     expect(new Set(lessonSlugs).size).toBe(lessonSlugs.length);
+  });
+
+  it('can load only the written lesson', async () => {
+    const written = topics.flatMap((topic) => topic.lessons).filter((lesson) => lesson.load);
+
+    expect(written.map((lesson) => lesson.slug)).toEqual(['how-many-instances']);
+    await expect(written[0]?.load?.()).resolves.toBe(HowManyInstances);
+  });
+
+  it('finds a written lesson by its address, and nothing else', () => {
+    const found = findLesson('providers', 'how-many-instances');
+
+    expect(found?.topic.title).toBe('Providers');
+    expect(found?.lesson.title).toBe('One service, how many instances?');
+    expect(found?.number).toBe(1);
+    expect(findLesson('providers', 'when-an-instance-dies')).toBeUndefined();
+    expect(findLesson('routing', 'how-many-instances')).toBeUndefined();
+    expect(findLesson('no-such-topic', 'how-many-instances')).toBeUndefined();
   });
 });

@@ -19,6 +19,9 @@
       Take a guess. Being wrong is the useful part.
     }
   </p>
+  @if (answer()) {
+    <a class="btn" routerLink="/learn/providers/how-many-instances">See it run</a>
+  }
 </div>
 <ul class="cast">
   @for (user of users; track user.name) {

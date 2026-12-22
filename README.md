@@ -4,7 +4,9 @@ A free, public website that teaches Angular 22 in depth: you guess what Angular 
 the answer.
 
 The site currently has a home page with an opening question and the map of topics, a light and a
-dark theme, and a not-found page. No lesson is written yet, so every topic says "Coming soon".
+dark theme, a not-found page and one lesson, "One service, how many instances?" in Providers. Every
+other topic says "Coming soon". A lesson counts as done after its first run; that is remembered in
+the browser's `localStorage`, and lessons still work without it.
 
 ## Setup
 
@@ -28,7 +30,8 @@ npx playwright install chromium
 
 ## Hosting
 
-The build is static files. `index.html` is the home page and `404/index.html` is the not-found page:
+The build is static files. `index.html` is the home page, each written lesson has its own
+`learn/<topic>/<lesson>/index.html`, and `404/index.html` is the not-found page:
 the host must serve the latter, with status 404, for any URL that has no file.
 
 ## Structure
@@ -39,12 +42,37 @@ src/
   styles.css             design tokens and global styles
   app/
     app.ts, app.html     shell: skip link, header, main; focus after navigation
-    app.routes.ts        "/" and the not-found page
+    app.routes.ts        "/", "/learn/:topic/:lesson" and the not-found page
     curriculum.ts        the only list of topics and lessons
+    progress.ts          done lessons, saved in this browser
     theme.ts             device theme, until the visitor chooses
     home/                opening question and topic tree
+    lesson/              lesson page and the pieces lessons are built from
+      lesson-page        breadcrumb, heading, lesson body, lessons of the topic
+      experiment         predict, run, answer
+      injector-tree      lines between boxes, and traced lookups
+      code-sample        code with one piece marked
+    lessons/             one folder for each written lesson
     not-found-page.ts
 e2e/                     browser tests and the static server they run against
 design/                  design mockups
 odd/tasks/angular-lab.md the specification
 ```
+
+## Adding a lesson
+
+1. Write its component in `src/app/lessons/<lesson-slug>/`. It gets a required `slug` input and
+   calls `Progress.complete(slug())` on its first run.
+2. The lesson page is a two-column grid, so give the component `:host { display: contents }`. Inside
+   `<app-experiment>`, mark what goes above the question with `setup` and what the visitor watches
+   with `stage`; the rest is the answer. Anything after it takes `grid-column: 1 / -1`.
+3. Add `load` to the lesson's entry in `curriculum.ts`:
+
+   ```ts
+   load: () => import('./lessons/my-lesson/my-lesson').then((m) => m.MyLesson),
+   ```
+
+   That is what makes it available: its page is prerendered, and the home page and the lesson list
+   link to it. Without `load` it says "Coming soon".
+
+4. Update the list of written lessons in `curriculum.spec.ts`.

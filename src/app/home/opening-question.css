@@ -121,6 +121,10 @@ b[data-instance] {
   animation: pop 0.45s var(--ease) both;
 }
 
+.btn {
+  margin-top: 12px;
+}
+
 @keyframes pop {
   from {
     transform: scale(0.6);

@@ -1,15 +1,34 @@
-import { Route, Routes } from '@angular/router';
+import { Type } from '@angular/core';
+import { CanMatchFn, ResolveFn, Route, Routes } from '@angular/router';
+import { findLesson } from './curriculum';
 
 const notFound: Route = {
   title: 'Page not found · Angular Lab',
   loadComponent: () => import('./not-found-page').then((m) => m.NotFoundPage),
 };
 
+// Unless the lesson is written, the lesson route does not match and "**" answers.
+const lessonIsWritten: CanMatchFn = (_route, [, topic, lesson]) =>
+  !!findLesson(topic?.path ?? '', lesson?.path ?? '');
+
+const lessonTitle: ResolveFn<string> = ({ params }) =>
+  `${findLesson(params['topic'], params['lesson'])?.lesson.title} · Angular Lab`;
+
+const lessonBody: ResolveFn<Type<unknown> | undefined> = ({ params }) =>
+  findLesson(params['topic'], params['lesson'])?.load();
+
 export const routes: Routes = [
   {
     path: '',
     title: 'Angular Lab',
     loadComponent: () => import('./home/home-page').then((m) => m.HomePage),
+  },
+  {
+    path: 'learn/:topic/:lesson',
+    canMatch: [lessonIsWritten],
+    title: lessonTitle,
+    resolve: { body: lessonBody },
+    loadComponent: () => import('./lesson/lesson-page').then((m) => m.LessonPage),
   },
   // "404" gets prerendered to a file that a static host can serve for unknown URLs.
   { ...notFound, path: '404' },

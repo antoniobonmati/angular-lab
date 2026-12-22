@@ -102,7 +102,8 @@ test.describe('without JavaScript', () => {
     ]) {
       await expect(topics.getByText(title, { exact: true })).toBeVisible();
     }
-    await expect(topics.getByText('Coming soon')).toHaveCount(10);
-    await expect(topics.locator('a, button, [tabindex]')).toHaveCount(0);
+    await expect(topics.getByText('Coming soon')).toHaveCount(9);
+    await expect(topics.getByRole('link')).toHaveText(['Providers']);
+    await expect(topics.locator('a, button, [tabindex]')).toHaveCount(1);
   });
 });

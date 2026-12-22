@@ -1,0 +1,113 @@
+<app-experiment
+  question="How many instances?"
+  [choices]="[1, 2, 3]"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p>
+      A header and two cart panels each call <b>inject(CartStore)</b>. Choose where the store is
+      provided, then predict how many objects Angular creates.
+    </p>
+    <fieldset>
+      <legend>CartStore is provided in root, and also</legend>
+      <label>
+        <input
+          #route
+          type="checkbox"
+          role="switch"
+          [checked]="onRoute()"
+          (change)="setProviders(route.checked, onPanel())"
+        />
+        on the /shop route
+      </label>
+      <label>
+        <input
+          #panel
+          type="checkbox"
+          role="switch"
+          [checked]="onPanel()"
+          (change)="setProviders(onRoute(), panel.checked)"
+        />
+        in the CartPanel component
+      </label>
+    </fieldset>
+  </div>
+
+  <div stage>
+    <app-injector-tree [edges]="edges" [lookups]="lookups()">
+      <div class="node root" data-node="root">
+        <b>root</b>
+        <app-provider-slot [instance]="created().root" [ran]="!!result()" />
+      </div>
+      <div
+        class="node header"
+        data-node="header"
+        [attr.data-instance]="result()?.users?.header?.instance"
+      >
+        <b>Header</b>
+        @if (!result()) {
+          <small>inject(CartStore)</small>
+        }
+        <ng-container appDemoPlace #headerPlace />
+      </div>
+      <div class="node route" data-node="route">
+        <b>/shop route</b>
+        @if (onRoute()) {
+          <app-provider-slot [instance]="created().route" [ran]="!!result()" />
+        } @else {
+          <small>no provider here</small>
+        }
+      </div>
+      <div class="node a" data-node="a" [attr.data-instance]="result()?.users?.a?.instance">
+        <b>CartPanel A</b>
+        @if (onPanel()) {
+          <app-provider-slot [instance]="result()?.users?.a?.instance" [ran]="!!result()" />
+        }
+        @if (!result()) {
+          <small>inject(CartStore)</small>
+        }
+        <ng-container appDemoPlace #aPlace />
+      </div>
+      <div class="node b" data-node="b" [attr.data-instance]="result()?.users?.b?.instance">
+        <b>CartPanel B</b>
+        @if (onPanel()) {
+          <app-provider-slot [instance]="result()?.users?.b?.instance" [ran]="!!result()" />
+        }
+        @if (!result()) {
+          <small>inject(CartStore)</small>
+        }
+        <ng-container appDemoPlace #bPlace />
+      </div>
+    </app-injector-tree>
+    <p class="note">The demo builds its own root on every run, so the numbering starts at #1.</p>
+  </div>
+
+  @if (result(); as result) {
+    <div class="answer">
+      <h2>
+        @if (result.guess === result.count) {
+          Right: {{ result.count }}.
+        } @else {
+          You said {{ result.guess }}. Angular made {{ result.count }}.
+        }
+      </h2>
+      <p>{{ result.explanation }}</p>
+      <p>
+        Now press “Add item” and see which numbers move together. Then change a switch and predict
+        again.
+      </p>
+    </div>
+  }
+</app-experiment>
+
+<section class="code" aria-labelledby="code-title">
+  <h2 id="code-title">The code behind it</h2>
+  <div>
+    <app-code-sample [code]="storeCode" />
+    <app-code-sample [code]="routeCode()" [mark]="providersLine" />
+    <app-code-sample [code]="panelCode()" [mark]="providersLine" />
+  </div>
+</section>
+
+<app-in-depth />

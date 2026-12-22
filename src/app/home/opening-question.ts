@@ -1,7 +1,9 @@
 import { Component, computed, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 
 @Component({
   selector: 'app-opening-question',
+  imports: [RouterLink],
   templateUrl: './opening-question.html',
   styleUrl: './opening-question.css',
 })

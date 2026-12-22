@@ -1,0 +1,45 @@
+/* --c is the colour of the instance, set by the box around this component. */
+:host {
+  display: grid;
+  gap: 7px;
+  justify-items: center;
+  width: 100%;
+}
+
+.uses {
+  color: var(--c);
+  font-weight: 700;
+}
+
+output span {
+  display: block;
+  font-size: 1.9em;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  animation: bump 0.3s var(--ease);
+}
+
+button {
+  width: 100%;
+  min-height: 44px;
+  padding: 7px 4px;
+  border: 2px solid var(--c);
+  border-radius: 9px;
+  background: var(--paper);
+  color: var(--c);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.12s;
+}
+
+button:active {
+  transform: scale(0.95);
+}
+
+@keyframes bump {
+  50% {
+    transform: scale(1.35);
+  }
+}

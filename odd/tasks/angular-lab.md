@@ -29,7 +29,7 @@ Branches: `feat/design` → `feat/foundation` → `feat/first-lesson` (one slice
 
 - [x] T1 (S7, S12) Three design directions, each with home and lesson. Route: parent inline. Commit: `docs: add three design directions`.
 - [x] T2 (S1, S7, S10, S13-S15) Angular workspace, prerendering, design tokens, shell, theme, home page with the opening question and the topic map, view transitions, tests. Route: gentle-ai-worker. Commit: `feat: add the site foundation with home page, themes and tests`.
-- [ ] T3 (S9, S11, S15-S19) Lesson page, predict/run/explain, injector tree, code viewer, saved progress, and the first Providers lesson on top of them. Route: gentle-ai-worker.
+- [x] T3 (S9, S11, S15-S19) Lesson page, predict/run/explain, injector tree, code viewer, saved progress, and the first Providers lesson on top of them. Route: gentle-ai-worker. Commit: `feat: add the lesson page and the first providers lesson`.
 - [ ] T4 (S2, S3) The remaining four Providers lessons. Waits for the owner to approve the lesson format from T3.
 - [ ] T5 (S2, S3) Dependency injection module.
 - [ ] T6 (S2, S4) Routing module, including stores shared through a parent route.
@@ -52,3 +52,5 @@ Branches: `feat/design` → `feat/foundation` → `feat/first-lesson` (one slice
 - L6 (verbatim choice): "Injector map + opening question (Recommended)".
 - L7: T2 checked by the parent on Node 24.22.3: lint clean, 8 unit tests, 2 prerendered routes, 10 Playwright tests at 390 and 1440 px. `inlineCritical` is off because it dropped the saved-theme rules and caused a wrong first paint. The not-found page is built to `404/index.html`; T14 must confirm how Vercel serves it.
 - L8: The first lesson moved from T4 to T3, so the lesson engine is proven by one real lesson before the format is repeated.
+- L9: T3 checked by the parent: lint clean, 39 unit tests, 3 prerendered routes, 26 Playwright tests; no console errors at 390 and 1440 px in both themes. The four provider combinations give 1, 2, 3 and 3 in the lesson and with real `Route.providers`. Facts found: component providers around `<router-outlet>` answer before the route's; a route injector can be created before the first visit (preloading) and survives leaving; `withAutoCleanupInjectors()` is public since 22.2. No committed test catches hydration mismatches. Not checked: screen readers, Safari, Firefox, real phones.
+- L10: Next step: the owner reviews the first lesson. Its format is then repeated for the remaining 32 lessons.

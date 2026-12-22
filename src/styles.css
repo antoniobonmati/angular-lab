@@ -10,6 +10,9 @@
   --one: light-dark(#0b5c9e, #7fc0f2);
   --two: light-dark(#ab380c, #ffab85);
   --three: light-dark(#1a713a, #7fd69c);
+  --code: light-dark(#0d2b36, #06131a);
+  --code-ink: #dfeaee;
+  --mark: #f6c65b;
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
@@ -63,6 +66,33 @@ a {
 h1:focus,
 main:focus {
   outline: none;
+}
+
+.btn {
+  display: inline-block;
+  min-height: 44px;
+  padding: 9px 22px;
+  border: 2px solid transparent;
+  border-radius: 10px;
+  background: var(--ink);
+  color: var(--paper);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.15s var(--ease);
+}
+
+.btn:active {
+  transform: scale(0.97);
+}
+
+.btn:disabled {
+  border-color: var(--line);
+  background: transparent;
+  color: var(--soft);
+  cursor: not-allowed;
+  transform: none;
 }
 
 .skip {

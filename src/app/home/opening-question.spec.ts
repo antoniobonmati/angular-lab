@@ -1,7 +1,9 @@
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { OpeningQuestion } from './opening-question';
 
 async function render() {
+  TestBed.configureTestingModule({ providers: [provideRouter([])] });
   const fixture = TestBed.createComponent(OpeningQuestion);
   await fixture.whenStable();
   const host: HTMLElement = fixture.nativeElement;
@@ -14,6 +16,7 @@ async function render() {
     users: () => [...host.querySelectorAll('li b')].map((badge) => badge.textContent?.trim()),
     reply: () => host.querySelector('[aria-live="polite"]')?.textContent?.trim(),
     pressed: () => buttons().map((button) => button.getAttribute('aria-pressed')),
+    link: () => host.querySelector('a'),
   };
 }
 
@@ -54,5 +57,15 @@ describe('OpeningQuestion', () => {
     expect(question.reply()).toContain('Right, two.');
     expect(question.reply()).not.toContain('not one');
     expect(question.pressed()).toEqual(['false', 'true', 'false']);
+  });
+
+  it('links to the lesson once answered', async () => {
+    const question = await render();
+    expect(question.link()).toBeNull();
+
+    await question.answer(1);
+
+    expect(question.link()?.textContent?.trim()).toBe('See it run');
+    expect(question.link()?.getAttribute('href')).toBe('/learn/providers/how-many-instances');
   });
 });

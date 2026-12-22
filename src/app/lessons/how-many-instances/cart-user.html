@@ -1,0 +1,10 @@
+<span class="uses">uses #{{ cart.instance }}</span>
+<output>
+  <!-- A new element for each value, so the bump animation plays again. -->
+  @for (count of [cart.count()]; track count) {
+    <span>{{ count }}</span>
+  }
+</output>
+<button type="button" [attr.aria-label]="'Add item from ' + name()" (click)="cart.add()">
+  Add item
+</button>

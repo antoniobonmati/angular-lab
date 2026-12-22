@@ -1,0 +1,174 @@
+import { expect, Page, test } from '@playwright/test';
+
+const lesson = '/learn/providers/how-many-instances';
+
+const counts = (page: Page) =>
+  page.getByRole('region', { name: 'Injector tree' }).locator('output');
+const verdict = (page: Page) => page.locator('.why[aria-live="polite"]');
+const run = (page: Page) => page.getByRole('button', { name: 'Run it' });
+const addFrom = (page: Page, name: string) =>
+  page.getByRole('button', { name: `Add item from ${name}` });
+
+test('the whole lesson works by keyboard', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'networkidle' });
+  await page.getByRole('button', { name: '2', exact: true }).press('Enter');
+  await page.getByRole('link', { name: 'See it run' }).press('Enter');
+
+  const heading = page.getByRole('heading', { level: 1 });
+  await expect(heading).toHaveText('One service, how many instances?');
+  await expect(heading).toBeFocused();
+  await expect(page).toHaveTitle('One service, how many instances? · Angular Lab');
+  await expect(run(page)).toBeDisabled();
+  await expect(page.getByText('Pick a number first.')).toBeVisible();
+
+  // Both switches, then the prediction.
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('switch', { name: 'on the /shop route' })).toBeFocused();
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('ArrowRight');
+  await expect(page.getByRole('radio', { name: '2' })).toBeChecked();
+  await expect(run(page)).toBeEnabled();
+  await page.keyboard.press('Tab');
+  await expect(run(page)).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(verdict(page)).toContainText('Right: 2.');
+  await expect(counts(page)).toHaveText(['0', '0', '0']);
+
+  // The header has its own store; the two panels share one.
+  await page.keyboard.press('Tab');
+  await expect(addFrom(page, 'Header')).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(counts(page)).toHaveText(['1', '0', '0']);
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Enter');
+  await expect(counts(page)).toHaveText(['1', '1', '1']);
+  await page.keyboard.press('Enter');
+  await expect(counts(page)).toHaveText(['1', '2', '2']);
+
+  // Back to the route switch: a change asks for a new prediction.
+  for (let i = 0; i < 5; i++) await page.keyboard.press('Shift+Tab');
+  await expect(page.getByRole('switch', { name: 'on the /shop route' })).toBeFocused();
+  await page.keyboard.press('Space');
+  await expect(verdict(page)).toBeEmpty();
+  await expect(counts(page)).toHaveCount(0);
+  await expect(run(page)).toBeDisabled();
+
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Space');
+  await expect(run(page)).toBeEnabled();
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Enter');
+  await expect(verdict(page)).toContainText('Right: 1.');
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Enter');
+  await expect(counts(page)).toHaveText(['1', '1', '1']);
+});
+
+test('the lesson has no horizontal overflow and no console errors', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('console', (message) => {
+    if (message.type() === 'error' || message.type() === 'warning') errors.push(message.text());
+  });
+  page.on('pageerror', (error) => errors.push(error.message));
+  const overflow = () =>
+    page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+
+  await page.goto(lesson, { waitUntil: 'networkidle' });
+  expect(await overflow()).toBeLessThanOrEqual(0);
+
+  await page.getByRole('switch', { name: 'in the CartPanel component' }).check();
+  await page.getByRole('radio', { name: '3' }).check();
+  await run(page).click();
+  await expect(verdict(page)).toContainText('Right: 3.');
+  await addFrom(page, 'CartPanel A').click();
+  await expect(counts(page)).toHaveText(['0', '1', '0']);
+  await expect(page.getByText('never asked for')).toBeVisible();
+  expect(await overflow()).toBeLessThanOrEqual(0);
+  expect(errors).toEqual([]);
+});
+
+test('the lookup lines follow the boxes, and appear at once with reduced motion', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto(lesson, { waitUntil: 'networkidle' });
+  await page.getByRole('radio', { name: '2' }).check();
+  await run(page).click();
+
+  // Header to root, and each panel to the route.
+  const traces = page.locator('svg path.trace');
+  await expect(traces).toHaveCount(3);
+  await expect(traces.first()).toHaveCSS('animation-name', 'none');
+
+  // How far the start of CartPanel B's line is from the middle of its box's top edge.
+  const gap = () =>
+    page.evaluate(() => {
+      const box = document.querySelector('[data-node="b"]')!.getBoundingClientRect();
+      const path = document.querySelectorAll<SVGPathElement>('svg path.trace')[2]!;
+      const start = path.getPointAtLength(0).matrixTransform(path.getScreenCTM()!);
+      return Math.hypot(start.x - (box.left + box.width / 2), start.y - box.top);
+    });
+  await expect.poll(gap).toBeLessThan(2);
+
+  const { width, height } = page.viewportSize()!;
+  await page.setViewportSize({ width: width < 800 ? 700 : 1000, height });
+  await expect.poll(gap).toBeLessThan(2);
+});
+
+test('progress shows on the home page and the lesson after a reload', async ({ page }) => {
+  await page.goto('/');
+  const topics = page.getByRole('region', { name: 'Topics' });
+  await expect(topics.getByText('0 of 5 lessons done')).toBeVisible();
+  await topics.getByRole('link', { name: 'Providers' }).click();
+
+  await page.getByRole('radio', { name: '1' }).check();
+  await run(page).click();
+  const lessons = page.getByRole('navigation', { name: 'Lessons in Providers' });
+  await expect(lessons.getByText('Done', { exact: true })).toBeVisible();
+
+  await page.reload();
+  await expect(lessons.getByText('Done', { exact: true })).toBeVisible();
+  await page.goto('/');
+  await expect(topics.getByText('1 of 5 lessons done')).toBeVisible();
+});
+
+test('the lesson list links only the written lesson', async ({ page }) => {
+  await page.goto(lesson);
+  const lessons = page.getByRole('navigation', { name: 'Lessons in Providers' });
+
+  await expect(lessons.getByRole('link')).toHaveCount(1);
+  await expect(lessons.getByRole('link')).toHaveAttribute('aria-current', 'page');
+  await expect(lessons.getByText('Coming soon')).toHaveCount(4);
+  await expect(lessons.locator('button, [tabindex]')).toHaveCount(0);
+});
+
+for (const url of ['/learn/providers/when-an-instance-dies', '/learn/routing/how-many-instances']) {
+  test(`${url} shows the not-found page`, async ({ page }) => {
+    const response = await page.goto(url, { waitUntil: 'networkidle' });
+
+    expect(response?.status()).toBe(404);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Page not found');
+    await expect(page).toHaveTitle('Page not found · Angular Lab');
+  });
+}
+
+test.describe('without JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('the lesson text is readable', async ({ page }) => {
+    await page.goto(lesson);
+
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+      'One service, how many instances?',
+    );
+    await expect(page.getByText('Providers, lesson 1')).toBeVisible();
+    await expect(page.getByText('A header and two cart panels each call')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'In depth' })).toBeVisible();
+    await expect(page.getByText('A service class is a recipe')).toBeVisible();
+    await expect(page.getByText('export class CartStore').first()).toBeVisible();
+  });
+});
