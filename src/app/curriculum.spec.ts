@@ -1,5 +1,7 @@
 import { findLesson, findLevel, LEVELS } from './curriculum';
-import { HowManyInstances } from './lessons/how-many-instances/how-many-instances';
+import { CONSOLIDATION } from './curriculum/consolidation';
+import { DEEP_KNOWLEDGE } from './curriculum/deep-knowledge';
+import { FIRST_STEPS } from './curriculum/first-steps';
 
 const topicsOf = (level: (typeof LEVELS)[number]) => level.groups.flatMap((group) => group.topics);
 const topics = LEVELS.flatMap(topicsOf);
@@ -14,10 +16,14 @@ describe('curriculum registry', () => {
         finalProject: level.finalProject.title,
       })),
     ).toEqual([
-      { title: 'First steps', groups: [3, 3, 3], lessons: 29, finalProject: 'Final project' },
-      { title: 'Consolidation', groups: [3, 3, 3], lessons: 34, finalProject: 'Final project' },
-      { title: 'Deep knowledge', groups: [3, 3, 3], lessons: 45, finalProject: 'Final project' },
+      { title: 'First steps', groups: [3, 3, 3], lessons: 30, finalProject: 'Final project' },
+      { title: 'Consolidation', groups: [3, 3, 3], lessons: 35, finalProject: 'Final project' },
+      { title: 'Deep knowledge', groups: [3, 3, 3], lessons: 47, finalProject: 'Final project' },
     ]);
+  });
+
+  it('takes each level from its own file', () => {
+    expect(LEVELS).toEqual([FIRST_STEPS, CONSOLIDATION, DEEP_KNOWLEDGE]);
   });
 
   it('has unique level, topic and lesson slugs', () => {
@@ -35,21 +41,29 @@ describe('curriculum registry', () => {
     expect(findLevel('providers')).toBeUndefined();
   });
 
-  it('can load only the written lesson', async () => {
+  it('resolves every written lesson to its component', async () => {
     const written = topics.flatMap((topic) => topic.lessons).filter((lesson) => lesson.load);
 
-    expect(written.map((lesson) => lesson.slug)).toEqual(['how-many-instances']);
-    await expect(written[0]?.load?.()).resolves.toBe(HowManyInstances);
+    expect(written.length).toBeGreaterThan(0);
+    for (const lesson of written) {
+      await expect(lesson.load?.()).resolves.toBeTypeOf('function');
+    }
   });
 
   it('finds a written lesson by its address, and nothing else', () => {
-    const found = findLesson('providers', 'how-many-instances');
-
-    expect(found?.level.title).toBe('Deep knowledge');
-    expect(found?.topic.title).toBe('Providers');
-    expect(found?.lesson.title).toBe('One service, how many instances?');
-    expect(found?.number).toBe(1);
-    expect(findLesson('providers', 'when-an-instance-dies')).toBeUndefined();
+    for (const topic of topics) {
+      for (const [number, lesson] of topic.lessons.entries()) {
+        const found = findLesson(topic.slug, lesson.slug);
+        if (lesson.load) {
+          expect(found?.lesson.title).toBe(lesson.title);
+          expect(found?.number).toBe(number + 1);
+        } else {
+          // A lesson that is not written yet is never found.
+          expect(found).toBeUndefined();
+        }
+      }
+    }
+    expect(findLesson('providers', 'how-many-instances')?.level.title).toBe('Deep knowledge');
     expect(findLesson('routing', 'how-many-instances')).toBeUndefined();
     expect(findLesson('no-such-topic', 'how-many-instances')).toBeUndefined();
   });

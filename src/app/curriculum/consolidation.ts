@@ -1,0 +1,139 @@
+// The Consolidation level: one file per level, so each can grow on its own (S28).
+import type { Level } from '../curriculum';
+
+export const CONSOLIDATION: Level = {
+  slug: 'consolidation',
+  title: 'Consolidation',
+  summary:
+    'You can build a page. Now build a whole app, with server data, tests and no mouse required.',
+  groups: [
+    {
+      title: 'Design',
+      topics: [
+        {
+          slug: 'component-design',
+          title: 'Component design',
+          question: 'When should one component become two?',
+          lessons: [
+            {
+              slug: 'when-should-one-component-become-two',
+              title: 'When should one component become two?',
+            },
+            { slug: 'style-it-from-the-outside', title: 'Style it from the outside' },
+          ],
+        },
+        {
+          slug: 'state',
+          title: 'State',
+          question: 'Who is allowed to change this state?',
+          lessons: [
+            { slug: 'a-store-nobody-can-break', title: 'A store nobody can break' },
+            { slug: 'derive-it-dont-copy-it', title: "Derive it, don't copy it" },
+            { slug: 'change-one-item-in-a-list', title: 'Change one item in a list' },
+          ],
+        },
+        {
+          slug: 'forms-people-finish',
+          title: 'Forms people finish',
+          question: 'When should the error appear?',
+          lessons: [
+            { slug: 'when-should-the-error-appear', title: 'When should the error appear?' },
+            { slug: 'reuse-the-same-rules', title: 'Reuse the same rules' },
+            { slug: 'what-happens-after-submit', title: 'What happens after Submit?' },
+            { slug: 'a-form-in-several-steps', title: 'A form in several steps' },
+          ],
+        },
+      ],
+    },
+    {
+      title: 'Connect',
+      topics: [
+        {
+          slug: 'navigation',
+          title: 'Navigation',
+          question: 'What belongs in the URL?',
+          lessons: [
+            { slug: 'keep-filters-in-the-url', title: 'Keep filters in the URL' },
+            { slug: 'a-layout-that-stays', title: 'A layout that stays' },
+            { slug: 'load-before-the-page-opens', title: 'Load before the page opens' },
+            { slug: 'leave-without-losing-changes', title: 'Leave without losing changes' },
+          ],
+        },
+        {
+          slug: 'working-with-a-server',
+          title: 'Working with a server',
+          question: 'What if the save fails?',
+          lessons: [
+            { slug: 'create-edit-delete', title: 'Create, edit, delete' },
+            {
+              slug: 'sign-in-and-stay-signed-in',
+              title: 'Sign in and stay signed in',
+            },
+            { slug: 'search-while-typing', title: 'Search while typing' },
+            {
+              slug: 'show-it-before-the-server-answers',
+              title: 'Show it before the server answers',
+            },
+          ],
+        },
+        {
+          slug: 'rxjs',
+          title: 'RxJS you need',
+          question: 'Signal or observable?',
+          lessons: [
+            { slug: 'what-is-a-stream', title: 'What is a stream?' },
+            { slug: 'map-filter-wait', title: 'Map, filter, wait' },
+            { slug: 'switch-merge-concat-or-exhaust', title: 'Switch, merge, concat or exhaust?' },
+            { slug: 'when-does-a-subscription-end', title: 'When does a subscription end?' },
+          ],
+        },
+      ],
+    },
+    {
+      title: 'Finish',
+      topics: [
+        {
+          slug: 'interfaces-for-everyone',
+          title: 'Interfaces for everyone',
+          question: 'Can you use it without a mouse?',
+          lessons: [
+            { slug: 'use-it-without-a-mouse', title: 'Use it without a mouse' },
+            { slug: 'one-layout-every-screen', title: 'One layout, every screen' },
+            { slug: 'animate-what-enters-and-leaves', title: 'Animate what enters and leaves' },
+          ],
+        },
+        {
+          slug: 'first-tests',
+          title: 'First tests',
+          question: 'What is worth testing?',
+          lessons: [
+            { slug: 'test-what-the-visitor-sees', title: 'Test what the visitor sees' },
+            { slug: 'test-a-service', title: 'Test a service' },
+            { slug: 'fake-the-server', title: 'Fake the server' },
+            { slug: 'test-one-whole-journey', title: 'Test one whole journey' },
+          ],
+        },
+        {
+          slug: 'best-practices',
+          title: 'Best practices',
+          question: 'Where does this file go?',
+          lessons: [
+            { slug: 'where-does-this-file-go', title: 'Where does this file go?' },
+            { slug: 'names-that-explain', title: 'Names that explain themselves' },
+            { slug: 'what-may-import-what', title: 'What may import what?' },
+            { slug: 'old-angular-new-angular', title: 'Old Angular, new Angular' },
+            { slug: 'let-the-tools-catch-it', title: 'Let the tools catch it' },
+            { slug: 'read-the-error-find-the-cause', title: 'Read the error, find the cause' },
+            { slug: 'from-your-computer-to-the-web', title: 'From your computer to the web' },
+          ],
+        },
+      ],
+    },
+  ],
+  finalProject: {
+    slug: 'consolidation-project',
+    title: 'Final project',
+    question: 'A team task board that needs all nine topics',
+    lessons: [],
+  },
+};

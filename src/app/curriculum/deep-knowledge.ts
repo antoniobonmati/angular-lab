@@ -1,0 +1,193 @@
+// The Deep knowledge level: one file per level, so each can grow on its own (S28).
+import type { Level } from '../curriculum';
+
+export const DEEP_KNOWLEDGE: Level = {
+  slug: 'deep-knowledge',
+  title: 'Deep knowledge',
+  summary: 'You ship apps. Find out why Angular does what it does, and use it on purpose.',
+  groups: [
+    {
+      title: 'State and interface',
+      topics: [
+        {
+          slug: 'signals',
+          title: 'Signals',
+          question: 'When does a computed value run again?',
+          lessons: [
+            {
+              slug: 'when-computed-runs-again',
+              title: 'When does a computed run again?',
+            },
+            {
+              slug: 'choice-that-resets',
+              title: 'A choice that resets when its list changes',
+            },
+            {
+              slug: 'when-an-effect-is-wrong',
+              title: 'When an effect is the wrong tool',
+            },
+            { slug: 'what-re-renders', title: 'What makes a component re-render?' },
+            { slug: 'where-does-this-state-live', title: 'Where does this state live?' },
+          ],
+        },
+        {
+          slug: 'components',
+          title: 'Components',
+          question: 'Who owns this value, parent or child?',
+          lessons: [
+            {
+              slug: 'inputs-outputs-two-way',
+              title: 'Inputs, outputs and two-way values',
+            },
+            { slug: 'content-projection', title: 'Let the parent fill the gaps' },
+            {
+              slug: 'reach-into-your-template',
+              title: 'Reach into your own template',
+            },
+            { slug: 'transform-values-for-display', title: 'Transform values for display' },
+            {
+              slug: 'behavior-without-inheritance',
+              title: 'Add behavior without inheritance',
+            },
+            { slug: 'guide-focus-announce-changes', title: 'Guide focus, announce changes' },
+            { slug: 'stop-xss-at-the-template', title: 'Stop XSS at the template' },
+            { slug: 'open-a-dialog-from-code', title: 'Open a dialog from code' },
+          ],
+        },
+        {
+          slug: 'signal-forms',
+          title: 'Signal Forms',
+          question: 'Where does a validation error live?',
+          lessons: [
+            { slug: 'a-form-is-a-signal', title: 'A form is a signal' },
+            {
+              slug: 'rules-across-fields',
+              title: 'Rules that depend on another field',
+            },
+            { slug: 'ask-the-server', title: 'Ask the server if a name is free' },
+            { slug: 'lists-of-fields', title: 'Lists of fields' },
+            { slug: 'your-own-control', title: 'Build your own control' },
+          ],
+        },
+      ],
+    },
+    {
+      title: 'Wiring',
+      topics: [
+        {
+          slug: 'dependency-injection',
+          title: 'Dependency injection',
+          question: 'Which injector answers first?',
+          lessons: [
+            { slug: 'two-injector-trees', title: 'Two injector trees, one lookup' },
+            {
+              slug: 'where-the-search-stops',
+              title: 'Where the search starts and stops',
+            },
+            {
+              slug: 'inject-a-non-class',
+              title: 'Inject something that is not a class',
+            },
+          ],
+        },
+        {
+          slug: 'providers',
+          title: 'Providers',
+          question: 'One service, how many instances?',
+          lessons: [
+            {
+              slug: 'how-many-instances',
+              title: 'One service, how many instances?',
+              load: () =>
+                import('../lessons/how-many-instances/how-many-instances').then(
+                  (m) => m.HowManyInstances,
+                ),
+            },
+            { slug: 'when-an-instance-dies', title: 'When does an instance die?' },
+            { slug: 'private-to-the-view', title: 'Private to the view' },
+            { slug: 'swap-the-class', title: 'Swap the class, keep the name' },
+            { slug: 'multi-providers', title: 'Many values, one token' },
+          ],
+        },
+        {
+          slug: 'routing',
+          title: 'Routing',
+          question: 'Why did my component not reload?',
+          lessons: [
+            { slug: 'share-a-store', title: 'Share a store across child routes' },
+            {
+              slug: 'same-component-new-parameter',
+              title: 'Same component, new parameter',
+            },
+            { slug: 'lazy-routes', title: 'Load a route only when needed' },
+            { slug: 'guard-a-visit', title: 'Stop or redirect a visit' },
+            { slug: 'animate-between-pages', title: 'Animate between pages' },
+          ],
+        },
+      ],
+    },
+    {
+      title: 'Shipping',
+      topics: [
+        {
+          slug: 'async-data',
+          title: 'Async data',
+          question: 'Which response wins the race?',
+          lessons: [
+            { slug: 'which-response-wins', title: 'Which response wins the race?' },
+            { slug: 'event-loop-what-runs-first', title: 'The event loop: what runs first?' },
+            { slug: 'what-await-really-does', title: 'What does await really do?' },
+            { slug: 'one-long-task-freezes', title: 'Why does one slow task freeze the page?' },
+            { slug: 'what-every-request-carries', title: 'What every request carries' },
+            {
+              slug: 'failures-in-one-place',
+              title: 'Handle every failure in one place',
+            },
+            { slug: 'streams-into-signals', title: 'Streams into signals' },
+          ],
+        },
+        {
+          slug: 'performance',
+          title: 'Performance',
+          question: 'What loads before anyone sees it?',
+          lessons: [
+            {
+              slug: 'find-what-is-slow-first',
+              title: 'Find what is slow first',
+            },
+            { slug: 'load-when-seen', title: 'Load it when it is seen' },
+            {
+              slug: 'show-images-without-slowing-the-page',
+              title: 'Show images without slowing the page',
+            },
+            { slug: 'html-before-javascript', title: 'HTML before JavaScript' },
+            {
+              slug: 'the-page-is-html-then-it-wakes-up',
+              title: 'The page is HTML, then it wakes up',
+            },
+            { slug: 'wake-only-what-changed', title: 'Wake only what changed' },
+            { slug: 'renders-without-zones', title: 'Renders without zones' },
+          ],
+        },
+        {
+          slug: 'testing',
+          title: 'Testing',
+          question: 'How do I replace a single provider?',
+          lessons: [
+            {
+              slug: 'replace-one-provider',
+              title: 'Replace one provider at the right level',
+            },
+            { slug: 'test-a-route', title: 'Test a route with its guards' },
+          ],
+        },
+      ],
+    },
+  ],
+  finalProject: {
+    slug: 'final-project',
+    title: 'Final project',
+    question: 'One app that needs all nine topics',
+    lessons: [],
+  },
+};

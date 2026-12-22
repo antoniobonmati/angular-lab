@@ -1,6 +1,8 @@
 import { defineConfig } from '@playwright/test';
 
-const url = 'http://localhost:4600';
+// The three levels are written at the same time; each one tests its own port (S28).
+const port = Number(process.env['E2E_PORT']) || 4600;
+const url = `http://localhost:${port}`;
 
 export default defineConfig({
   testDir: './e2e',
@@ -9,5 +11,5 @@ export default defineConfig({
     { name: 'phone', use: { viewport: { width: 390, height: 844 } } },
     { name: 'desktop', use: { viewport: { width: 1440, height: 900 } } },
   ],
-  webServer: { command: 'node e2e/serve.mjs 4600', url },
+  webServer: { command: `node e2e/serve.mjs ${port}`, url },
 });

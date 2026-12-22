@@ -1,0 +1,136 @@
+// The First steps level: one file per level, so each can grow on its own (S28).
+import type { Level } from '../curriculum';
+
+export const FIRST_STEPS: Level = {
+  slug: 'first-steps',
+  title: 'First steps',
+  summary: 'You know some HTML, CSS and JavaScript. Build your first components, pages and forms.',
+  groups: [
+    {
+      title: 'What you see',
+      topics: [
+        {
+          slug: 'first-component',
+          title: 'Your first component',
+          question: 'What turns a class into something on screen?',
+          lessons: [
+            {
+              slug: 'create-and-run-your-first-app',
+              title: 'Create and run your first app',
+            },
+            { slug: 'a-class-and-a-template', title: 'A class and a template' },
+            { slug: 'a-component-inside-a-component', title: 'A component inside a component' },
+            { slug: 'styles-that-stay-home', title: 'Styles that stay home' },
+          ],
+        },
+        {
+          slug: 'templates',
+          title: 'Templates',
+          question: 'How does a value reach the page?',
+          lessons: [
+            { slug: 'show-a-value', title: 'Show a value' },
+            { slug: 'attribute-or-property', title: 'Attribute or property?' },
+            { slug: 'react-to-a-click', title: 'React to a click' },
+            { slug: 'show-it-or-hide-it', title: 'Show it or hide it' },
+            { slug: 'repeat-it-for-every-item', title: 'Repeat it for every item' },
+          ],
+        },
+        {
+          slug: 'typescript',
+          title: 'TypeScript you need',
+          question: 'What can a type catch before you run?',
+          lessons: [
+            { slug: 'describe-your-data', title: 'Describe your data' },
+            { slug: 'a-value-that-may-be-missing', title: 'A value that may be missing' },
+            { slug: 'one-of-these-options', title: 'One of these options' },
+          ],
+        },
+      ],
+    },
+    {
+      title: 'What changes',
+      topics: [
+        {
+          slug: 'first-signals',
+          title: 'First signals',
+          question: 'Why did the screen not change?',
+          lessons: [
+            { slug: 'a-value-angular-can-watch', title: 'A value Angular can watch' },
+            { slug: 'a-value-made-from-other-values', title: 'A value made from other values' },
+            {
+              slug: 'why-changing-the-array-did-nothing',
+              title: 'Why changing the array did nothing',
+            },
+          ],
+        },
+        {
+          slug: 'components-that-talk',
+          title: 'Components that talk',
+          question: 'How does a child tell its parent?',
+          lessons: [
+            { slug: 'give-a-child-some-data', title: 'Give a child some data' },
+            {
+              slug: 'tell-the-parent-something-happened',
+              title: 'Tell the parent something happened',
+            },
+            { slug: 'split-a-page-that-grew-too-big', title: 'Split a page that grew too big' },
+          ],
+        },
+        {
+          slug: 'first-service',
+          title: 'Your first service',
+          question: 'Where do I put data two components share?',
+          lessons: [
+            { slug: 'move-the-data-into-a-service', title: 'Move the data into a service' },
+            { slug: 'two-components-one-service', title: 'Two components, one service' },
+          ],
+        },
+      ],
+    },
+    {
+      title: 'A whole app',
+      topics: [
+        {
+          slug: 'first-pages',
+          title: 'Your first pages',
+          question: 'What happens when I click a link?',
+          lessons: [
+            { slug: 'two-pages-no-reload', title: 'Two pages, no reload' },
+            { slug: 'link-or-button', title: 'Link or button?' },
+            { slug: 'read-an-id-from-the-url', title: 'Read an id from the URL' },
+            { slug: 'a-page-for-wrong-addresses', title: 'A page for wrong addresses' },
+          ],
+        },
+        {
+          slug: 'first-form',
+          title: 'Your first form',
+          question: 'Who knows what the visitor typed?',
+          lessons: [
+            { slug: 'connect-a-text-field', title: 'Connect a text field' },
+            { slug: 'say-what-is-wrong', title: 'Say what is wrong' },
+            { slug: 'send-the-form', title: 'Send the form' },
+          ],
+        },
+        {
+          slug: 'first-data',
+          title: 'Your first data',
+          question: 'What do I show while I wait?',
+          lessons: [
+            { slug: 'load-a-list', title: 'Load a list' },
+            { slug: 'loading-empty-and-failed', title: 'Loading, empty and failed' },
+            {
+              slug: 'load-again-when-something-changes',
+              title: 'Load again when something changes',
+            },
+          ],
+        },
+      ],
+    },
+  ],
+  finalProject: {
+    slug: 'first-steps-project',
+    title: 'Final project',
+    question: 'A reading list that needs all nine topics',
+    lessons: [],
+  },
+};

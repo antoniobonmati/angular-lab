@@ -1,6 +1,13 @@
 import { expect, Page, test } from '@playwright/test';
+import { LEVELS, lessonsOf, topicsOf } from './registry';
 
 const lesson = '/learn/providers/how-many-instances';
+
+// The numbers the lesson page shows come from the registry, not from this file.
+const deepKnowledge = LEVELS.find((level) => level.slug === 'deep-knowledge')!;
+const providers = topicsOf(deepKnowledge).find((topic) => topic.slug === 'providers')!;
+const written = providers.lessons.filter((lesson) => lesson.load).length;
+const comingSoon = providers.lessons.length - written;
 
 const counts = (page: Page) =>
   page.getByRole('region', { name: 'Injector tree' }).locator('output');
@@ -159,9 +166,11 @@ test('progress shows on the home page and the lesson after a reload', async ({ p
   await page.goto('/');
   const levels = page.getByRole('region', { name: 'Levels' });
   const topics = page.getByRole('region', { name: 'Topics' });
-  await expect(levels.getByText('0 of 45 lessons done')).toBeVisible();
+  await expect(
+    levels.getByText(`0 of ${lessonsOf(deepKnowledge).length} lessons done`),
+  ).toBeVisible();
   await levels.getByRole('link', { name: 'Deep knowledge' }).click();
-  await expect(topics.getByText('0 of 5 lessons done')).toBeVisible();
+  await expect(topics.getByText(`0 of ${providers.lessons.length} lessons done`)).toBeVisible();
   await topics.getByRole('link', { name: 'Providers' }).click();
 
   await page.getByRole('radio', { name: '1' }).check();
@@ -172,26 +181,33 @@ test('progress shows on the home page and the lesson after a reload', async ({ p
   await page.reload();
   await expect(lessons.getByText('Done', { exact: true })).toBeVisible();
   await page.getByRole('main').getByRole('link', { name: 'Deep knowledge' }).click();
-  await expect(topics.getByText('1 of 5 lessons done')).toBeVisible();
+  await expect(topics.getByText(`1 of ${providers.lessons.length} lessons done`)).toBeVisible();
   await page.goto('/');
-  await expect(levels.getByText('1 of 45 lessons done')).toBeVisible();
+  await expect(
+    levels.getByText(`1 of ${lessonsOf(deepKnowledge).length} lessons done`),
+  ).toBeVisible();
 });
 
-test('the lesson list links only the written lesson', async ({ page }) => {
+test('the lesson list links only the written lessons', async ({ page }) => {
   await page.goto(lesson);
   const lessons = page.getByRole('navigation', { name: 'Lessons in Providers' });
 
-  await expect(lessons.getByRole('link')).toHaveCount(1);
-  await expect(lessons.getByRole('link')).toHaveAttribute('aria-current', 'page');
-  await expect(lessons.getByText('Coming soon')).toHaveCount(4);
+  await expect(lessons.getByRole('link')).toHaveCount(written);
+  await expect(lessons.locator('[aria-current="page"]')).toHaveText(
+    'One service, how many instances?',
+  );
+  await expect(lessons.getByText('Coming soon')).toHaveCount(comingSoon);
   await expect(lessons.locator('button, [tabindex]')).toHaveCount(0);
 });
 
-for (const url of [
-  '/learn/providers/when-an-instance-dies',
-  '/learn/routing/how-many-instances',
-  '/learn/no-such-level',
-]) {
+// A lesson that is not written yet, for as long as there is one.
+const unwritten = LEVELS.flatMap(topicsOf)
+  .flatMap(({ slug, lessons }) =>
+    lessons.filter((lesson) => !lesson.load).map((lesson) => `/learn/${slug}/${lesson.slug}`),
+  )
+  .slice(0, 1);
+
+for (const url of [...unwritten, '/learn/routing/how-many-instances', '/learn/no-such-level']) {
   test(`${url} shows the not-found page`, async ({ page }) => {
     const response = await page.goto(url, { waitUntil: 'networkidle' });
 
