@@ -111,7 +111,14 @@ export const DEEP_KNOWLEDGE: Level = {
                   (m) => m.WhenAnInstanceDies,
                 ),
             },
-            { slug: 'private-to-the-view', title: 'Private to the view' },
+            {
+              slug: 'private-to-the-view',
+              title: 'Private to the view',
+              load: () =>
+                import('../lessons/private-to-the-view/private-to-the-view').then(
+                  (m) => m.PrivateToTheView,
+                ),
+            },
             { slug: 'swap-the-class', title: 'Swap the class, keep the name' },
             { slug: 'multi-providers', title: 'Many values, one token' },
           ],

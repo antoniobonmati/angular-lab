@@ -1,0 +1,107 @@
+<app-experiment
+  question="How many different FilterStore objects do they get?"
+  [choices]="[1, 2, 3]"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p>
+      A card provides <b>FilterStore</b>, which root provides too. Three places call
+      <b>inject(FilterStore)</b>: the card, a badge written in the card’s template, and a badge the
+      page puts between the card’s tags.
+    </p>
+    <label>
+      <input #view type="checkbox" [checked]="viewOnly()" (change)="setViewOnly(view.checked)" />
+      The card uses viewProviders, not providers
+    </label>
+  </div>
+
+  <div stage>
+    @if (asked(); as asked) {
+      @for (run of [asked.run]; track run) {
+        @if (viewOnly()) {
+          <app-private-demo #demo />
+        } @else {
+          <app-open-demo #demo />
+        }
+      }
+      <p class="note">Root’s store lasts as long as the app, so its count survives a new run.</p>
+    } @else {
+      <ul>
+        <li>
+          The card, with <code>{{ providersLine() }}</code>
+        </li>
+        <li>A badge written in the card’s template</li>
+        <li>A badge written in the page, between the card’s tags</li>
+      </ul>
+    }
+  </div>
+
+  @if (asked(); as asked) {
+    @if (count(); as count) {
+      <div class="answer">
+        <h2>
+          @if (asked.guess === count) {
+            Right: {{ count }}.
+          } @else {
+            You said {{ asked.guess }}. They got {{ count }}.
+          }
+        </h2>
+        @if (viewOnly()) {
+          <p>
+            <code>viewProviders</code> are for the card’s own view: the card and what is written in
+            its template. The projected badge is written in the page’s template.
+          </p>
+          <p>
+            Angular searches from where an element is written, not from where it ends up on screen.
+            So the projected badge passes the card and reaches root.
+          </p>
+        } @else {
+          <p>
+            <code>providers</code> on the card answer everything between its tags, whoever wrote it.
+            All three get the card’s store.
+          </p>
+        }
+        <p>Press “Add filter” and see which numbers move together.</p>
+      </div>
+    }
+  }
+</app-experiment>
+
+<section class="code" aria-labelledby="code-title">
+  <h2 id="code-title">The code behind it</h2>
+  <div>
+    <app-code-sample [code]="cardCode()" [mark]="providersLine()" />
+    <app-code-sample [code]="pageCode" />
+    <app-code-sample [code]="badgeCode" />
+  </div>
+</section>
+
+<app-in-depth />
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own project, create a root <code>SearchState</code> that counts searches, and a
+      <code>SearchButton</code> that shows the count. Put one button in the template of a
+      <code>SearchPanel</code> and project a second one into the same panel.
+    </p>
+    <ol>
+      <li>Give the panel its own state that only its template can see.</li>
+      <li>Then change one word, so that the projected button shares it too.</li>
+    </ol>
+  </ng-container>
+  <ng-container done-when>
+    In step 1, each button counts its own presses. In step 2, pressing either one moves both
+    numbers.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="stateCode" />
+    <app-code-sample [code]="buttonCode" />
+    <app-code-sample [code]="panelCode" [mark]="solutionLine" />
+    <app-code-sample [code]="searchPageCode" />
+    <p>
+      This is step 1. For step 2, replace <code>viewProviders</code> with <code>providers</code>.
+    </p>
+  </ng-container>
+</app-build-it>
