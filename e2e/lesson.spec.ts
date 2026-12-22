@@ -107,6 +107,26 @@ test('the diagram stops before the code and the text below it', async ({ page })
   }
 });
 
+test('the text after the experiment uses the desktop width in readable lines', async ({ page }) => {
+  await page.goto(lesson);
+  const code = (await page.getByRole('region', { name: 'The code behind it' }).boundingBox())!;
+  const topics = page.locator('app-in-depth section');
+  await expect(topics).toHaveCount(7);
+  const boxes = await topics.evaluateAll((all) =>
+    all.map((topic) => {
+      const { x, right } = topic.getBoundingClientRect();
+      const text = topic.querySelector('p, li')!.getBoundingClientRect();
+      return { x, right, text: text.width };
+    }),
+  );
+
+  // Two columns on desktop, one on phones; both reach the edges of the code above.
+  const desktop = page.viewportSize()!.width > 860;
+  expect(new Set(boxes.map((box) => Math.round(box.x))).size).toBe(desktop ? 2 : 1);
+  expect(Math.max(...boxes.map((box) => box.right))).toBeCloseTo(code.x + code.width, 0);
+  for (const box of boxes) expect(box.text).toBeLessThanOrEqual(720);
+});
+
 test('the lookup lines follow the boxes, and appear at once with reduced motion', async ({
   page,
 }) => {
