@@ -1,0 +1,136 @@
+<app-experiment
+  question="You remove one of the 3 items. What number does the header show?"
+  [choices]="[1, 2, 3]"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p class="intro">
+      A basket holds 3 items, and the header shows how many. The number was copied into its own
+      signal. <code>add()</code> updates both. <code>remove()</code> was written later.
+    </p>
+    <label class="switch">
+      <input #derive type="checkbox" [checked]="derived()" (change)="setDerived(derive.checked)" />
+      <span>Work the count out with <code>computed()</code></span>
+    </label>
+  </div>
+
+  <div stage>
+    <div class="demo" #demo [attr.inert]="result() ? null : ''">
+      @for (current of [round()]; track current) {
+        @if (derived()) {
+          <app-basket-computed />
+        } @else {
+          <app-basket-copied />
+        }
+      }
+    </div>
+    <p class="note">
+      This is the real basket. “Run it” starts with 3 items and presses the first Remove button for
+      you.
+    </p>
+  </div>
+
+  @if (result(); as result) {
+    <div class="answer">
+      <h2>
+        @if (result.guess === result.count) {
+          Right: {{ result.count }}.
+        } @else {
+          You said {{ result.guess }}. It is {{ result.count }}.
+        }
+      </h2>
+      @if (derived()) {
+        <p>
+          <code>count</code> is worked out from <code>items</code>. <code>remove()</code> did not
+          have to know that a count exists.
+        </p>
+      } @else {
+        <p>
+          The list has 2 items, but <code>remove()</code> did not change the copy. Every new way of
+          changing the list has to remember it.
+        </p>
+        <p>Now turn the switch on and predict again.</p>
+      }
+    </div>
+  }
+</app-experiment>
+
+<section class="code" aria-labelledby="code-title">
+  <h2 id="code-title">The code behind it</h2>
+  <div class="pair">
+    <div>
+      <h3>The problem: a copy</h3>
+      <app-code-sample [code]="copyCode" mark="readonly count = signal(3);" />
+    </div>
+    <div>
+      <h3>The fix: a derived value</h3>
+      <app-code-sample [code]="computedCode" mark="computed(() => this.items().length)" />
+    </div>
+  </div>
+</section>
+
+<section class="depth">
+  <h2>In depth</h2>
+  <div>
+    <section>
+      <h3>What <code>computed()</code> does</h3>
+      <p>
+        It runs its function when somebody reads it, and keeps the answer until a signal it read
+        changes. It has no <code>set()</code>, so no code can make it disagree with its source.
+      </p>
+    </section>
+
+    <section>
+      <h3>Derive more than a count</h3>
+      <p>
+        A total, a filtered list, “is it empty?”: whatever you can work out from other state is
+        derived. A computed may read several signals, and other computeds.
+      </p>
+      <app-code-sample [code]="moreCode" />
+    </section>
+
+    <section>
+      <h3>An <code>effect()</code> still makes a copy</h3>
+      <p>
+        An effect that writes the count into a second signal runs later. Until then the copy holds
+        the old number. Use <code>computed()</code>.
+      </p>
+    </section>
+
+    <section>
+      <h3>When the visitor may change it</h3>
+      <p>
+        A quantity that starts at 1 for each product is not fully derived: the visitor can change
+        it. That is <code>linkedSignal()</code>, a signal you can write that resets when its source
+        changes.
+      </p>
+      <app-code-sample [code]="linkedCode" />
+    </section>
+
+    <section>
+      <h3>When you need neither</h3>
+      <p>
+        If the number is shown in one place, <code>items().length</code> in the template is enough.
+        Name it with <code>computed()</code> when the class uses it, when two places show it, or
+        when working it out takes real work.
+      </p>
+    </section>
+  </div>
+</section>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own project, list expenses with a name and a price, with a way to add and remove them.
+      Show how many there are and their total, without a second signal to keep up to date.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    After every add or remove, the number and the total match the list, and no line of your code
+    writes the total.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="expensesCode" mark="readonly total = computed(" />
+  </ng-container>
+</app-build-it>

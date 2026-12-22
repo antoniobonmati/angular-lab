@@ -46,7 +46,14 @@ export const CONSOLIDATION: Level = {
                   (m) => m.AStoreNobodyCanBreak,
                 ),
             },
-            { slug: 'derive-it-dont-copy-it', title: "Derive it, don't copy it" },
+            {
+              slug: 'derive-it-dont-copy-it',
+              title: "Derive it, don't copy it",
+              load: () =>
+                import('../lessons/derive-it-dont-copy-it/derive-it-dont-copy-it').then(
+                  (m) => m.DeriveItDontCopyIt,
+                ),
+            },
             { slug: 'change-one-item-in-a-list', title: 'Change one item in a list' },
           ],
         },
