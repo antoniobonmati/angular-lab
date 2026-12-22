@@ -1,0 +1,109 @@
+<app-experiment
+  question="How many ngOnDestroy methods does Angular call?"
+  [choices]="[1, 2, 3]"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p>
+      An editor panel injects three stores: one listed as a class, one provided with
+      <b>useClass</b> and one with <b>useFactory</b>. All three classes have an <b>ngOnDestroy</b>.
+      The panel is created and then destroyed.
+    </p>
+    <label>
+      <input #route type="checkbox" [checked]="onRoute()" (change)="moveProviders(route.checked)" />
+      Provide the stores on the route, not in the panel
+    </label>
+  </div>
+
+  <div stage>
+    <p>
+      {{ onRoute() ? 'The route’s injector provides:' : 'The panel’s own providers:' }}
+    </p>
+    <ul>
+      @for (store of stores(); track store.name) {
+        <li [attr.data-store]="store.name">
+          <b>{{ store.name }}</b>
+          <small>{{ store.how }}</small>
+          @if (store.ran) {
+            <span [class.missed]="!store.hook">
+              ngOnDestroy {{ store.hook ? 'ran' : 'never called' }}
+            </span>
+            <span>DestroyRef callback {{ store.callback ? 'ran' : 'never called' }}</span>
+          }
+        </li>
+      }
+    </ul>
+    @if (result(); as result) {
+      <p>What Angular called, in order:</p>
+      <ol class="log">
+        @for (line of result.log; track line) {
+          <li>{{ line }}</li>
+        }
+      </ol>
+    }
+  </div>
+
+  @if (result(); as result) {
+    <div class="answer">
+      <h2>
+        @if (result.guess === result.count) {
+          Right: {{ result.count }}.
+        } @else {
+          You said {{ result.guess }}. Angular called {{ result.count }}.
+        }
+      </h2>
+      @if (result.onRoute) {
+        <p>
+          All three. An environment injector (a route has one, so does the app) looks at each value
+          after it creates it. So it also finds the <code>ngOnDestroy</code> of the object your
+          factory returned.
+        </p>
+        <p>
+          The demo destroyed that injector itself. Leaving a real route does not, unless you ask for
+          it: see below.
+        </p>
+      } @else {
+        <p>
+          The factory’s store is skipped. For a component’s providers, Angular notes which classes
+          have an <code>ngOnDestroy</code> when it reads the array, before anything exists. A
+          factory is only a function then, so there is nothing to read.
+        </p>
+        <p>Its <code>DestroyRef</code> callback still ran. Now move the providers to the route.</p>
+      }
+    </div>
+  }
+</app-experiment>
+
+<section class="code" aria-labelledby="code-title">
+  <h2 id="code-title">The code behind it</h2>
+  <div>
+    <app-code-sample [code]="storeCode" />
+    <app-code-sample [code]="providersCode()" [mark]="factoryLine" />
+  </div>
+</section>
+
+<app-in-depth />
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own project, create a <code>Ticker</code> service that logs “tick” to the console
+      every second. Provide it in a <code>Stopwatch</code> component, and show and hide that
+      component with a button.
+    </p>
+    <ol>
+      <li>Hide the stopwatch and watch the console.</li>
+      <li>Then add one line so that hiding it really stops the ticking.</li>
+    </ol>
+  </ng-container>
+  <ng-container done-when>
+    Ticks arrive once a second while the stopwatch is shown, and none arrive after you hide it.
+    Before your line, they never stopped.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="tickerCode" [mark]="cleanupLine" />
+    <app-code-sample [code]="stopwatchCode" />
+    <app-code-sample [code]="pageCode" />
+  </ng-container>
+</app-build-it>

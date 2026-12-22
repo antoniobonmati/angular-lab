@@ -103,7 +103,14 @@ export const DEEP_KNOWLEDGE: Level = {
                   (m) => m.HowManyInstances,
                 ),
             },
-            { slug: 'when-an-instance-dies', title: 'When does an instance die?' },
+            {
+              slug: 'when-an-instance-dies',
+              title: 'When does an instance die?',
+              load: () =>
+                import('../lessons/when-an-instance-dies/when-an-instance-dies').then(
+                  (m) => m.WhenAnInstanceDies,
+                ),
+            },
             { slug: 'private-to-the-view', title: 'Private to the view' },
             { slug: 'swap-the-class', title: 'Swap the class, keep the name' },
             { slug: 'multi-providers', title: 'Many values, one token' },
