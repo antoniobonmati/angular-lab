@@ -38,7 +38,14 @@ export const FIRST_STEPS: Level = {
                   (m) => m.AComponentInsideAComponent,
                 ),
             },
-            { slug: 'styles-that-stay-home', title: 'Styles that stay home' },
+            {
+              slug: 'styles-that-stay-home',
+              title: 'Styles that stay home',
+              load: () =>
+                import('../lessons/styles-that-stay-home/styles-that-stay-home').then(
+                  (m) => m.StylesThatStayHome,
+                ),
+            },
           ],
         },
         {
