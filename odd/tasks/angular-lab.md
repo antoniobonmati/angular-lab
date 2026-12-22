@@ -21,8 +21,8 @@ Branch: `feat/design` Â· Delivery: one reviewed slice at a time, `ask-on-risk` Â
 
 ## Tasks
 
-- [ ] T1 (S7, S12) Three design directions, each with home and lesson. Route: parent inline.
-- [ ] T2 (S1, S7, S10) Angular workspace, prerendering, design tokens, shell, theme, view transitions, tests.
+- [x] T1 (S7, S12) Three design directions, each with home and lesson. Route: parent inline. Commit: `docs: add three design directions`.
+- [ ] T2 (blocked: owner picks a direction) (S1, S7, S10) Angular workspace, prerendering, design tokens, shell, theme, view transitions, tests.
 - [ ] T3 (S9, S11) Lesson engine: lesson registry, predict/run/explain, code viewer, saved progress.
 - [ ] T4 (S2, S3) Providers module, starting with "One service, how many instances?".
 - [ ] T5 (S2, S3) Dependency injection module.
@@ -42,3 +42,4 @@ Branch: `feat/design` Â· Delivery: one reviewed slice at a time, `ask-on-risk` Â
 - L2 (verbatim answer on learning style): "It should be to learn not only me but other people so i can deployed. I want to make it for everyone to learn so it must haves modules => signals, depency injection, routing, providers and all you can think about. I would like to deploy for free in Vercel or something like that I'm saying for the backend.  It should be completely responsive with animations, transitions everything that you except from a web developer. Any more questions?"
 - L3: Checked in the installed Angular 22.3 types: Signal Forms, `resource()`, `linkedSignal()` and `@Service()` are public API. Route `resources` is developer preview.
 - L4: Vercel's docs list Angular as zero-configuration; Hobby is free with 1M function invocations and 4 active CPU-hours. Whether Hobby permits commercial use is not confirmed.
+- L5: Design directions in `design/angular-lab/`: `01-injector-map.html`, `02-workbench.html`, `03-one-step.html`. Every topic link opens the same sample lesson. Checked in Chromium at 390, 820 and 1440 px: no script errors, no horizontal overflow; all four provider combinations show 1, 2, 3 and 3 instances, with and without reduced motion. The instance counts are simulated in the mockups; T4 must prove them against real Angular. Not checked: screen readers, Safari, Firefox, dark mode of the light directions.

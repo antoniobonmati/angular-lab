@@ -1,0 +1,10 @@
+{
+  "title": "Angular Lab",
+  "brief": "Home and lesson page for a free public site that teaches Angular 22 in depth to developers: predict the result, run a live demo, watch the injector tree. Must work on phones.",
+  "feature": "odd/tasks/angular-lab.md",
+  "artboards": [
+    { "file": "01-injector-map.html", "title": "Injector map", "tradeoff": "The tree teaches the core idea everywhere; topics without a tree shape need their own diagram", "width": 1440, "height": 900 },
+    { "file": "02-workbench.html", "title": "Workbench", "tradeoff": "Dense, searchable and closest to real tools; more demanding for beginners and on phones", "width": 1440, "height": 900 },
+    { "file": "03-one-step.html", "title": "One step at a time", "tradeoff": "Friendliest and best on phones; slower for looking something up", "width": 1440, "height": 900 }
+  ]
+}
