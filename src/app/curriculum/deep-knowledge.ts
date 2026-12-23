@@ -33,6 +33,10 @@ export const DEEP_KNOWLEDGE: Level = {
             {
               slug: 'when-an-effect-is-wrong',
               title: 'When an effect is the wrong tool',
+              load: () =>
+                import('../lessons/when-an-effect-is-wrong/when-an-effect-is-wrong').then(
+                  (m) => m.WhenAnEffectIsWrong,
+                ),
             },
             { slug: 'what-re-renders', title: 'What makes a component re-render?' },
             { slug: 'where-does-this-state-live', title: 'Where does this state live?' },

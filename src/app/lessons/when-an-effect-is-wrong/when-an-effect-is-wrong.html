@@ -1,0 +1,86 @@
+<app-experiment
+  question="One method adds 1 to the count three times. How many new lines does the log get?"
+  [choices]="[1, 2, 3]"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p class="intro">
+      A counter keeps a log of its count. The count is a signal, and an <b>effect</b> that reads it
+      writes one line.
+    </p>
+    <label class="switch">
+      <input #box type="checkbox" [checked]="inMethod()" (change)="setInMethod(box.checked)" />
+      <span>Write the line in the method that changes the count</span>
+    </label>
+  </div>
+
+  <div stage>
+    <div class="demo" [attr.inert]="result() ? null : ''">
+      @for (current of [round()]; track current) {
+        @if (inMethod()) {
+          <app-counter-method #counter />
+        } @else {
+          <app-counter-effect #counter />
+        }
+      }
+    </div>
+    <p class="note">“Run it” calls <code>addThree()</code> once on a new counter.</p>
+  </div>
+
+  @if (result(); as result) {
+    <div class="answer">
+      <h2>
+        @if (result.guess === result.lines) {
+          Right: {{ result.lines }}.
+        } @else {
+          You said {{ result.guess }}. It got {{ result.lines }}.
+        }
+      </h2>
+      @if (result.inMethod) {
+        <p>
+          The line is part of the change, so there is one for each. Nothing has to notice anything.
+        </p>
+      } @else {
+        <p>
+          <code>set()</code> does not run the effect. It only marks it. The effect runs later, while
+          Angular renders, and reads the count as it is then: 3. The values 1 and 2 were never seen.
+        </p>
+        <p>An effect follows state. It does not record events. Turn the switch on.</p>
+      }
+    </div>
+  }
+</app-experiment>
+
+<section class="code" aria-labelledby="code-title">
+  <h2 id="code-title">The code behind it</h2>
+  <div class="pair">
+    <div>
+      <h3>The problem: an effect as a listener</h3>
+      <app-code-sample [code]="effectCode" mark="effect(() => {" />
+    </div>
+    <div>
+      <h3>The fix: do it where it happens</h3>
+      <app-code-sample [code]="methodCode" mark="this.write();" />
+    </div>
+  </div>
+</section>
+
+<app-in-depth />
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own project, without server rendering, make a note field that survives a reload, and a
+      line that counts how many times it was edited.
+    </p>
+    <p>Use an effect for the saving, and only for that.</p>
+  </ng-container>
+  <ng-container done-when>
+    The count goes up by one for every key you press. After a reload your note is still in the box,
+    and the count starts again at 0.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="noteCode" mark="effect(() => localStorage.setItem" />
+  </ng-container>
+</app-build-it>
