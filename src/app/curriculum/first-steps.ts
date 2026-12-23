@@ -274,7 +274,12 @@ export const FIRST_STEPS: Level = {
                   (m) => m.SayWhatIsWrong,
                 ),
             },
-            { slug: 'send-the-form', title: 'Send the form' },
+            {
+              slug: 'send-the-form',
+              title: 'Send the form',
+              load: () =>
+                import('../lessons/send-the-form/send-the-form').then((m) => m.SendTheForm),
+            },
           ],
         },
         {
