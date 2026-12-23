@@ -1,0 +1,164 @@
+<app-experiment
+  question="The route is books/:id, and the demo opens /books/2. The page works out the next book with id() + 1. Which number does it show?"
+  [choices]="[2, 3, 21]"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p class="intro">
+      <code>:id</code> in a path is a <b>parameter</b>: a part of the address that can be anything.
+      The route <code>books/:id</code> answers <code>/books/1</code>, <code>/books/2</code> and so
+      on. With <code>withComponentInputBinding()</code> turned on, the router gives that part to the
+      component’s input with the same name.
+    </p>
+    <label class="switch">
+      <input
+        #number
+        type="checkbox"
+        [checked]="asNumber()"
+        (change)="setAsNumber(number.checked)"
+      />
+      Turn the id into a number
+    </label>
+    <app-code-sample [code]="routesCode" mark=":id" />
+    @if (asNumber()) {
+      <p class="intro">
+        <code>numberAttribute</code> is a function of Angular’s that turns text into a number. As
+        the input’s <code>transform</code>, it runs on each new value before <code>id()</code> gives
+        it to you.
+      </p>
+      <app-code-sample [code]="numberCode" mark="transform: numberAttribute" />
+    } @else {
+      <app-code-sample [code]="textCode" mark="id() + 1" />
+    }
+  </div>
+
+  <div stage>
+    <div [attr.inert]="result() ? null : ''">
+      @if (asNumber()) {
+        <app-demo-router [routes]="numberRoutes" />
+      } @else {
+        <app-demo-router [routes]="textRoutes" />
+      }
+    </div>
+    <p class="note">When you run it, the demo follows the link to book 2.</p>
+  </div>
+
+  @if (result(); as result) {
+    <div class="answer rise">
+      <h2>
+        @if (result.guess === result.next) {
+          Right: {{ result.next }}.
+        } @else {
+          You said {{ result.guess }}. It shows {{ result.next }}.
+        }
+      </h2>
+      @if (asNumber()) {
+        <p>
+          <code>numberAttribute</code> turned the text <code>"2"</code> into the number
+          <code>2</code> before the page read it, so <code>+</code> adds.
+        </p>
+      } @else {
+        <p>
+          An address is text, so <code>id()</code> is the string <code>"2"</code>, not the number 2.
+          With a string, <code>+</code> joins: <code>"2" + 1</code> is <code>"21"</code>.
+        </p>
+        <p>Now turn the switch on and predict again.</p>
+      }
+    </div>
+  }
+</app-experiment>
+
+<section class="code" aria-labelledby="code-title">
+  <h2 id="code-title">The code behind it</h2>
+  <p>
+    A new project has <code>provideRouter(routes)</code> in <code>app.config.ts</code>. Add
+    <code>withComponentInputBinding()</code> to it yourself. A link to one book is its whole
+    address.
+  </p>
+  <div class="grid">
+    <div>
+      <h3>app.config.ts, the line for the router</h3>
+      <app-code-sample [code]="configCode" mark="withComponentInputBinding()" />
+    </div>
+    <div>
+      <h3>Links to a book</h3>
+      <app-code-sample [code]="linkCode" />
+    </div>
+  </div>
+</section>
+
+<section class="depth">
+  <h2>In depth</h2>
+  <div class="grid">
+    <section>
+      <h3>Not all text is a number</h3>
+      <p>
+        <code>/books/abc</code> matches the route too. <code>numberAttribute</code> turns text that
+        is not a number into <code>NaN</code>, which equals no id.
+      </p>
+    </section>
+    <section>
+      <h3>The names must match</h3>
+      <p>
+        <code>:id</code> feeds the input called <code>id</code>. Forget
+        <code>withComponentInputBinding()</code> and a required input gets no value at all: Angular
+        stops with error <code>NG0950</code>.
+      </p>
+    </section>
+    <section>
+      <h3>The input follows the address</h3>
+      <p>
+        <code>id</code> is a signal. Go from book 2 to book 3 and <code>id()</code> changes, along
+        with every <code>computed()</code> that reads it.
+      </p>
+    </section>
+    <section>
+      <h3>Not every id exists</h3>
+      <p>
+        <code>/books/99</code> is a fine address for the route, even if there is no book 99. Look
+        the book up, and say so when there is none, as the solution below does.
+      </p>
+    </section>
+  </div>
+</section>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your project, show a list of your own books with a link for each, and a page at
+      <code>books/:id</code> that shows that book’s title. Add
+      <code>withComponentInputBinding()</code> to <code>provideRouter</code>.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    Click Emma: the address ends with <code>/books/3</code> and the page says Emma. Change the end
+    of the address to <code>/books/9</code> and press Enter: it says “No book 9.”.
+  </ng-container>
+  <ng-container solution>
+    <div>
+      <h3>src/app/app.config.ts</h3>
+      <app-code-sample [code]="solutionConfig" mark="withComponentInputBinding()" />
+    </div>
+    <div>
+      <h3>src/app/app.routes.ts</h3>
+      <app-code-sample [code]="solutionRoutes" mark="books/:id" />
+    </div>
+    <div>
+      <h3>src/app/books.ts</h3>
+      <app-code-sample [code]="solutionBooks" />
+    </div>
+    <div>
+      <h3>src/app/book-list.ts</h3>
+      <app-code-sample [code]="solutionList" />
+    </div>
+    <div>
+      <h3>src/app/book-page.ts</h3>
+      <app-code-sample [code]="solutionPage" mark="transform: numberAttribute" />
+    </div>
+    <div>
+      <h3>src/app/app.html</h3>
+      <app-code-sample [code]="solutionTemplate" />
+    </div>
+  </ng-container>
+</app-build-it>

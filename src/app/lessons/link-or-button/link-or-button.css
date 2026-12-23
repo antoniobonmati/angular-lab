@@ -1,0 +1,20 @@
+.hrefs {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0 0;
+}
+
+.hrefs div {
+  padding: 10px 14px;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+}
+
+.hrefs dt {
+  font-weight: 700;
+}
+
+.hrefs dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}

@@ -1,0 +1,12 @@
+/* The pages inside the demos of "Your first data". */
+:host {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+}
+
+ul {
+  margin: 0;
+  padding-left: 22px;
+  list-style: disc;
+}

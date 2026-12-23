@@ -1,0 +1,35 @@
+/* The forms inside the demos of "Your first form". */
+:host,
+form {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+}
+
+form {
+  width: 100%;
+}
+
+label {
+  font-weight: 600;
+}
+
+input {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 2px solid var(--control);
+  border-radius: 10px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+}
+
+input[aria-invalid='true'] {
+  border-color: var(--two);
+}
+
+.error {
+  color: var(--two);
+  font-weight: 600;
+}

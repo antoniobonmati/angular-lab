@@ -1,0 +1,153 @@
+<app-experiment
+  question="The demo follows three links: /, /books and a typo, /boks. How many of the three show “Page not found”?"
+  [choices]="[1, 2, 3]"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p class="intro">
+      Nobody listed <code>/boks</code>. A route with the path <code>**</code> matches every address,
+      so it can show a page that says so.
+    </p>
+    <label class="switch">
+      <input
+        #first
+        type="checkbox"
+        [checked]="wildcardFirst()"
+        (change)="setWildcardFirst(first.checked)"
+      />
+      Move the ** route to the top
+    </label>
+    @if (wildcardFirst()) {
+      <app-code-sample [code]="firstCode" mark="path: '**'" />
+    } @else {
+      <app-code-sample [code]="lastCode" mark="path: '**'" />
+    }
+  </div>
+
+  <div stage>
+    <figure class="window">
+      <figcaption>
+        @if (running()) {
+          Demo address <code class="address">{{ address() }}</code>
+        } @else {
+          What Angular draws
+        }
+      </figcaption>
+      <div class="page">
+        @if (!running()) {
+          <p class="waiting">Three links go here. Run it: the demo follows them one by one.</p>
+        }
+        <div #stage></div>
+      </div>
+    </figure>
+    @if (result(); as result) {
+      <ul class="results">
+        @for (line of result.pages; track line.address) {
+          <li>
+            <code>{{ line.address }}</code> shows {{ line.page }}
+          </li>
+        }
+      </ul>
+    }
+  </div>
+
+  @if (result(); as result) {
+    <div class="answer rise">
+      <h2>
+        @if (result.guess === result.count) {
+          Right: {{ result.count }}.
+        } @else {
+          You said {{ result.guess }}. {{ result.count }} of the three
+          {{ result.count === 1 ? 'shows' : 'show' }} it.
+        }
+      </h2>
+      @if (wildcardFirst()) {
+        <p>
+          <code>**</code> fits every address and is tried first, so the two routes under it are
+          never reached.
+        </p>
+      } @else {
+        <p>
+          Only the typo. The router tries the routes from the top and takes the first that fits.
+          <code>**</code> fits every address, so it goes last: it gets only what no other route
+          took.
+        </p>
+        <p>Now turn the switch on and predict again.</p>
+      }
+    </div>
+  }
+</app-experiment>
+
+<section class="code" aria-labelledby="code-title">
+  <h2 id="code-title">The code behind it</h2>
+  <p>
+    The page for wrong addresses is an ordinary component. Give it a link back, so nobody is stuck.
+  </p>
+  <app-code-sample [code]="solutionNotFound" mark='routerLink="/"' />
+</section>
+
+<section class="depth">
+  <h2>In depth</h2>
+  <div class="grid">
+    <section>
+      <h3>Without a <code>**</code> route</h3>
+      <p>
+        Going to <code>/boks</code> fails with error <code>NG04002</code> in the console. The router
+        shows nothing new, and tells the visitor nothing.
+      </p>
+    </section>
+    <section>
+      <h3>Or send them home</h3>
+      <p>
+        <code>{{ '{' }} path: '**', redirectTo: '' {{ '}' }}</code> goes to the start page instead.
+        It is short, but the visitor does not learn that the address was wrong.
+      </p>
+    </section>
+    <section>
+      <h3>Name the tab</h3>
+      <p>
+        A route can set the browser tab’s title:
+        <code>{{ "title: 'Page not found'" }}</code>. The solution below does.
+      </p>
+    </section>
+    <section>
+      <h3>The wrong address stays</h3>
+      <p>
+        The not-found page does not change the address, so the visitor can see the typo and fix it.
+      </p>
+    </section>
+  </div>
+</section>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your project, add a <code>NotFound</code> page with a link home, and a
+      <code>**</code> route for it after all your other routes. The solution has only a Home page
+      besides; keep your own pages too.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    Type <code>/nothing-here</code> after <code>localhost:4200</code> and press Enter: you see “Page
+    not found”, and its link takes you Home.
+  </ng-container>
+  <ng-container solution>
+    <div>
+      <h3>src/app/not-found.ts</h3>
+      <app-code-sample [code]="solutionNotFound" />
+    </div>
+    <div>
+      <h3>src/app/app.routes.ts</h3>
+      <app-code-sample [code]="solutionRoutes" mark="path: '**'" />
+    </div>
+    <div>
+      <h3>src/app/home.ts</h3>
+      <app-code-sample [code]="solutionHome" />
+    </div>
+    <div>
+      <h3>src/app/app.html</h3>
+      <app-code-sample [code]="solutionTemplate" />
+    </div>
+  </ng-container>
+</app-build-it>

@@ -1,0 +1,19 @@
+<form [formRoot]="book">
+  <label for="title">Title</label>
+  <input
+    id="title"
+    autocomplete="off"
+    [formField]="book.title"
+    [attr.aria-invalid]="wrong()"
+    [attr.aria-describedby]="wrong() ? 'title-error' : null"
+  />
+  @if (wrong()) {
+    <p id="title-error">{{ book.title().errors()[0].message }}</p>
+  }
+  <button type="submit">Add</button>
+</form>
+<ul>
+  @for (title of books(); track $index) {
+    <li>{{ title }}</li>
+  }
+</ul>

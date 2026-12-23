@@ -1,0 +1,11 @@
+<button type="button" [attr.aria-pressed]="shelf() === 'fiction'" (click)="shelf.set('fiction')">
+  Fiction
+</button>
+<button type="button" [attr.aria-pressed]="shelf() === 'poetry'" (click)="shelf.set('poetry')">
+  Poetry
+</button>
+<ul>
+  @for (book of books.value(); track book.id) {
+    <li>{{ book.title }}</li>
+  }
+</ul>

@@ -1,0 +1,139 @@
+<app-experiment
+  question="The demo types “Ada” into this box. How many letters does name, in your signal, have then?"
+  [choices]="[0, 3]"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p class="intro">
+      In Angular a <b>form</b> starts with a signal that holds the answers, called the <b>model</b>.
+      <code>form(model)</code> makes a form from it, with one <b>field</b> for each property: here,
+      <code>signup.name</code>. These are <b>Signal Forms</b>, from
+      <code>&#64;angular/forms/signals</code>.
+    </p>
+    <label class="switch">
+      <input
+        #connect
+        type="checkbox"
+        [checked]="connected()"
+        (change)="setConnected(connect.checked)"
+      />
+      Connect the box with [formField]
+    </label>
+    @if (connected()) {
+      <app-code-sample [code]="connectedCode" mark='[formField]="signup.name"' />
+    } @else {
+      <app-code-sample [code]="plainCode" mark="form(this.model)" />
+    }
+  </div>
+
+  <div stage>
+    <figure class="window">
+      <figcaption>What Angular draws</figcaption>
+      <div class="page" #stage [attr.inert]="result() ? null : ''">
+        @for (number of [round()]; track number) {
+          @if (connected()) {
+            <app-connected-name />
+          } @else {
+            <app-plain-name />
+          }
+        }
+      </div>
+    </figure>
+    <p class="note">When you run it, the demo types “Ada” into the box.</p>
+  </div>
+
+  @if (result(); as result) {
+    <div class="answer rise">
+      <h2>
+        @if (result.guess === result.count) {
+          Right: {{ result.count }}.
+        } @else {
+          You said {{ result.guess }}. It holds {{ result.count }}.
+        }
+      </h2>
+      @if (connected()) {
+        <p>
+          <code>[formField]</code> joins the box and the field. Each letter typed is written into
+          your signal, and the page follows. It works the other way too: press “Use Grace”, and the
+          box shows what the signal now holds.
+        </p>
+      } @else {
+        <p>
+          The form and the box do not know about each other. The box keeps “Ada” to itself. Press
+          “Use Grace”: the signal changes, and the box does not.
+        </p>
+        <p>Now turn the switch on and predict again.</p>
+      }
+    </div>
+  }
+</app-experiment>
+
+<section class="code" aria-labelledby="code-title">
+  <h2 id="code-title">The code behind it</h2>
+  <p>
+    Three things: a signal with a start value for every answer, <code>form()</code> around it, and
+    <code>[formField]</code> on the input, with <code>FormField</code> in <code>imports</code>. A
+    field is read by calling it: <code>signup.name()</code> gives you the field as it is now, and
+    <code>signup.name().value</code> is a signal with its value.
+  </p>
+  <app-code-sample [code]="connectedCode" mark="imports: [FormField]" />
+</section>
+
+<section class="depth">
+  <h2>In depth</h2>
+  <div class="grid">
+    <section>
+      <h3>Your signal is the form’s data</h3>
+      <p>
+        The form keeps no copy. Typing writes a new object into <code>model</code>, so
+        <code>model().name</code> is always what the box says.
+      </p>
+    </section>
+    <section>
+      <h3>Give every answer a start value</h3>
+      <p>
+        Start text with <code>''</code>. A property that is <code>undefined</code> gets no field at
+        all.
+      </p>
+    </section>
+    <section>
+      <h3>TypeScript knows the fields</h3>
+      <p>
+        The fields come from the type of your signal. Write <code>signup.nmae</code> and the build
+        tells you there is no such field.
+      </p>
+    </section>
+    <section>
+      <h3>Give the box a label</h3>
+      <p>
+        <code>&lt;label for="…"&gt;</code> with the input’s <code>id</code> makes a screen reader
+        say what the box is for, and a click on the word puts the cursor in it.
+      </p>
+    </section>
+  </div>
+</section>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your project, make a box for a city, with a line under it that says “You live in …”, and a
+      button “Clear” that empties the box from your code. A new project already has
+      <code>&#64;angular/forms</code>.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    Type Rome: the line follows every letter. Press Clear: the box and the end of the line are both
+    empty.
+  </ng-container>
+  <ng-container solution>
+    <div>
+      <h3>src/app/app.ts</h3>
+      <app-code-sample [code]="solutionClass" mark="form(this.model)" />
+    </div>
+    <div>
+      <h3>src/app/app.html</h3>
+      <app-code-sample [code]="solutionTemplate" mark='[formField]="address.city"' />
+    </div>
+  </ng-container>
+</app-build-it>

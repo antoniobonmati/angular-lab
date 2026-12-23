@@ -221,10 +221,36 @@ export const FIRST_STEPS: Level = {
           title: 'Your first pages',
           question: 'What happens when I click a link?',
           lessons: [
-            { slug: 'two-pages-no-reload', title: 'Two pages, no reload' },
-            { slug: 'link-or-button', title: 'Link or button?' },
-            { slug: 'read-an-id-from-the-url', title: 'Read an id from the URL' },
-            { slug: 'a-page-for-wrong-addresses', title: 'A page for wrong addresses' },
+            {
+              slug: 'two-pages-no-reload',
+              title: 'Two pages, no reload',
+              load: () =>
+                import('../lessons/two-pages-no-reload/two-pages-no-reload').then(
+                  (m) => m.TwoPagesNoReload,
+                ),
+            },
+            {
+              slug: 'link-or-button',
+              title: 'Link or button?',
+              load: () =>
+                import('../lessons/link-or-button/link-or-button').then((m) => m.LinkOrButton),
+            },
+            {
+              slug: 'read-an-id-from-the-url',
+              title: 'Read an id from the URL',
+              load: () =>
+                import('../lessons/read-an-id-from-the-url/read-an-id-from-the-url').then(
+                  (m) => m.ReadAnIdFromTheUrl,
+                ),
+            },
+            {
+              slug: 'a-page-for-wrong-addresses',
+              title: 'A page for wrong addresses',
+              load: () =>
+                import('../lessons/a-page-for-wrong-addresses/a-page-for-wrong-addresses').then(
+                  (m) => m.APageForWrongAddresses,
+                ),
+            },
           ],
         },
         {
@@ -232,9 +258,28 @@ export const FIRST_STEPS: Level = {
           title: 'Your first form',
           question: 'Who knows what the visitor typed?',
           lessons: [
-            { slug: 'connect-a-text-field', title: 'Connect a text field' },
-            { slug: 'say-what-is-wrong', title: 'Say what is wrong' },
-            { slug: 'send-the-form', title: 'Send the form' },
+            {
+              slug: 'connect-a-text-field',
+              title: 'Connect a text field',
+              load: () =>
+                import('../lessons/connect-a-text-field/connect-a-text-field').then(
+                  (m) => m.ConnectATextField,
+                ),
+            },
+            {
+              slug: 'say-what-is-wrong',
+              title: 'Say what is wrong',
+              load: () =>
+                import('../lessons/say-what-is-wrong/say-what-is-wrong').then(
+                  (m) => m.SayWhatIsWrong,
+                ),
+            },
+            {
+              slug: 'send-the-form',
+              title: 'Send the form',
+              load: () =>
+                import('../lessons/send-the-form/send-the-form').then((m) => m.SendTheForm),
+            },
           ],
         },
         {
@@ -242,11 +287,26 @@ export const FIRST_STEPS: Level = {
           title: 'Your first data',
           question: 'What do I show while I wait?',
           lessons: [
-            { slug: 'load-a-list', title: 'Load a list' },
-            { slug: 'loading-empty-and-failed', title: 'Loading, empty and failed' },
+            {
+              slug: 'load-a-list',
+              title: 'Load a list',
+              load: () => import('../lessons/load-a-list/load-a-list').then((m) => m.LoadAList),
+            },
+            {
+              slug: 'loading-empty-and-failed',
+              title: 'Loading, empty and failed',
+              load: () =>
+                import('../lessons/loading-empty-and-failed/loading-empty-and-failed').then(
+                  (m) => m.LoadingEmptyAndFailed,
+                ),
+            },
             {
               slug: 'load-again-when-something-changes',
               title: 'Load again when something changes',
+              load: () =>
+                import('../lessons/load-again-when-something-changes/load-again-when-something-changes').then(
+                  (m) => m.LoadAgainWhenSomethingChanges,
+                ),
             },
           ],
         },

@@ -1,0 +1,18 @@
+.server {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.server button {
+  border-color: var(--control);
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.server button[aria-pressed='true'] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+}

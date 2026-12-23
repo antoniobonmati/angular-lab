@@ -1,0 +1,162 @@
+<app-experiment
+  question="The demo writes “milk” in the box of App and “bread” in the box of Home. It opens About, then Home again. How many of the two boxes still have their word?"
+  [choices]="[0, 1, 2]"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p class="intro">
+      So far your app has been one page. A <b>route</b> is one line in a list: at this address, show
+      this component. The <b>router</b> is the part of Angular that reads the address and picks the
+      route.
+    </p>
+    <p class="intro">
+      <code>routerLink</code> makes a link that the router answers, and
+      <code>&lt;router-outlet /&gt;</code> marks the place where the route’s component goes.
+      <code>App</code> is everything around that place.
+    </p>
+    <app-code-sample [code]="routesCode" mark="path: 'about'" />
+    <app-code-sample [code]="appCode" mark="<router-outlet />" />
+  </div>
+
+  <div stage>
+    <figure class="window">
+      <figcaption>
+        @if (running()) {
+          Demo address <code class="address">{{ address() }}</code>
+        } @else {
+          What Angular draws
+        }
+      </figcaption>
+      <div class="page">
+        @if (!running()) {
+          <p class="waiting">
+            <code>App</code> and its Home page go here. Run it: the demo types in both boxes and
+            follows both links.
+          </p>
+        }
+        <div #stage></div>
+      </div>
+    </figure>
+    @if (result()) {
+      <p class="note">
+        Now type and follow the links yourself. Your browser’s address does not change: the demo
+        keeps its own.
+      </p>
+    }
+  </div>
+
+  @if (result(); as result) {
+    <div class="answer rise">
+      <h2>
+        @if (result.guess === result.count) {
+          Right: {{ result.count }}.
+        } @else {
+          You said {{ result.guess }}. {{ result.count }}
+          {{ result.count === 1 ? 'box still has its word' : 'boxes still have their word' }}.
+        }
+      </h2>
+      <p>
+        The box in <code>App</code> kept “milk”: following a link loaded no new page, and
+        <code>App</code> stayed where it was. The box in Home is empty: leaving Home threw its
+        component away, as <code>&#64;if</code> did earlier, and coming back made a new one.
+      </p>
+    </div>
+  }
+</app-experiment>
+
+<section class="code" aria-labelledby="code-title">
+  <h2 id="code-title">The code behind it</h2>
+  <p>
+    A link in plain HTML asks the server for a whole new page, and everything on the old one is
+    gone. With <code>routerLink</code>, the router changes the address and swaps only the component
+    at the outlet. A new project already has the last piece in <code>app.config.ts</code>:
+    <code>provideRouter(routes)</code>, which turns the router on with your list.
+  </p>
+  <div class="grid">
+    <div>
+      <h3>home.ts</h3>
+      <app-code-sample [code]="homeCode" />
+    </div>
+    <div>
+      <h3>about.ts</h3>
+      <app-code-sample [code]="aboutCode" />
+    </div>
+    <div>
+      <h3>app.config.ts, the line for the router</h3>
+      <app-code-sample [code]="configCode" mark="provideRouter(routes)" />
+    </div>
+  </div>
+</section>
+
+<section class="depth">
+  <h2>In depth</h2>
+  <div class="grid">
+    <section>
+      <h3>Import what the template uses</h3>
+      <p>
+        Without <code>RouterLink</code> in <code>imports</code>, <code>routerLink="/about"</code> is
+        only an attribute that means nothing. There is no error: the link just does nothing.
+      </p>
+    </section>
+    <section>
+      <h3><code>href</code> starts over</h3>
+      <p>
+        <code>&lt;a href="/about"&gt;</code> is a plain link: the browser loads the page again, and
+        every box and value starts over. Use <code>routerLink</code> for your own pages and
+        <code>href</code> for other sites.
+      </p>
+    </section>
+    <section>
+      <h3>What must survive a visit</h3>
+      <p>
+        A page’s component is thrown away when you leave it. Data that has to be there when you come
+        back goes in a service, as in “Move the data into a service”.
+      </p>
+    </section>
+    <section>
+      <h3>The address is real</h3>
+      <p>
+        In your project the browser’s address bar shows <code>/about</code>, and Back returns to the
+        page before. This demo keeps its own history, so that yours is left alone.
+      </p>
+    </section>
+  </div>
+</section>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your project, make two pages by hand, <code>src/app/home.ts</code> and
+      <code>src/app/about.ts</code>, and list them in <code>src/app/app.routes.ts</code>. Replace
+      everything in <code>app.html</code> with a text box, a link to each page and
+      <code>&lt;router-outlet /&gt;</code>.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    Write in the box, then press About and Home. The page under the links changes, the address ends
+    with <code>/about</code> and then no longer does, and your text is still in the box.
+  </ng-container>
+  <ng-container solution>
+    <div>
+      <h3>src/app/app.routes.ts</h3>
+      <app-code-sample [code]="solutionRoutes" />
+    </div>
+    <div>
+      <h3>src/app/home.ts</h3>
+      <app-code-sample [code]="solutionHome" />
+    </div>
+    <div>
+      <h3>src/app/about.ts</h3>
+      <app-code-sample [code]="solutionAbout" />
+    </div>
+    <div>
+      <h3>src/app/app.ts</h3>
+      <app-code-sample [code]="solutionClass" mark="imports: [RouterLink, RouterOutlet]" />
+    </div>
+    <div>
+      <h3>src/app/app.html</h3>
+      <app-code-sample [code]="solutionTemplate" mark="<router-outlet />" />
+    </div>
+  </ng-container>
+</app-build-it>

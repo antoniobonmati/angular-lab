@@ -1,0 +1,130 @@
+<app-experiment
+  question="The name box is empty, and required. The demo presses Send. How many times does your send code run?"
+  [choices]="[0, 1]"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p class="intro">
+      To <b>submit</b> a form is to send it. You write <code>[formRoot]</code> on a
+      <code>&lt;form&gt;</code> and give its button <code>type="submit"</code>. Your send code goes
+      in <code>submission.action</code>. It is an <code>async</code> function, one that may wait,
+      for example for a server.
+    </p>
+    <app-code-sample [code]="joinCode" mark="submission" />
+  </div>
+
+  <div stage>
+    <figure class="window">
+      <figcaption>What Angular draws</figcaption>
+      <div class="page" #stage>
+        @if (round() === 0) {
+          <p class="waiting">The form goes here. Run it: the demo presses Send on the empty box.</p>
+        } @else {
+          @for (number of [round()]; track number) {
+            <app-join />
+          }
+        }
+      </div>
+    </figure>
+    @if (result()) {
+      <p class="note">
+        Now press Send yourself: the cursor jumps to the box. Then type a name and press Enter.
+      </p>
+    }
+  </div>
+
+  @if (result(); as result) {
+    <div class="answer rise">
+      <h2>
+        @if (result.guess === result.count) {
+          Right: {{ result.count }}.
+        } @else {
+          You said {{ result.guess }}. It ran {{ result.count }} times.
+        }
+      </h2>
+      <p>
+        Send found a broken rule, so your <code>action</code> was not called. Send also counts every
+        box as touched, so the message appeared, and <code>onInvalid</code> put the cursor in the
+        box. The demo then gave the cursor back to you.
+      </p>
+    </div>
+  }
+</app-experiment>
+
+<section class="code" aria-labelledby="code-title">
+  <h2 id="code-title">The code behind it</h2>
+  <p>
+    <code>form()</code> takes a third argument for what happens on submit.
+    <code>errorSummary()</code> lists every error in the form; <code>fieldTree</code> is the field
+    that the first one belongs to, and <code>focusBoundControl()</code> puts the cursor in its box.
+    Import <code>FormRoot</code> for the form and <code>FormField</code> for the boxes.
+  </p>
+  <div class="grid">
+    <div>
+      <h3>In the class</h3>
+      <app-code-sample [code]="submitCode" mark="action" />
+    </div>
+    <div>
+      <h3>In the template</h3>
+      <app-code-sample [code]="templateCode" mark='[formRoot]="signup"' />
+    </div>
+  </div>
+</section>
+
+<section class="depth">
+  <h2>In depth</h2>
+  <div class="grid">
+    <section>
+      <h3>Enter sends too</h3>
+      <p>
+        With a real <code>&lt;form&gt;</code> and a submit button, the Enter key in a box sends the
+        form. A box and a button with no form around them do not do that.
+      </p>
+    </section>
+    <section>
+      <h3>The page does not reload</h3>
+      <p>
+        A plain HTML form loads a page when it is sent. <code>formRoot</code> stops that, and turns
+        off the browser’s own pop-up messages, so yours are the ones people see.
+      </p>
+    </section>
+    <section>
+      <h3>Every box counts as touched</h3>
+      <p>
+        On submit, all fields are marked as touched. Messages then show also under boxes the visitor
+        never went into.
+      </p>
+    </section>
+    <section>
+      <h3>While the action waits</h3>
+      <p>
+        If your <code>action</code> waits for a server, <code>signup().submitting()</code> is
+        <code>true</code> until it is done, so you can say that the form is on its way.
+      </p>
+    </section>
+  </div>
+</section>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your project, make a form with a required title and an “Add” button, and a list under it.
+      Sending a good title adds it to the list.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    Press Add with the box empty: “Enter a title.” appears and the cursor is in the box. Type Emma
+    and press Enter: Emma is in the list, and the page did not load again.
+  </ng-container>
+  <ng-container solution>
+    <div>
+      <h3>src/app/app.ts</h3>
+      <app-code-sample [code]="solutionClass" mark="submission" />
+    </div>
+    <div>
+      <h3>src/app/app.html</h3>
+      <app-code-sample [code]="solutionTemplate" mark='[formRoot]="book"' />
+    </div>
+  </ng-container>
+</app-build-it>
