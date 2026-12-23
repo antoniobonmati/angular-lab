@@ -1,0 +1,98 @@
+<app-experiment
+  question="How many of the three happen before the 600 ms of work ends?"
+  [choices]="[0, 1, 3]"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p class="intro">
+      The page writes “Working…”, asks for three things and then computes: a <b>0 ms timer</b>, a
+      <b>promise callback</b> and the <b>next frame</b> (<code>requestAnimationFrame</code>).
+    </p>
+    <p class="intro">
+      <b>Run it freezes this page for 0.6 seconds.</b> Clicks and keys wait until it ends.
+    </p>
+    <label class="switch blue">
+      <input #box type="checkbox" [checked]="split()" (change)="setSplit(box.checked)" />
+      <span>Split the work into 12 pieces, with a pause between them</span>
+    </label>
+  </div>
+
+  <div stage>
+    <div class="demo">
+      <p class="status" role="status" #status>{{ working() }}</p>
+      <ul aria-label="When each one happened">
+        @for (seen of result()?.seen; track seen.what) {
+          <li>{{ seen.what }} happened after {{ seen.after }} ms</li>
+        }
+      </ul>
+      @if (result(); as result) {
+        <p class="seen">
+          “Working…” was in the page during the work: {{ result.drawn ? 'yes' : 'no' }}
+        </p>
+      }
+    </div>
+    <p class="note">The times are measured in your browser, now.</p>
+  </div>
+
+  @if (result(); as result) {
+    <div class="answer rise">
+      <h2>
+        @if (result.guess === result.during) {
+          Right: {{ result.during }}.
+        } @else {
+          You said {{ result.guess }}. It was {{ result.during }}.
+        }
+      </h2>
+      @if (result.split) {
+        <p>
+          Each pause ends a task. The browser then takes what is waiting, and may draw a frame, so
+          the page stays alive. The work itself takes no less time.
+        </p>
+      } @else {
+        <p>
+          One thread runs your code, answers clicks and draws. While a task computes, everything
+          else waits in line, even the render that would show “Working…”. Now turn the switch on.
+        </p>
+      }
+    </div>
+  }
+</app-experiment>
+
+<section class="code" aria-labelledby="code-title">
+  <h2 id="code-title">The code behind it</h2>
+  <div class="pair">
+    <div>
+      <h3>The problem: one long task</h3>
+      <app-code-sample [code]="blockCode" mark="busy(600);" />
+    </div>
+    <div>
+      <h3>The fix: many short ones</h3>
+      <app-code-sample
+        [code]="splitCode"
+        mark="await new Promise((resolve) => setTimeout(resolve));"
+      />
+    </div>
+  </div>
+</section>
+
+<app-in-depth />
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own project, make a button that starts about a second of work in 20 pieces and shows
+      how many are done. Add a second button that counts its own clicks.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    Press Start and click the other button while it works: the number climbs, and your click is
+    counted before it reaches 20.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample
+      [code]="crunchCode"
+      mark="await new Promise((resolve) => setTimeout(resolve));"
+    />
+  </ng-container>
+</app-build-it>

@@ -297,16 +297,62 @@ export const DEEP_KNOWLEDGE: Level = {
           title: 'Async data',
           question: 'Which response wins the race?',
           lessons: [
-            { slug: 'which-response-wins', title: 'Which response wins the race?' },
-            { slug: 'event-loop-what-runs-first', title: 'The event loop: what runs first?' },
-            { slug: 'what-await-really-does', title: 'What does await really do?' },
-            { slug: 'one-long-task-freezes', title: 'Why does one slow task freeze the page?' },
-            { slug: 'what-every-request-carries', title: 'What every request carries' },
+            {
+              slug: 'which-response-wins',
+              title: 'Which response wins the race?',
+              load: () =>
+                import('../lessons/which-response-wins/which-response-wins').then(
+                  (m) => m.WhichResponseWins,
+                ),
+            },
+            {
+              slug: 'event-loop-what-runs-first',
+              title: 'The event loop: what runs first?',
+              load: () =>
+                import('../lessons/event-loop-what-runs-first/event-loop-what-runs-first').then(
+                  (m) => m.EventLoopWhatRunsFirst,
+                ),
+            },
+            {
+              slug: 'what-await-really-does',
+              title: 'What does await really do?',
+              load: () =>
+                import('../lessons/what-await-really-does/what-await-really-does').then(
+                  (m) => m.WhatAwaitReallyDoes,
+                ),
+            },
+            {
+              slug: 'one-long-task-freezes',
+              title: 'Why does one slow task freeze the page?',
+              load: () =>
+                import('../lessons/one-long-task-freezes/one-long-task-freezes').then(
+                  (m) => m.OneLongTaskFreezes,
+                ),
+            },
+            {
+              slug: 'what-every-request-carries',
+              title: 'What every request carries',
+              load: () =>
+                import('../lessons/what-every-request-carries/what-every-request-carries').then(
+                  (m) => m.WhatEveryRequestCarries,
+                ),
+            },
             {
               slug: 'failures-in-one-place',
               title: 'Handle every failure in one place',
+              load: () =>
+                import('../lessons/failures-in-one-place/failures-in-one-place').then(
+                  (m) => m.FailuresInOnePlace,
+                ),
             },
-            { slug: 'streams-into-signals', title: 'Streams into signals' },
+            {
+              slug: 'streams-into-signals',
+              title: 'Streams into signals',
+              load: () =>
+                import('../lessons/streams-into-signals/streams-into-signals').then(
+                  (m) => m.StreamsIntoSignals,
+                ),
+            },
           ],
         },
         {
@@ -340,8 +386,16 @@ export const DEEP_KNOWLEDGE: Level = {
             {
               slug: 'replace-one-provider',
               title: 'Replace one provider at the right level',
+              load: () =>
+                import('../lessons/replace-one-provider/replace-one-provider').then(
+                  (m) => m.ReplaceOneProvider,
+                ),
             },
-            { slug: 'test-a-route', title: 'Test a route with its guards' },
+            {
+              slug: 'test-a-route',
+              title: 'Test a route with its guards',
+              load: () => import('../lessons/test-a-route/test-a-route').then((m) => m.TestARoute),
+            },
           ],
         },
       ],

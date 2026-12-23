@@ -1,0 +1,97 @@
+<app-experiment
+  question="The stream sends 1, 2 and 3 at once. How many of them does the last subscriber get?"
+  [choices]="[1, 2, 3]"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p class="intro">
+      <code>toSignal()</code> holds a stream in a signal. <code>toObservable()</code> turns that
+      signal back into a stream. A subscriber waits at the end.
+    </p>
+    <app-code-sample [code]="interopCode" mark="toObservable(latest)" />
+    <app-code-sample [code]="sendCode" />
+    <label class="switch blue">
+      <input #box type="checkbox" [checked]="spaced()" (change)="setSpaced(box.checked)" />
+      <span>Send them 100 ms apart</span>
+    </label>
+  </div>
+
+  <div stage>
+    <div class="demo">
+      @for (current of [round()]; track current) {
+        <app-numbers />
+      }
+    </div>
+    <p class="note">The first value, 0, is cleared before the three are sent.</p>
+  </div>
+
+  @if (result(); as result) {
+    <div class="answer rise">
+      <h2>
+        @if (result.guess === result.count) {
+          Right: {{ result.count }}.
+        } @else {
+          You said {{ result.guess }}. It was {{ result.count }}.
+        }
+      </h2>
+      @if (result.spaced) {
+        <p>
+          Between two values there was time to run the effect inside <code>toObservable()</code>,
+          and each time it found a new value in the signal.
+        </p>
+      } @else {
+        <p>
+          A signal holds one value. <code>toObservable()</code> does not listen to each write: an
+          effect reads the signal a moment later, and finds only 3. A stream of events is not a
+          signal of state. Now turn the switch on.
+        </p>
+      }
+    </div>
+  }
+</app-experiment>
+
+<section class="code" aria-labelledby="code-title">
+  <h2 id="code-title">The code behind it</h2>
+  <p class="intro">Each function, in the few lines that matter here. Simplified from Angular.</p>
+  <div class="pair">
+    <div>
+      <h3>toSignal(): subscribes now, keeps the last value</h3>
+      <app-code-sample
+        code="const state = signal(initialValue);
+const subscription = stream.subscribe((value) => state.set(value));
+inject(DestroyRef).onDestroy(() => subscription.unsubscribe());
+return state.asReadonly();"
+        mark="stream.subscribe"
+      />
+    </div>
+    <div>
+      <h3>toObservable(): an effect that passes it on</h3>
+      <app-code-sample
+        code="const subject = new ReplaySubject(1);
+effect(() => subject.next(source()));
+return subject.asObservable();"
+        mark="effect("
+      />
+    </div>
+  </div>
+</section>
+
+<app-in-depth />
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own project, make a stopwatch from <code>interval(1000)</code> with
+      <code>toSignal()</code>, and a button that hides it. Count how many times its stream was
+      stopped, with <code>finalize()</code>.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    The seconds climb. Press Hide: “Streams stopped” says 1. Press Show: the seconds start again at
+    0.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="watchCode" mark="toSignal(" />
+  </ng-container>
+</app-build-it>

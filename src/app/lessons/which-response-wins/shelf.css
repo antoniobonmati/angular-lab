@@ -1,0 +1,27 @@
+:host {
+  display: grid;
+  gap: 10px;
+}
+
+.books {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+small {
+  font-weight: 400;
+}
+
+output {
+  font-weight: 700;
+}
+
+ol {
+  min-height: 11.5em;
+  margin: 0;
+  padding: 10px 14px 10px 36px;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  font-size: 0.9rem;
+}

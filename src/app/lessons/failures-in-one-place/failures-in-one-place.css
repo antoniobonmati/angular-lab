@@ -1,0 +1,20 @@
+.arrived {
+  font-size: 1.35rem;
+  font-weight: 700;
+}
+
+ul {
+  display: grid;
+  gap: 6px;
+  min-height: 9em;
+  margin-top: 12px;
+  padding: 12px 16px;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+}
+
+li {
+  color: var(--two);
+  font-weight: 600;
+}

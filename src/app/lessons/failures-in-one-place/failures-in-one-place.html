@@ -1,0 +1,82 @@
+<app-experiment
+  question="Three requests fail. How many requests does the server get in all?"
+  [choices]="[3, 5, 9]"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p class="intro">
+      Reading the books fails with <b>500</b>. Reading book 99 fails with <b>404</b>. Adding a book
+      fails with <b>500</b>. One <b>interceptor</b> tries a failed <b>read</b> twice more when the
+      status is 500 or higher, and reports what still fails.
+    </p>
+    <label class="switch blue">
+      <input #box type="checkbox" [checked]="all()" (change)="setAll(box.checked)" />
+      <span>Try every failure twice more</span>
+    </label>
+  </div>
+
+  <div stage>
+    <div class="demo">
+      <p class="arrived">Requests at the server: {{ arrived() }}</p>
+      <ul aria-label="Failures reported" aria-live="polite">
+        @for (line of failures(); track $index) {
+          <li>{{ line }}</li>
+        }
+      </ul>
+    </div>
+    <p class="note">Real requests to the demo API, which fails here because each one asks it to.</p>
+  </div>
+
+  @if (result(); as result) {
+    <div class="answer rise">
+      <h2>
+        @if (result.guess === result.count) {
+          Right: {{ result.count }}.
+        } @else {
+          You said {{ result.guess }}. It was {{ result.count }}.
+        }
+      </h2>
+      @if (result.all) {
+        <p>
+          Three tries each. The 404 will say the same for ever, and on a real server a save that
+          failed may have saved: you could add the book three times.
+        </p>
+      } @else {
+        <p>
+          Three tries for the read that failed with 500, one for the 404, one for the save. Each was
+          reported once, when it had given up. Now turn the switch on.
+        </p>
+      }
+    </div>
+  }
+</app-experiment>
+
+<section class="code" aria-labelledby="code-title">
+  <h2 id="code-title">The code behind it</h2>
+  <div class="grid">
+    <app-code-sample
+      [code]="interceptorCode"
+      mark="request.method === 'GET' && error.status >= 500"
+    />
+  </div>
+</section>
+
+<app-in-depth />
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own project, add Load and Save buttons and an interceptor that tries a failed read
+      again when the status is 503, and shows a message for what still fails. A second interceptor
+      can play a busy server, and count the requests it gets. Register both in
+      <code>app.config.ts</code>.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    Load: you read “Loaded.” and “Requests: 3”. Save: you read “Could not save.” and “Requests: 1”.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="loaderCode" mark="retry({" />
+  </ng-container>
+</app-build-it>
