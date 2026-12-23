@@ -1,0 +1,141 @@
+<app-experiment
+  question="The list shows 4 books found for “a”. You type “c”, and the server takes a moment. Right after the letter, how many books are in the list?"
+  [choices]="[0, 2, 4]"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p class="intro">
+      A search box asks the server while you type. <code>httpResource</code> sends a new request
+      each time its words change. <b>The server is never instant</b>, so there is a moment in
+      between.
+    </p>
+    <label class="switch">
+      <input #last type="checkbox" [checked]="keeps()" (change)="setKeeps(last.checked)" />
+      Keep the last results while searching
+    </label>
+  </div>
+
+  <div stage>
+    <div class="demo" #demo [attr.inert]="result() ? null : ''">
+      @if (ready()) {
+        @for (current of [round()]; track current) {
+          <app-book-finder [keeps]="keeps()" />
+        }
+      }
+    </div>
+    <p class="note stage-status" role="status">
+      @if (running()) {
+        Typing “a”, then waiting…
+      }
+    </p>
+    <p class="note">
+      Real requests to the demo API. “Run it” types “a”, waits, then types “c”. Afterwards, search
+      for “zzz”, or for “fail” to make the server fail.
+    </p>
+  </div>
+
+  @if (result(); as result) {
+    <div class="answer">
+      <h2>
+        @if (result.guess === result.count) {
+          Right: {{ result.count }}.
+        } @else {
+          You said {{ result.guess }}. It is {{ result.count }}.
+        }
+      </h2>
+      @if (keeps()) {
+        <p>
+          The old books stay, under “Searching…”, until the new ones replace them. A
+          <code>linkedSignal</code> remembers what it had while the resource has nothing.
+        </p>
+      } @else {
+        <p>
+          New words are a new request, and a resource has no value until that request is answered.
+          So the list empties at every letter and fills again: a flicker.
+        </p>
+        <p>Now turn the switch on and predict again.</p>
+      }
+    </div>
+  }
+</app-experiment>
+
+<section class="code" aria-labelledby="code-title">
+  <h2 id="code-title">The code behind it</h2>
+  <div class="pair">
+    <div>
+      <h3>A request from signals</h3>
+      <app-code-sample [code]="clearCode" mark="params: { q: this.words() }" />
+    </div>
+    <div>
+      <h3>Keeping the last results</h3>
+      <app-code-sample [code]="keepCode" mark="previous?.value" />
+    </div>
+  </div>
+</section>
+
+<section class="depth">
+  <h2>In depth</h2>
+  <div class="columns">
+    <section>
+      <h3>Every state needs words</h3>
+      <p>
+        Nothing asked yet, searching, found, nothing found, failed. The resource tells them apart:
+        <code>status()</code> is <code>idle</code>, <code>loading</code>, <code>reloading</code>,
+        <code>resolved</code> or <code>error</code>, and a request of <code>undefined</code> sends
+        nothing.
+      </p>
+      <app-code-sample [code]="statesCode" mark="books.error()" />
+    </section>
+
+    <section>
+      <h3>Ask <code>hasValue()</code> first</h3>
+      <p>
+        Reading <code>value()</code> of a request that failed throws an error.
+        <code>hasValue()</code> answers <code>false</code> then, and never throws.
+      </p>
+    </section>
+
+    <section>
+      <h3>The old request is cancelled</h3>
+      <p>
+        When the words change before the answer is here, the resource cancels that request and sends
+        the new one.
+      </p>
+    </section>
+
+    <section>
+      <h3>Wait for a pause</h3>
+      <p>
+        One request per letter is a lot. Let the words reach the resource only after the typing
+        stops. Angular’s <code>debounced()</code> does this too, but it is experimental in Angular
+        22.
+      </p>
+      <app-code-sample [code]="pauseCode" mark="debounceTime(300)" />
+    </section>
+
+    <section>
+      <h3>When no request is needed</h3>
+      <p>
+        If the whole list is already in the browser, filter it with <code>computed()</code>. It
+        answers at once, with no states to draw.
+      </p>
+    </section>
+  </div>
+</section>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own project, make a fruit search. A service that answers after half a second stands
+      for the server.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    Type “a”: fruit appear after half a second. Type another letter: they stay while “Searching…”
+    shows. Type “xyz”: you read “Nothing matches.”
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="solutionCode" mark="resource(" />
+  </ng-container>
+</app-build-it>

@@ -168,7 +168,14 @@ export const CONSOLIDATION: Level = {
                   (m) => m.SignInAndStaySignedIn,
                 ),
             },
-            { slug: 'search-while-typing', title: 'Search while typing' },
+            {
+              slug: 'search-while-typing',
+              title: 'Search while typing',
+              load: () =>
+                import('../lessons/search-while-typing/search-while-typing').then(
+                  (m) => m.SearchWhileTyping,
+                ),
+            },
             {
               slug: 'show-it-before-the-server-answers',
               title: 'Show it before the server answers',
