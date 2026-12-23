@@ -201,7 +201,14 @@ export const FIRST_STEPS: Level = {
                   (m) => m.MoveTheDataIntoAService,
                 ),
             },
-            { slug: 'two-components-one-service', title: 'Two components, one service' },
+            {
+              slug: 'two-components-one-service',
+              title: 'Two components, one service',
+              load: () =>
+                import('../lessons/two-components-one-service/two-components-one-service').then(
+                  (m) => m.TwoComponentsOneService,
+                ),
+            },
           ],
         },
       ],
