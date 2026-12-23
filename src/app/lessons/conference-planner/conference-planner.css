@@ -1,0 +1,22 @@
+.intro {
+  max-width: 42rem;
+}
+
+.address {
+  margin-top: 16px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid var(--line);
+  color: var(--soft);
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+
+code {
+  color: var(--ink);
+}
+
+/* Tall enough for the planner's pages, so the page does not jump as they change. */
+.screen {
+  min-height: 36rem;
+  padding-top: 12px;
+}

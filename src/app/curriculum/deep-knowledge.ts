@@ -443,6 +443,15 @@ export const DEEP_KNOWLEDGE: Level = {
     slug: 'final-project',
     title: 'Final project',
     question: 'One app that needs all nine topics',
-    lessons: [],
+    lessons: [
+      {
+        slug: 'conference-planner',
+        title: 'Conference planner',
+        load: () =>
+          import('../lessons/conference-planner/conference-planner').then(
+            (m) => m.ConferencePlanner,
+          ),
+      },
+    ],
   },
 };
