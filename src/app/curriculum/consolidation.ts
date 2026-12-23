@@ -282,7 +282,14 @@ export const CONSOLIDATION: Level = {
               load: () =>
                 import('../lessons/fake-the-server/fake-the-server').then((m) => m.FakeTheServer),
             },
-            { slug: 'test-one-whole-journey', title: 'Test one whole journey' },
+            {
+              slug: 'test-one-whole-journey',
+              title: 'Test one whole journey',
+              load: () =>
+                import('../lessons/test-one-whole-journey/test-one-whole-journey').then(
+                  (m) => m.TestOneWholeJourney,
+                ),
+            },
           ],
         },
         {

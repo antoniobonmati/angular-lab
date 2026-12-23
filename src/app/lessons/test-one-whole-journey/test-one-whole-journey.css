@@ -1,0 +1,18 @@
+.demo:not(:empty) {
+  margin-top: 16px;
+  padding: 16px;
+  border: 2px solid var(--line);
+  border-radius: 14px;
+}
+
+.checks {
+  display: grid;
+  gap: 10px;
+}
+
+.checks li {
+  padding: 14px;
+  border: 2px dashed var(--line);
+  border-radius: 12px;
+  font-weight: 600;
+}
