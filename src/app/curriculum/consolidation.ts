@@ -77,7 +77,14 @@ export const CONSOLIDATION: Level = {
                   (m) => m.WhenShouldTheErrorAppear,
                 ),
             },
-            { slug: 'reuse-the-same-rules', title: 'Reuse the same rules' },
+            {
+              slug: 'reuse-the-same-rules',
+              title: 'Reuse the same rules',
+              load: () =>
+                import('../lessons/reuse-the-same-rules/reuse-the-same-rules').then(
+                  (m) => m.ReuseTheSameRules,
+                ),
+            },
             { slug: 'what-happens-after-submit', title: 'What happens after Submit?' },
             { slug: 'a-form-in-several-steps', title: 'A form in several steps' },
           ],
