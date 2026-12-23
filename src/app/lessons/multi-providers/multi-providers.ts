@@ -12,7 +12,7 @@ const PDF_LINE = "{ provide: EXPORT_FORMATS, useValue: 'PDF', multi: true }";
   selector: 'app-multi-providers',
   imports: [AppWithThree, AppWithTwo, BuildIt, CodeSample, Experiment, InDepth],
   templateUrl: './multi-providers.html',
-  styleUrl: './multi-providers.css',
+  styleUrls: ['../../lesson/lesson.css', './multi-providers.css'],
 })
 export class MultiProviders {
   readonly slug = input.required<string>();

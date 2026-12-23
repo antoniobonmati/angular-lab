@@ -5,13 +5,13 @@
   (run)="run()"
 >
   <div setup>
-    <p>
+    <p class="intro">
       A template can use another component: you write its tag. <code>&lt;app-star /&gt;</code> is a
       short way to write <code>&lt;app-star&gt;&lt;/app-star&gt;</code>.
     </p>
     <app-code-sample [code]="starCode" />
     <app-code-sample [code]="reviewCode" mark="imports: [Star]," />
-    <p>
+    <p class="intro">
       <code>imports: [Star]</code> says that this template uses the <code>Star</code> component. The
       page writes <code>&lt;app-review /&gt;</code>&ngsp;<b>twice</b>.
     </p>
@@ -34,7 +34,7 @@
   </div>
 
   @if (stars(); as stars) {
-    <div class="answer">
+    <div class="answer rise">
       <h2>
         @if (predicted() === stars) {
           Right: {{ stars }}.
@@ -51,7 +51,7 @@
   }
 </app-experiment>
 
-<section class="block code" aria-labelledby="code-title">
+<section class="code" aria-labelledby="code-title">
   <h2 id="code-title">The code behind it</h2>
   <p>
     <code>import</code> brings the class in from its file, as in any JavaScript.
@@ -62,7 +62,7 @@
     In your project, the Angular CLI writes a new component’s files for you, in a folder with its
     name.
   </p>
-  <div class="samples">
+  <div class="grid">
     <div>
       <h3>In the page’s template</h3>
       <app-code-sample [code]="pageCode" />
@@ -78,9 +78,9 @@
   </div>
 </section>
 
-<section class="block">
+<section class="depth">
   <h2>In depth</h2>
-  <div class="depth">
+  <div class="grid">
     <section>
       <h3>Forget <code>imports</code> and the build stops</h3>
       <p>

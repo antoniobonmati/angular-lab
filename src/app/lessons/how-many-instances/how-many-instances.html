@@ -5,7 +5,7 @@
   (run)="run()"
 >
   <div setup>
-    <p>
+    <p class="intro">
       A header and two cart panels each call <b>inject(CartStore)</b>. Choose where the store is
       provided, then predict how many objects Angular creates.
     </p>
@@ -80,11 +80,13 @@
         <ng-container appDemoPlace #bPlace />
       </div>
     </app-injector-tree>
-    <p class="note">The demo builds its own root on every run, so the numbering starts at #1.</p>
+    <p class="note centered">
+      The demo builds its own root on every run, so the numbering starts at #1.
+    </p>
   </div>
 
   @if (result(); as result) {
-    <div class="answer">
+    <div class="answer rise">
       <h2>
         @if (result.guess === result.count) {
           Right: {{ result.count }}.
@@ -103,7 +105,7 @@
 
 <section class="code" aria-labelledby="code-title">
   <h2 id="code-title">The code behind it</h2>
-  <div>
+  <div class="grid">
     <app-code-sample [code]="storeCode" />
     <app-code-sample [code]="routeCode()" [mark]="providersLine" />
     <app-code-sample [code]="panelCode()" [mark]="providersLine" />

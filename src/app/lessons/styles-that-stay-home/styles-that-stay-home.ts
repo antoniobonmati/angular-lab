@@ -17,7 +17,7 @@ import { Board } from './board';
   selector: 'app-styles-that-stay-home',
   imports: [BuildIt, Board, CodeSample, Experiment],
   templateUrl: './styles-that-stay-home.html',
-  styleUrl: '../create-and-run-your-first-app/first-component.css',
+  styleUrls: ['../../lesson/lesson.css', '../create-and-run-your-first-app/first-component.css'],
 })
 export class StylesThatStayHome {
   readonly slug = input.required<string>();

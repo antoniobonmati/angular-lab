@@ -17,7 +17,7 @@ import { TasksChangedInPlace, TasksReplaced } from './tasks';
   selector: 'app-change-one-item-in-a-list',
   imports: [BuildIt, CodeSample, Experiment, TasksChangedInPlace, TasksReplaced],
   templateUrl: './change-one-item-in-a-list.html',
-  styleUrl: './change-one-item-in-a-list.css',
+  styleUrls: ['../../lesson/lesson.css', './change-one-item-in-a-list.css'],
 })
 export class ChangeOneItemInAList {
   readonly slug = input.required<string>();

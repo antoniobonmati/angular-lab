@@ -5,11 +5,11 @@
   (run)="run()"
 >
   <div setup>
-    <p>
+    <p class="intro">
       The app provides <b>AuditLogger</b> once, at the top, and the audit screen injects it. The
       checkout injects <b>Logger</b>, and its own providers say what that name means there.
     </p>
-    <label>
+    <label class="switch blue">
       <input
         #existingBox
         type="checkbox"
@@ -25,9 +25,11 @@
       @for (run of [asked.run]; track run) {
         <app-shop [existing]="existing()" />
       }
-      <p class="note">The demo provides AuditLogger in place of root, afresh on every run.</p>
+      <p class="note centered">
+        The demo provides AuditLogger in place of root, afresh on every run.
+      </p>
     } @else {
-      <ul>
+      <ul class="plan">
         <li>The app provides AuditLogger</li>
         <li>The audit screen injects AuditLogger</li>
         <li>
@@ -39,7 +41,7 @@
 
   @if (asked(); as asked) {
     @if (count(); as count) {
-      <div class="answer">
+      <div class="answer rise">
         <h2>
           @if (asked.guess === count) {
             Right: {{ count }}.
@@ -67,7 +69,7 @@
 
 <section class="code" aria-labelledby="code-title">
   <h2 id="code-title">The code behind it</h2>
-  <div>
+  <div class="grid">
     <app-code-sample [code]="loggerCode" />
     <app-code-sample [code]="checkoutCode()" [mark]="providerLine()" />
     <app-code-sample [code]="auditCode" />

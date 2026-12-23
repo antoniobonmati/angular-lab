@@ -63,6 +63,7 @@ src/
     level/               level page and its topic tree
     lesson/              lesson page and the pieces lessons are built from
       lesson-page        link to the level, heading, lesson body, lessons of the topic
+      lesson.css         the look every lesson shares, listed in its styleUrls
       experiment         predict, run, answer
       injector-tree      lines between boxes, and traced lookups
       code-sample        code with one piece marked
@@ -109,12 +110,36 @@ While prerendering there is no delay, so the build never waits.
 
 1. Write its component in `src/app/lessons/<lesson-slug>/`. It gets a required `slug` input and
    calls `Progress.complete(slug())` on its first run.
-2. The lesson page is a two-column grid, so give the component `:host { display: contents }`. Inside
+2. The lesson page is a two-column grid, so the component has no box of its own (step 3). Inside
    `<app-experiment>`, mark what goes above the question with `setup` and what the visitor watches
-   with `stage`; the rest is the answer. Anything after it takes `grid-column: 1 / -1`. End the
+   with `stage`; the rest is the answer. Anything after it spans both columns, as `code`
+   and `depth` do (step 3). End the
    lesson with `<app-build-it>`: a `task` for the visitor's own project, a `done-when` they can see
    with their own eyes, and a hidden `solution`.
-3. Add `load` to the lesson's entry in the level's file, `src/app/curriculum/<level-slug>.ts`:
+3. List the shared sheet first in `styleUrls`, then the lesson's own file if it needs one:
+
+   ```ts
+   styleUrls: ['../../lesson/lesson.css', './my-lesson.css'],
+   ```
+
+   It already gives the component `:host { display: contents }`. Use its class names:
+
+   | Class           | For                                                              |
+   | --------------- | ---------------------------------------------------------------- |
+   | `intro`         | a paragraph above the question                                   |
+   | `switch`        | the label of the lesson's switch; add `blue` for a blue checkbox |
+   | `plan`          | the list of what the demo will do, before the run                |
+   | `note`          | small print under the demo; add `centered` to centre it          |
+   | `answer`        | the box with the verdict; add `rise` to animate it in            |
+   | `code`, `depth` | the full-width sections below the experiment                     |
+   | `pair`, `grid`  | code side by side: a problem and its fix, or several pieces      |
+   | `columns`       | the two columns of text in "In depth"                            |
+
+   The columns of `grid` are at least 350px wide; a lesson whose code is longer sets `--column` on
+   it. A long "In depth" may be its own `app-in-depth` component, which lists the sheet too and has
+   an `h2` followed by the `columns`.
+
+4. Add `load` to the lesson's entry in the level's file, `src/app/curriculum/<level-slug>.ts`:
 
    ```ts
    load: () => import('../lessons/my-lesson/my-lesson').then((m) => m.MyLesson),
@@ -123,5 +148,5 @@ While prerendering there is no delay, so the build never waits.
    That is what makes it available: its page is prerendered, and the level page and the lesson list
    link to it. Without `load` it says "Coming soon".
 
-4. Keep the solution in real files, and test that it does what `done-when` says and that the lesson
+5. Keep the solution in real files, and test that it does what `done-when` says and that the lesson
    shows the same code. `how-many-instances/build-it.spec.ts` is the example.

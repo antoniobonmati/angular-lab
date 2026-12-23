@@ -46,7 +46,7 @@ const NO_PROVIDERS = '// no providers here';
   selector: 'app-how-many-instances',
   imports: [BuildIt, CodeSample, DemoPlace, Experiment, InDepth, InjectorTree, ProviderSlot],
   templateUrl: './how-many-instances.html',
-  styleUrl: './how-many-instances.css',
+  styleUrls: ['../../lesson/lesson.css', './how-many-instances.css'],
 })
 export class HowManyInstances {
   readonly slug = input.required<string>();

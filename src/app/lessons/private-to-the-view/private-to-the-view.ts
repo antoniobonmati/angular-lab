@@ -13,7 +13,7 @@ const OPEN = 'providers: [FilterStore],';
   selector: 'app-private-to-the-view',
   imports: [BuildIt, CodeSample, Experiment, InDepth, OpenDemo, PrivateDemo],
   templateUrl: './private-to-the-view.html',
-  styleUrl: './private-to-the-view.css',
+  styleUrls: ['../../lesson/lesson.css'],
 })
 export class PrivateToTheView {
   readonly slug = input.required<string>();

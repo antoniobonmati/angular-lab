@@ -5,14 +5,14 @@
   (run)="run()"
 >
   <div setup>
-    <p>
+    <p class="intro">
       A <b>component</b> is a piece of the page. You write it as two things: a JavaScript
       <b>class</b>, which holds values, and a <b>template</b>, which is HTML that says what to show.
       The <code>&#64;Component(…)</code> label above the class joins them. It is called a
       <b>decorator</b>.
     </p>
     <app-code-sample [code]="profileCode" />
-    <p>
+    <p class="intro">
       This class holds three values: <code>name</code>, <code>city</code> and <code>food</code>.
     </p>
   </div>
@@ -33,7 +33,7 @@
   </div>
 
   @if (shown(); as shown) {
-    <div class="answer">
+    <div class="answer rise">
       <h2>
         @if (predicted() === shown) {
           Right: {{ shown }}.
@@ -54,7 +54,7 @@
   }
 </app-experiment>
 
-<section class="block code" aria-labelledby="code-title">
+<section class="code" aria-labelledby="code-title">
   <h2 id="code-title">The code behind it</h2>
   <p>
     <code>selector</code> is the name of the component’s own tag. Where a page has that tag, Angular
@@ -64,7 +64,7 @@
     The <code>App</code> of your new project is the same pair in two files:
     <code>templateUrl</code> names the file that holds the HTML.
   </p>
-  <div class="samples">
+  <div class="grid">
     <div>
       <h3>The tag that draws it</h3>
       <app-code-sample [code]="tagCode" />
@@ -76,9 +76,9 @@
   </div>
 </section>
 
-<section class="block">
+<section class="depth">
   <h2>In depth</h2>
-  <div class="depth">
+  <div class="grid">
     <section>
       <h3>A misspelled name stops the build</h3>
       <p>

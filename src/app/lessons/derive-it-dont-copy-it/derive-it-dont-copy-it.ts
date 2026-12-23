@@ -17,7 +17,7 @@ import { BasketWithComputed, BasketWithCopy } from './baskets';
   selector: 'app-derive-it-dont-copy-it',
   imports: [BasketWithComputed, BasketWithCopy, BuildIt, CodeSample, Experiment],
   templateUrl: './derive-it-dont-copy-it.html',
-  styleUrl: './derive-it-dont-copy-it.css',
+  styleUrls: ['../../lesson/lesson.css'],
 })
 export class DeriveItDontCopyIt {
   readonly slug = input.required<string>();

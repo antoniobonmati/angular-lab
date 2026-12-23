@@ -17,7 +17,7 @@ import { OrdersInRows, OrdersTogether } from './orders';
   selector: 'app-when-should-one-component-become-two',
   imports: [BuildIt, CodeSample, Experiment, OrdersInRows, OrdersTogether],
   templateUrl: './when-should-one-component-become-two.html',
-  styleUrl: './when-should-one-component-become-two.css',
+  styleUrls: ['../../lesson/lesson.css', './when-should-one-component-become-two.css'],
 })
 export class WhenShouldOneComponentBecomeTwo {
   readonly slug = input.required<string>();

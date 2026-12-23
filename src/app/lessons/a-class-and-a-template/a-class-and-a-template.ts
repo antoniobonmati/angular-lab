@@ -17,7 +17,7 @@ import { Profile } from './profile';
   selector: 'app-a-class-and-a-template',
   imports: [BuildIt, CodeSample, Experiment, Profile],
   templateUrl: './a-class-and-a-template.html',
-  styleUrl: '../create-and-run-your-first-app/first-component.css',
+  styleUrls: ['../../lesson/lesson.css', '../create-and-run-your-first-app/first-component.css'],
 })
 export class AClassAndATemplate {
   readonly slug = input.required<string>();

@@ -17,7 +17,7 @@ import { Review } from './review';
   selector: 'app-a-component-inside-a-component',
   imports: [BuildIt, CodeSample, Experiment, Review],
   templateUrl: './a-component-inside-a-component.html',
-  styleUrl: '../create-and-run-your-first-app/first-component.css',
+  styleUrls: ['../../lesson/lesson.css', '../create-and-run-your-first-app/first-component.css'],
 })
 export class AComponentInsideAComponent {
   readonly slug = input.required<string>();

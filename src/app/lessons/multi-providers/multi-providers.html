@@ -5,11 +5,11 @@
   (run)="run()"
 >
   <div setup>
-    <p>
+    <p class="intro">
       The app registers CSV and JSON for the <b>EXPORT_FORMATS</b> token. The report screen
       registers PDF. All three lines say <b>multi: true</b>.
     </p>
-    <label>
+    <label class="switch blue">
       <input #app type="checkbox" [checked]="inApp()" (change)="moveLine(app.checked)" />
       Register PDF in the app instead
     </label>
@@ -22,9 +22,9 @@
       } @else {
         <app-demo-app #demo />
       }
-      <p class="note">The demo’s outer component plays the app.</p>
+      <p class="note centered">The demo’s outer component plays the app.</p>
     } @else {
-      <ul>
+      <ul class="plan">
         <li>The app registers CSV and JSON{{ inApp() ? ' and PDF' : '' }}</li>
         <li>The report screen {{ inApp() ? 'registers nothing' : 'registers PDF' }}</li>
       </ul>
@@ -33,7 +33,7 @@
 
   @if (asked(); as asked) {
     @if (count(); as count) {
-      <div class="answer">
+      <div class="answer rise">
         <h2>
           @if (asked.guess === count) {
             Right: {{ count }}.
@@ -60,7 +60,7 @@
 
 <section class="code" aria-labelledby="code-title">
   <h2 id="code-title">The code behind it</h2>
-  <div>
+  <div class="grid">
     <app-code-sample [code]="appCode()" [mark]="pdfLine" />
     <app-code-sample [code]="screenCode()" [mark]="pdfLine" />
   </div>

@@ -5,13 +5,15 @@
   (run)="run()"
 >
   <div setup>
-    <p>
+    <p class="intro">
       <b>Angular</b> is a tool for building web pages. An Angular <b>project</b> is a folder of
       files, and one command creates it for you. Its code is in <code>.ts</code> files:
       <b>TypeScript</b>, which is JavaScript with types added. A later topic teaches the little you
       need.
     </p>
-    <p>What does a new project show in the browser, and which file do you change to change it?</p>
+    <p class="intro">
+      What does a new project show in the browser, and which file do you change to change it?
+    </p>
     <ol>
       <li>An empty white page. You change <code>src/index.html</code>.</li>
       <li>A welcome page made by Angular. You change <code>src/index.html</code>.</li>
@@ -40,7 +42,7 @@
   </div>
 
   @if (predicted(); as predicted) {
-    <div class="answer">
+    <div class="answer rise">
       <h2>
         @if (predicted === 3) {
           Right: 3.
@@ -62,7 +64,7 @@
   }
 </app-experiment>
 
-<section class="block code" aria-labelledby="code-title">
+<section class="code" aria-labelledby="code-title">
   <h2 id="code-title">The code behind it</h2>
   <p>
     First install <b>Node.js</b>, which runs JavaScript outside the browser: version 22.22.3 or a
@@ -76,7 +78,7 @@
     <code>http://localhost:4200</code> and keeps running. Save a file and the browser updates by
     itself.
   </p>
-  <div class="samples">
+  <div class="grid">
     <div>
       <h3>In a terminal</h3>
       <app-code-sample [code]="commands" />
@@ -106,9 +108,9 @@
   </p>
 </section>
 
-<section class="block">
+<section class="depth">
   <h2>In depth</h2>
-  <div class="depth">
+  <div class="grid">
     <section>
       <h3>What starts it all</h3>
       <p>

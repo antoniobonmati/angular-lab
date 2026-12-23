@@ -5,13 +5,15 @@
   (run)="run()"
 >
   <div setup>
-    <p>
+    <p class="intro">
       A component can have its own CSS, written in <code>styles</code>. Here the
       <code>Card</code> component paints every <code>p</code> yellow: <code>var(--mark)</code> is
       this site’s highlight colour.
     </p>
     <app-code-sample [code]="cardCode" />
-    <p>The <code>Board</code> component writes two paragraphs of its own, then uses the card.</p>
+    <p class="intro">
+      The <code>Board</code> component writes two paragraphs of its own, then uses the card.
+    </p>
     <app-code-sample [code]="boardCode" />
   </div>
 
@@ -31,7 +33,7 @@
   </div>
 
   @if (painted(); as painted) {
-    <div class="answer">
+    <div class="answer rise">
       <h2>
         @if (predicted() === painted) {
           Right: {{ painted }}.
@@ -48,7 +50,7 @@
   }
 </app-experiment>
 
-<section class="block code" aria-labelledby="code-title">
+<section class="code" aria-labelledby="code-title">
   <h2 id="code-title">The code behind it</h2>
   <p>
     For a component that has styles, Angular adds an attribute of its own to the elements in that
@@ -60,7 +62,7 @@
     The component’s own tag is a new tag to the browser, so it sits in the line like a
     <code>&lt;span&gt;</code>. Inside the component’s CSS, <code>:host</code> means that tag.
   </p>
-  <div class="samples">
+  <div class="grid">
     <div>
       <h3>What the browser gets</h3>
       <app-code-sample [code]="attributesCode" mark="p[_ngcontent-card]" />
@@ -72,9 +74,9 @@
   </div>
 </section>
 
-<section class="block">
+<section class="depth">
   <h2>In depth</h2>
-  <div class="depth">
+  <div class="grid">
     <section>
       <h3>It holds in both directions</h3>
       <p>

@@ -7,7 +7,7 @@ import { CodeSample } from '../../lesson/code-sample';
   template: `
     <h2>In depth</h2>
 
-    <div>
+    <div class="columns">
       <section>
         <h3>Why a component wants a private provider</h3>
         <p>
@@ -69,42 +69,7 @@ import { CodeSample } from '../../lesson/code-sample';
       </section>
     </div>
   `,
-  styles: `
-    :host {
-      display: block;
-      grid-column: 1 / -1;
-      margin-top: 48px;
-    }
-
-    /* Two columns read top to bottom; one on phones. */
-    div {
-      columns: 2;
-      column-gap: clamp(28px, 4vw, 64px);
-      margin-top: 12px;
-    }
-
-    section {
-      display: grid;
-      gap: 12px;
-      padding-bottom: 28px;
-      break-inside: avoid;
-    }
-
-    h2 {
-      font-size: 1.7rem;
-    }
-
-    h3 {
-      font-size: 1.2rem;
-      line-height: 1.3;
-    }
-
-    @media (max-width: 860px) {
-      div {
-        columns: 1;
-      }
-    }
-  `,
+  styleUrls: ['../../lesson/lesson.css'],
 })
 export class InDepth {
   protected readonly bothCode = `@Component({

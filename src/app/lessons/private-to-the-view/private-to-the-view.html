@@ -5,12 +5,12 @@
   (run)="run()"
 >
   <div setup>
-    <p>
+    <p class="intro">
       A card provides <b>FilterStore</b>, which root provides too. Three places call
       <b>inject(FilterStore)</b>: the card, a badge written in the card’s template, and a badge the
       page puts between the card’s tags.
     </p>
-    <label>
+    <label class="switch blue">
       <input #view type="checkbox" [checked]="viewOnly()" (change)="setViewOnly(view.checked)" />
       The card uses viewProviders, not providers
     </label>
@@ -25,9 +25,11 @@
           <app-open-demo #demo />
         }
       }
-      <p class="note">Root’s store lasts as long as the app, so its count survives a new run.</p>
+      <p class="note centered">
+        Root’s store lasts as long as the app, so its count survives a new run.
+      </p>
     } @else {
-      <ul>
+      <ul class="plan">
         <li>
           The card, with <code>{{ providersLine() }}</code>
         </li>
@@ -39,7 +41,7 @@
 
   @if (asked(); as asked) {
     @if (count(); as count) {
-      <div class="answer">
+      <div class="answer rise">
         <h2>
           @if (asked.guess === count) {
             Right: {{ count }}.
@@ -70,7 +72,7 @@
 
 <section class="code" aria-labelledby="code-title">
   <h2 id="code-title">The code behind it</h2>
-  <div>
+  <div class="grid">
     <app-code-sample [code]="cardCode()" [mark]="providersLine()" />
     <app-code-sample [code]="pageCode" />
     <app-code-sample [code]="badgeCode" />

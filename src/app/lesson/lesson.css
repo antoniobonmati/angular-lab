@@ -1,3 +1,8 @@
+/*
+ * The look of a lesson, listed in styleUrls before the lesson's own file.
+ * Only rules that three lessons or more use belong here.
+ */
+
 /* No box of its own: the parts are placed by the grid of the lesson page. */
 :host {
   display: contents;
@@ -5,6 +10,10 @@
 
 .intro {
   color: var(--soft);
+}
+
+.intro b {
+  color: var(--ink);
 }
 
 .switch {
@@ -26,10 +35,31 @@
   cursor: pointer;
 }
 
+.switch.blue input {
+  accent-color: var(--one);
+}
+
+/* What the demo will do, listed before the run. */
+.plan {
+  display: grid;
+  gap: 10px;
+}
+
+.plan li {
+  padding: 14px;
+  border: 2px dashed var(--line);
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+}
+
 .note {
   margin-top: 16px;
   color: var(--soft);
   font-size: 0.85rem;
+}
+
+.note.centered {
+  text-align: center;
 }
 
 .answer h2 {
@@ -41,6 +71,11 @@
   margin-top: 6px;
 }
 
+.answer.rise {
+  animation: rise 0.5s var(--ease);
+}
+
+/* Below the experiment, across the page. */
 .code,
 .depth {
   grid-column: 1 / -1;
@@ -51,15 +86,22 @@
   font-size: 1.35rem;
 }
 
-.pair {
+/* Side by side while there is room: .pair for a problem and its fix, .grid for more pieces. */
+.pair,
+.grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 450px), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--column, 350px)), 1fr));
   align-items: start;
   gap: 16px;
   margin-top: 12px;
 }
 
-.pair > div {
+.pair {
+  --column: 450px;
+}
+
+.pair > div,
+.grid > div {
   display: grid;
   gap: 8px;
   min-width: 0;
@@ -69,18 +111,26 @@
   font-size: 1rem;
 }
 
-.depth h2 {
+/* "In depth" is a section.depth of the lesson, or the lesson's own app-in-depth. */
+:host(app-in-depth) {
+  display: block;
+  grid-column: 1 / -1;
+  margin-top: 48px;
+}
+
+.depth h2,
+:host(app-in-depth) h2 {
   font-size: 1.7rem;
 }
 
 /* Two columns read top to bottom; one on phones. */
-.depth > div {
+.columns {
   columns: 2;
   column-gap: clamp(28px, 4vw, 64px);
   margin-top: 12px;
 }
 
-.depth section {
+.columns section {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 12px;
@@ -88,20 +138,20 @@
   break-inside: avoid;
 }
 
-.depth h3 {
+.columns h3 {
   font-size: 1.2rem;
   line-height: 1.3;
 }
 
-.depth ul {
-  display: grid;
-  gap: 6px;
-  padding-left: 20px;
-  list-style: disc;
+@media (max-width: 860px) {
+  .columns {
+    columns: 1;
+  }
 }
 
-@media (max-width: 860px) {
-  .depth > div {
-    columns: 1;
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
   }
 }

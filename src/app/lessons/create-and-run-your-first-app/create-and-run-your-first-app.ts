@@ -9,7 +9,7 @@ import { App } from './new-project/app';
   selector: 'app-create-and-run-your-first-app',
   imports: [App, BuildIt, CodeSample, Experiment],
   templateUrl: './create-and-run-your-first-app.html',
-  styleUrl: './first-component.css',
+  styleUrls: ['../../lesson/lesson.css', './first-component.css'],
 })
 export class CreateAndRunYourFirstApp {
   readonly slug = input.required<string>();

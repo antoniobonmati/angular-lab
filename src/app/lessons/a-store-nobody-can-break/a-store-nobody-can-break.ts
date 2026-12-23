@@ -17,7 +17,7 @@ import { OpenGroupForm, SafeGroupForm } from './group-forms';
   selector: 'app-a-store-nobody-can-break',
   imports: [BuildIt, CodeSample, Experiment, OpenGroupForm, SafeGroupForm],
   templateUrl: './a-store-nobody-can-break.html',
-  styleUrl: './a-store-nobody-can-break.css',
+  styleUrls: ['../../lesson/lesson.css', './a-store-nobody-can-break.css'],
 })
 export class AStoreNobodyCanBreak {
   readonly slug = input.required<string>();

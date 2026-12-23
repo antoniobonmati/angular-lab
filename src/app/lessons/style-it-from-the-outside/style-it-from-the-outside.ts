@@ -17,7 +17,7 @@ import { Tag, TagsWithInnerRule, TagsWithVariable } from './tags';
   selector: 'app-style-it-from-the-outside',
   imports: [BuildIt, CodeSample, Experiment, Tag, TagsWithInnerRule, TagsWithVariable],
   templateUrl: './style-it-from-the-outside.html',
-  styleUrl: './style-it-from-the-outside.css',
+  styleUrls: ['../../lesson/lesson.css', './style-it-from-the-outside.css'],
 })
 export class StyleItFromTheOutside {
   readonly slug = input.required<string>();

@@ -5,12 +5,12 @@
   (run)="run()"
 >
   <div setup>
-    <p>
+    <p class="intro">
       An editor panel injects three stores: one listed as a class, one provided with
       <b>useClass</b> and one with <b>useFactory</b>. All three classes have an <b>ngOnDestroy</b>.
       The panel is created and then destroyed.
     </p>
-    <label>
+    <label class="switch blue">
       <input #route type="checkbox" [checked]="onRoute()" (change)="moveProviders(route.checked)" />
       Provide the stores on the route, not in the panel
     </label>
@@ -45,7 +45,7 @@
   </div>
 
   @if (result(); as result) {
-    <div class="answer">
+    <div class="answer rise">
       <h2>
         @if (result.guess === result.count) {
           Right: {{ result.count }}.
@@ -77,7 +77,7 @@
 
 <section class="code" aria-labelledby="code-title">
   <h2 id="code-title">The code behind it</h2>
-  <div>
+  <div class="grid">
     <app-code-sample [code]="storeCode" />
     <app-code-sample [code]="providersCode()" [mark]="factoryLine" />
   </div>

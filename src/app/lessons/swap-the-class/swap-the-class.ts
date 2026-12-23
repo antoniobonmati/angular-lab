@@ -13,7 +13,7 @@ const USE_EXISTING = '{ provide: Logger, useExisting: AuditLogger }';
   selector: 'app-swap-the-class',
   imports: [BuildIt, CodeSample, Experiment, InDepth, Shop],
   templateUrl: './swap-the-class.html',
-  styleUrl: './swap-the-class.css',
+  styleUrls: ['../../lesson/lesson.css'],
 })
 export class SwapTheClass {
   readonly slug = input.required<string>();

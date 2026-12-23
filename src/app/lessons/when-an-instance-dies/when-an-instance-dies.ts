@@ -34,7 +34,7 @@ const FACTORY_LINE = '{ provide: ClockStore, useFactory: () => new ClockStore() 
   selector: 'app-when-an-instance-dies',
   imports: [BuildIt, CodeSample, Experiment, InDepth],
   templateUrl: './when-an-instance-dies.html',
-  styleUrl: './when-an-instance-dies.css',
+  styleUrls: ['../../lesson/lesson.css', './when-an-instance-dies.css'],
 })
 export class WhenAnInstanceDies {
   readonly slug = input.required<string>();
