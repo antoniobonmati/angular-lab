@@ -1,0 +1,15 @@
+/* What the lessons of "Your first pages" share, on top of lesson/lesson.css. */
+
+.address {
+  overflow-wrap: anywhere;
+}
+
+/* What the demo found, listed under it. */
+.results {
+  display: grid;
+  gap: 6px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+  overflow-wrap: anywhere;
+}

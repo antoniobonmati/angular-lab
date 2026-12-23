@@ -221,7 +221,14 @@ export const FIRST_STEPS: Level = {
           title: 'Your first pages',
           question: 'What happens when I click a link?',
           lessons: [
-            { slug: 'two-pages-no-reload', title: 'Two pages, no reload' },
+            {
+              slug: 'two-pages-no-reload',
+              title: 'Two pages, no reload',
+              load: () =>
+                import('../lessons/two-pages-no-reload/two-pages-no-reload').then(
+                  (m) => m.TwoPagesNoReload,
+                ),
+            },
             { slug: 'link-or-button', title: 'Link or button?' },
             { slug: 'read-an-id-from-the-url', title: 'Read an id from the URL' },
             { slug: 'a-page-for-wrong-addresses', title: 'A page for wrong addresses' },
