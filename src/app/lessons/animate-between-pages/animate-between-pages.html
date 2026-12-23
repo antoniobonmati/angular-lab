@@ -1,0 +1,108 @@
+<app-experiment
+  question="How many of these four changes are animated?"
+  [choices]="[1, 3, 4]"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p class="intro">
+      A gallery uses <b>withViewTransitions()</b>. From photo 1 the demo goes to photo 2, zooms in
+      (only the <b>query</b> changes), opens About, and then asks for About again.
+    </p>
+    <label class="switch blue">
+      <input
+        #only
+        type="checkbox"
+        [checked]="onlyNewPages()"
+        (change)="setOnlyNewPages(only.checked)"
+      />
+      Skip it when the page stays the same
+    </label>
+  </div>
+
+  <div stage>
+    @if (!running()) {
+      <ul class="plan">
+        <li><code>/photos/1</code> to <code>/photos/2</code></li>
+        <li>then <code>?zoom=yes</code></li>
+        <li>then <code>/about</code></li>
+        <li>then <code>/about</code> again</li>
+      </ul>
+    }
+    <div #stage></div>
+    <p class="note centered">
+      A real Router of its own. Its addresses stay in the demo: your address bar does not change.
+    </p>
+  </div>
+
+  @if (result(); as result) {
+    <div class="answer rise">
+      @if (result.supported) {
+        <h2>
+          @if (result.guess === result.count) {
+            Right: {{ result.count }}.
+          } @else {
+            You said {{ result.guess }}. {{ result.count }} played.
+          }
+        </h2>
+        @if (result.onlyNewPages) {
+          <p>
+            Only the move to About is a different page. The router still started a transition for
+            the parameter and the query, and the callback skipped both.
+          </p>
+        } @else {
+          <p>
+            A new parameter and a new query are navigations like any other, so each is animated,
+            even though the component stays. The same address again is no navigation at all.
+          </p>
+        }
+        @if (result.reducedMotion) {
+          <p>
+            You prefer reduced motion. The router still starts its transitions: this site’s CSS
+            stops the movement.
+          </p>
+        }
+      } @else {
+        <h2>Your browser has no View Transitions, so none played.</h2>
+        <p>
+          The router changed the pages anyway, without animation. That is what your visitors with
+          such a browser get, with no code from you.
+        </p>
+      }
+    </div>
+  }
+</app-experiment>
+
+<section class="code" aria-labelledby="code-title">
+  <h2 id="code-title">The code behind it</h2>
+  <div class="pair">
+    <app-code-sample [code]="providersCode()" [mark]="providersMark()" />
+    <app-code-sample [code]="cssCode" mark="view-transition-name: lesson-photo;" />
+  </div>
+</section>
+
+<app-in-depth />
+
+<app-build-it>
+  <ng-container task>
+    <p>In your own project, take two pages that each have an <code>h1</code>.</p>
+    <ol>
+      <li>Animate the move between them, and let the heading glide from one to the other.</li>
+      <li>Do not animate when only the query changes.</li>
+      <li>Stop the movement for visitors who prefer reduced motion.</li>
+    </ol>
+  </ng-container>
+  <ng-container done-when>
+    Changing page fades the content and moves the heading. Adding <code>?sort=title</code> to the
+    address changes nothing on screen at once. With reduced motion on in your system, pages simply
+    swap.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="transitionsCode" [mark]="solutionLine" />
+    <app-code-sample [code]="transitionsCss" />
+    <p>
+      Pass <code>pageTransitions</code> to <code>provideRouter()</code>, and put the CSS in your
+      global stylesheet.
+    </p>
+  </ng-container>
+</app-build-it>

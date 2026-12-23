@@ -178,7 +178,14 @@ export const DEEP_KNOWLEDGE: Level = {
               load: () =>
                 import('../lessons/guard-a-visit/guard-a-visit').then((m) => m.GuardAVisit),
             },
-            { slug: 'animate-between-pages', title: 'Animate between pages' },
+            {
+              slug: 'animate-between-pages',
+              title: 'Animate between pages',
+              load: () =>
+                import('../lessons/animate-between-pages/animate-between-pages').then(
+                  (m) => m.AnimateBetweenPages,
+                ),
+            },
           ],
         },
       ],
