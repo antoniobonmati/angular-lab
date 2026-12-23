@@ -78,7 +78,7 @@ describe('What happens after Submit?: the build-it solution', () => {
     await page.sign('error');
     await page.settle(1000);
 
-    expect(page.error()).toBe('The server could not save it.');
+    expect(page.error()).toBe('The server could not save it. Change the name to send again.');
     expect(page.input().value).toBe('error');
     expect(page.status()).toBe('');
     expect(TestBed.inject(Guests).names).toEqual([]);

@@ -26,7 +26,12 @@ import { applyEach, form, FormField, min, minLength, required } from '@angular/f
           [attr.aria-invalid]="line.amount().invalid()"
           [attr.aria-describedby]="'amount-error-' + i"
         />
-        <p [id]="'amount-error-' + i">{{ line.amount().errors()[0]?.message }}</p>
+        <p [id]="'amount-error-' + i">
+          @if (line.amount().errors()[0]; as error) {
+            <!-- Half a number, such as “1e”, is an error without a message. -->
+            {{ error.message ?? 'Write a number.' }}
+          }
+        </p>
 
         <button type="button" class="remove" (click)="remove(i, addButton)">Remove</button>
       </fieldset>

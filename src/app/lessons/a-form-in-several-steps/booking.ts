@@ -32,7 +32,8 @@ import { FieldState, form, FormField, min, required } from '@angular/forms/signa
         />
         @if (wrong(booking.table.guests())) {
           <p class="error" id="booking-guests-error">
-            {{ booking.table.guests().errors()[0].message }}
+            <!-- Half a number, such as “1e”, is an error without a message. -->
+            {{ booking.table.guests().errors()[0].message ?? 'Write a number.' }}
           </p>
         }
         <button type="button" class="back" (click)="step.set(1)">Back</button>

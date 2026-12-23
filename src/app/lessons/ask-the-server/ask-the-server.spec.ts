@@ -1,8 +1,10 @@
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { demoApi } from '../../demo-api/demo-api';
 import { Progress } from '../../progress';
 import { AskTheServer } from './ask-the-server';
+import { TitleNow } from './demo';
 
 const slug = 'ask-the-server';
 
@@ -124,5 +126,29 @@ describe('Ask the server if a name is free', () => {
     await lesson.run();
 
     expect(TestBed.inject(Progress).isDone(slug)).toBe(true);
+  });
+});
+
+describe('Ask the server if a name is free: a check that fails', () => {
+  it('says so, and promises no retry that the page does not have', async () => {
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    });
+    const fixture = TestBed.createComponent(TitleNow);
+    const host: HTMLElement = fixture.nativeElement;
+    const box = host.querySelector('input')!;
+    fixture.detectChanges();
+    box.value = 'Dune';
+    box.dispatchEvent(new Event('input'));
+    TestBed.tick();
+
+    TestBed.inject(HttpTestingController)
+      .expectOne((request) => request.url.startsWith('/api/books'))
+      .flush('', { status: 500, statusText: 'Server error' });
+
+    await vi.waitFor(() => {
+      TestBed.tick();
+      expect(host.querySelector('[role="status"]')?.textContent).toBe('Could not check the title.');
+    });
   });
 });

@@ -87,7 +87,7 @@ abstract class TitleForm {
             books.some((book) => book.title.toLowerCase() === value().toLowerCase())
               ? { kind: 'taken', message: `“${value()}” is already on the shelf.` }
               : undefined,
-          onError: () => ({ kind: 'unchecked', message: 'Could not check the title. Try again.' }),
+          onError: () => ({ kind: 'unchecked', message: 'Could not check the title.' }),
         });
       },
       { injector: this.injector },

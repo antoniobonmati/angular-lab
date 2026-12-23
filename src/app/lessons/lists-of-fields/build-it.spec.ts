@@ -82,6 +82,18 @@ describe('Lists of fields: the build-it solution', () => {
     expect(said('#amount-0')).toBe('Ask for at least 1.');
     expect(status()).toBe('Fix 1 to go.');
 
+    // Half a number, such as “1e”: the browser gives no value, only this flag.
+    await page.type('#amount-0', '2');
+    const amount = page.find<HTMLInputElement>('#amount-0');
+    const validity = vi.spyOn(amount, 'validity', 'get');
+    validity.mockReturnValue({ badInput: true } as ValidityState);
+    await page.type('#amount-0', '');
+    expect(said('#amount-0')).toBe('Write a number.');
+    expect(status()).toBe('Fix 1 to go.');
+    validity.mockRestore();
+    await page.type('#amount-0', '2');
+    expect([said('#amount-0'), status()]).toEqual(['', 'Ready to buy.']);
+
     await page.click('.add');
     await page.click('.remove');
     expect(document.activeElement).toBe(page.find('#item-0'));

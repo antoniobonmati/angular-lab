@@ -159,7 +159,10 @@ export class Guestbook {
             this.thanks.set('Thank you for signing.');
             return undefined;
           } catch {
-            return { kind: 'server', message: 'The server could not save it.' };
+            return {
+              kind: 'server',
+              message: 'The server could not save it. Change the name to send again.',
+            };
           }
         },
         onInvalid: (field) => field().errorSummary()[0].fieldTree().focusBoundControl(),

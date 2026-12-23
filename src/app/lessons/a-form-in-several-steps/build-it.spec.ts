@@ -73,6 +73,23 @@ describe('A form in several steps: the build-it solution', () => {
     expect(page.done()).toBe('');
   });
 
+  it('asks for a number when the guests are half a number, such as “1e”', async () => {
+    const page = await open();
+    await page.type('booking-name', 'Ada');
+    await page.press();
+    // The browser gives no value for it, only this flag.
+    vi.spyOn(page.field('booking-guests'), 'validity', 'get').mockReturnValue({
+      badInput: true,
+    } as ValidityState);
+    await page.type('booking-guests', '');
+
+    await page.press();
+
+    expect(page.errors()).toEqual(['Write a number.']);
+    expect(document.activeElement).toBe(page.field('booking-guests'));
+    expect(page.done()).toBe('');
+  });
+
   it('keeps the name after step 2 and Back, and books at the end', async () => {
     const page = await open();
     await page.type('booking-name', 'Ada');
