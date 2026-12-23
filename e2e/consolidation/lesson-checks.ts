@@ -6,6 +6,8 @@ interface LessonCheck {
   readonly title: string;
   /** The label of the lesson's switch. */
   readonly switch: string;
+  /** A lesson that offers more than two choices uses radios instead of a checkbox. */
+  readonly control?: 'radio';
   /** The right answer, and the demo's state after the run, without and with the switch. */
   readonly problem: { readonly answer: number; readonly shows: (page: Page) => Promise<void> };
   readonly fix: { readonly answer: number; readonly shows: (page: Page) => Promise<void> };
@@ -48,7 +50,7 @@ export function checkLesson(lesson: LessonCheck): void {
       expect(await overflow()).toBeLessThanOrEqual(0);
 
       // The switch asks for a new prediction.
-      await page.getByRole('checkbox', { name: lesson.switch }).focus();
+      await page.getByRole(lesson.control ?? 'checkbox', { name: lesson.switch }).focus();
       await page.keyboard.press('Space');
       await expect(run).toBeDisabled();
       await answer(lesson.fix.answer);

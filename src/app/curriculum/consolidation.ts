@@ -189,7 +189,14 @@ export const CONSOLIDATION: Level = {
                   (m) => m.SwitchMergeConcatOrExhaust,
                 ),
             },
-            { slug: 'when-does-a-subscription-end', title: 'When does a subscription end?' },
+            {
+              slug: 'when-does-a-subscription-end',
+              title: 'When does a subscription end?',
+              load: () =>
+                import('../lessons/when-does-a-subscription-end/when-does-a-subscription-end').then(
+                  (m) => m.WhenDoesASubscriptionEnd,
+                ),
+            },
           ],
         },
       ],

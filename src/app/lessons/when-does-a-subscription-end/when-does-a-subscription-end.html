@@ -1,0 +1,139 @@
+<app-experiment
+  question="You open a panel and close it, 3 times. It subscribes to a clock that never ends. How many subscriptions are still open?"
+  [choices]="[0, 1, 3]"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p class="intro">
+      A panel shows how long it has been open. When it opens, it subscribes to a clock. When it
+      closes, Angular destroys the component.
+    </p>
+    <label class="switch">
+      <input #stop type="checkbox" [checked]="ends()" (change)="setEnds(stop.checked)" />
+      End it with <code>takeUntilDestroyed()</code>
+    </label>
+  </div>
+
+  <div stage>
+    <div class="demo" #demo [attr.inert]="result() ? null : ''">
+      @for (current of [round()]; track current) {
+        <app-clock-panels [endsWithPanel]="ends()" />
+      }
+    </div>
+    <p class="note">
+      A real component and a real RxJS stream, which counts its subscriptions. “Run it” presses the
+      button 6 times.
+    </p>
+  </div>
+
+  @if (result(); as result) {
+    <div class="answer">
+      <h2>
+        @if (result.guess === result.count) {
+          Right: {{ result.count }}.
+        } @else {
+          You said {{ result.guess }}. It is {{ result.count }}.
+        }
+      </h2>
+      @if (ends()) {
+        <p>
+          Each panel’s subscription ended when the panel was destroyed. The clock has nobody left to
+          call.
+        </p>
+      } @else {
+        <p>
+          The three panels are gone, but the clock still calls each of them every second. That is a
+          leak: memory and work that grow each time the panel opens.
+        </p>
+        <p>Now turn the switch on and predict again.</p>
+      }
+    </div>
+  }
+</app-experiment>
+
+<section class="code" aria-labelledby="code-title">
+  <h2 id="code-title">The code behind it</h2>
+  <div class="pair">
+    <div>
+      <h3>The problem: nobody unsubscribes</h3>
+      <app-code-sample [code]="leakCode" mark="seconds$.subscribe" />
+    </div>
+    <div>
+      <h3>The fix: end with the component</h3>
+      <app-code-sample [code]="endCode" mark="takeUntilDestroyed(this.destroyRef)" />
+    </div>
+  </div>
+</section>
+
+<section class="depth">
+  <h2>In depth</h2>
+  <div class="columns">
+    <section>
+      <h3>Destroyed is not unsubscribed</h3>
+      <p>
+        Angular removes the component, but the stream still holds your function, and the function
+        holds the component. Only the end of the stream or an unsubscribe lets go.
+      </p>
+    </section>
+
+    <section>
+      <h3>With or without an argument</h3>
+      <p>
+        <code>takeUntilDestroyed()</code> can find the component by itself only while it is being
+        created. Anywhere else, such as <code>ngOnInit</code> or a click handler, give it a
+        <code>DestroyRef</code>; without one it throws.
+      </p>
+      <app-code-sample [code]="contextCode" mark="takeUntilDestroyed()" />
+    </section>
+
+    <section>
+      <h3>Put it last</h3>
+      <p>
+        An operator written after it can start a stream of its own, which the end does not reach.
+      </p>
+      <app-code-sample [code]="orderCode" mark="Last, or" />
+    </section>
+
+    <section>
+      <h3>Streams that end by themselves</h3>
+      <p>
+        A request of <code>HttpClient</code> completes after its answer, and
+        <code>take(1)</code> completes after one value. Still end a request with the component: if
+        it closes first, the request is cancelled.
+      </p>
+    </section>
+
+    <section>
+      <h3>Let the template subscribe</h3>
+      <p>
+        The <code>async</code> pipe subscribes when the view appears and unsubscribes when it is
+        destroyed. There is nothing to remember.
+      </p>
+      <app-code-sample [code]="asyncCode" mark="| async" />
+    </section>
+
+    <section>
+      <h3>Signals need nothing</h3>
+      <p>
+        Reading a signal or a <code>computed()</code> subscribes you to nothing you must close, and
+        an <code>effect()</code> created in a component is destroyed with it.
+      </p>
+    </section>
+  </div>
+</section>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own project, make a stopwatch that counts seconds and logs each one, with a button
+      that shows and hides it.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    The console logs once a second while the stopwatch is shown, and stays quiet once you hide it.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="solutionCode" mark="takeUntilDestroyed()" />
+  </ng-container>
+</app-build-it>
