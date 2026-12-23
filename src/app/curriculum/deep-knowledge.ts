@@ -406,7 +406,14 @@ export const DEEP_KNOWLEDGE: Level = {
                   (m) => m.WakeOnlyWhatChanged,
                 ),
             },
-            { slug: 'renders-without-zones', title: 'Renders without zones' },
+            {
+              slug: 'renders-without-zones',
+              title: 'Renders without zones',
+              load: () =>
+                import('../lessons/renders-without-zones/renders-without-zones').then(
+                  (m) => m.RendersWithoutZones,
+                ),
+            },
           ],
         },
         {
