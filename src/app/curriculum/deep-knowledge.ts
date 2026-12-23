@@ -90,6 +90,10 @@ export const DEEP_KNOWLEDGE: Level = {
             {
               slug: 'where-the-search-stops',
               title: 'Where the search starts and stops',
+              load: () =>
+                import('../lessons/where-the-search-stops/where-the-search-stops').then(
+                  (m) => m.WhereTheSearchStops,
+                ),
             },
             {
               slug: 'inject-a-non-class',
