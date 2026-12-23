@@ -1,0 +1,76 @@
+<app-experiment
+  question="The Save button is asked for Tracked three times. How many Tracked objects does it get?"
+  [choices]="[1, 2, 3]"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p class="intro">
+      A directive can bring other directives with it, in <code>hostDirectives</code>.
+      <b>Pressable</b> and <b>Highlightable</b> each bring <b>Tracked</b>. The
+      <b>SaveButton</b> component lists both of them. And the page writes <code>appTracked</code> on
+      its tag.
+    </p>
+  </div>
+
+  <div stage>
+    @if (round()) {
+      <div class="demo">
+        @for (current of [round()]; track current) {
+          <app-save-button appTracked />
+        }
+      </div>
+      <p class="note">Press Save: one behavior counts the press, another draws the border.</p>
+    } @else {
+      <ul class="plan">
+        <li>Draw one Save button, as the page wrote it</li>
+        <li>Count the Tracked objects that were created</li>
+      </ul>
+    }
+  </div>
+
+  @if (result(); as result) {
+    <div class="answer">
+      <h2>
+        @if (result.guess === result.created) {
+          Right: {{ result.created }}.
+        } @else {
+          You said {{ result.guess }}. It gets {{ result.created }}.
+        }
+      </h2>
+      <p>
+        A directive is applied to an element <b>once</b>, however many ways lead to it. Both
+        behaviors and the button inject that same object, so what one writes the others see.
+      </p>
+    </div>
+  }
+</app-experiment>
+
+<section class="code" aria-labelledby="code-title">
+  <h2 id="code-title">The code behind it</h2>
+  <div class="grid">
+    <app-code-sample [code]="behaviorsCode" mark="hostDirectives: [Tracked]," />
+    <app-code-sample [code]="buttonCode" mark="hostDirectives: [Pressable, Highlightable]," />
+    <app-code-sample [code]="pageCode" mark="appTracked" />
+  </div>
+</section>
+
+<app-in-depth />
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own project, write a <code>Toggle</code> directive that turns itself on and off with
+      each click. Give it to two components that look nothing alike, a star button and a mute
+      button, with <code>aria-pressed</code> on each button.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    Each button changes only its own state, and neither component has a click handler or extends a
+    class.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="toggleCode" />
+    <app-code-sample [code]="buttonsCode" mark="hostDirectives: [Toggle]" />
+  </ng-container>
+</app-build-it>

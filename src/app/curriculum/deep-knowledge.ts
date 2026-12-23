@@ -94,6 +94,10 @@ export const DEEP_KNOWLEDGE: Level = {
             {
               slug: 'behavior-without-inheritance',
               title: 'Add behavior without inheritance',
+              load: () =>
+                import('../lessons/behavior-without-inheritance/behavior-without-inheritance').then(
+                  (m) => m.BehaviorWithoutInheritance,
+                ),
             },
             { slug: 'guide-focus-announce-changes', title: 'Guide focus, announce changes' },
             { slug: 'stop-xss-at-the-template', title: 'Stop XSS at the template' },
