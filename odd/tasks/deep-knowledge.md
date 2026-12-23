@@ -54,10 +54,10 @@ The visitor ships Angular apps and wants to know why it behaves as it does. One 
 - [x] D2 Providers: the 4 lessons after the guide.
 - [x] D3 Dependency injection (3).
 - [x] D4 Routing (5), including stores shared through a parent route.
-- [ ] D5 Signals (5).
+- [x] D5 Signals (5).
 - [ ] D6 Components (8).
 - [ ] D7 Async data (7), including the three event loop lessons.
-- [ ] D8 Signal Forms (5).
+- [x] D8 Signal Forms (5).
 - [ ] D9 Performance (7): measure first.
 - [ ] D10 Testing (2).
 - [ ] D11 Final project: one app that needs all nine topics. Propose its scope to the owner first.

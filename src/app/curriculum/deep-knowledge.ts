@@ -111,7 +111,14 @@ export const DEEP_KNOWLEDGE: Level = {
               load: () =>
                 import('../lessons/lists-of-fields/lists-of-fields').then((m) => m.ListsOfFields),
             },
-            { slug: 'your-own-control', title: 'Build your own control' },
+            {
+              slug: 'your-own-control',
+              title: 'Build your own control',
+              load: () =>
+                import('../lessons/your-own-control/your-own-control').then(
+                  (m) => m.YourOwnControl,
+                ),
+            },
           ],
         },
       ],
