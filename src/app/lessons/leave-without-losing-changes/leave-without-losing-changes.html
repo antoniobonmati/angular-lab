@@ -1,0 +1,135 @@
+<app-experiment
+  question="You add 2 lines, press All notes without saving, and stay if asked. How many lines does the note have?"
+  [choices]="[1, 2, 3]"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p class="intro">
+      A saved shopping list has <b>1 line</b>: Milk. What you type is kept in the note’s page until
+      you press Save. The All notes button is right next to it.
+    </p>
+    <label class="switch">
+      <input #ask type="checkbox" [checked]="guarded()" (change)="setGuarded(ask.checked)" />
+      Ask before leaving
+    </label>
+  </div>
+
+  <div stage>
+    <div class="demo" [attr.inert]="result() ? null : ''">
+      @for (current of [round()]; track current) {
+        <app-demo-router [routes]="routes()" />
+      }
+    </div>
+    <p class="note">
+      A real router, with an address of its own. “Run it” types 2 lines and presses All notes. If
+      the app asks, it presses Stay. If not, it opens the note again.
+    </p>
+  </div>
+
+  @if (result(); as result) {
+    <div class="answer">
+      <h2>
+        @if (result.guess === result.count) {
+          Right: {{ result.count }}.
+        } @else {
+          You said {{ result.guess }}. It is {{ result.count }}.
+        }
+      </h2>
+      @if (guarded()) {
+        <p>
+          Before leaving, the router asked the page. The page saw unsaved text and waited for your
+          answer. You stayed, so the navigation was cancelled and nothing was destroyed.
+        </p>
+      } @else {
+        <p>
+          The router left the page without asking. The page was destroyed, and the 2 lines with it.
+          A new page started from the saved note.
+        </p>
+        <p>Now turn the switch on and predict again.</p>
+      }
+    </div>
+  }
+</app-experiment>
+
+<section class="code" aria-labelledby="code-title">
+  <h2 id="code-title">The code behind it</h2>
+  <div class="pair">
+    <div>
+      <h3>The problem: nobody asks</h3>
+      <app-code-sample [code]="openCode" mark="linkedSignal" />
+    </div>
+    <div>
+      <h3>The fix: a guard on the way out</h3>
+      <app-code-sample [code]="guardCode" mark="canDeactivate:" />
+    </div>
+  </div>
+</section>
+
+<section class="depth">
+  <h2>In depth</h2>
+  <div class="columns">
+    <section>
+      <h3>What a guard may answer</h3>
+      <p>
+        <code>true</code> lets the visitor go and <code>false</code> keeps them. A promise or an
+        observable makes the router wait, so your own dialog works. A <code>UrlTree</code> sends
+        them somewhere else, and the guard is asked about that address too, so let it pass. The
+        browser’s <code>confirm()</code> is the simplest question.
+      </p>
+    </section>
+
+    <section>
+      <h3>What the router cannot catch</h3>
+      <p>
+        Closing the tab, reloading, or typing another address does not go through the router. For
+        those, listen to <code>beforeunload</code>, and the browser shows its own warning.
+      </p>
+      <app-code-sample [code]="unloadCode" mark="(window:beforeunload)" />
+    </section>
+
+    <section>
+      <h3>The Back button</h3>
+      <p>
+        Back runs the guard too. If the visitor stays, the router by default writes the current
+        address over the history entry that Back went to. This setting moves them forward again
+        instead.
+      </p>
+      <app-code-sample [code]="backCode" mark="'computed'" />
+    </section>
+
+    <section>
+      <h3>From one note to the next</h3>
+      <p>
+        The guard also runs when only a path parameter changes, such as <code>/notes/1</code> to
+        <code>/notes/2</code>, although the component stays. It does not run when only the query
+        changes.
+      </p>
+    </section>
+
+    <section>
+      <h3>When you need no guard</h3>
+      <p>
+        Ask only when something would be lost. A form of one short field may not be worth a
+        question, and an app that saves a draft as you type has nothing to lose.
+      </p>
+    </section>
+  </div>
+</section>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own project, make a page with a text box and a Save button, that asks before you leave
+      with unsaved text.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    After typing, following a link asks first, and Cancel keeps you there with your text. After
+    Save, it does not ask.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="pageSolution" mark="canLeave(): boolean" />
+    <app-code-sample [code]="routesSolution" mark="canDeactivate:" />
+  </ng-container>
+</app-build-it>

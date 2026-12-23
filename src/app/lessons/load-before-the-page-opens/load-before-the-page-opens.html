@@ -1,0 +1,135 @@
+<app-experiment
+  question="At the moment the Books page opens, how many books are on it?"
+  [choices]="[0, 1, 4]"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p class="intro">
+      The Books page asks the server for <b>4 books</b>, and the server takes 0.8 seconds to answer.
+      The page asks when it is created, so it has to show something while it waits.
+    </p>
+    <label class="switch">
+      <input #first type="checkbox" [checked]="resolved()" (change)="setResolved(first.checked)" />
+      Load the books before the page opens
+    </label>
+  </div>
+
+  <div stage>
+    <div class="demo" [attr.inert]="result() ? null : ''">
+      @for (current of [round()]; track current) {
+        <app-demo-router [routes]="routes()" [providers]="providers" />
+      }
+    </div>
+    <p class="note">
+      A real router and a real request to the demo API. “Run it” presses Books and counts the books
+      as soon as the router has opened the page.
+    </p>
+  </div>
+
+  @if (result(); as result) {
+    <div class="answer">
+      <h2>
+        @if (result.guess === result.count) {
+          Right: {{ result.count }}.
+        } @else {
+          You said {{ result.guess }}. It is {{ result.count }}.
+        }
+      </h2>
+      @if (resolved()) {
+        <p>
+          The router asked for the books first and waited on the old page. Then it opened the new
+          page and handed it all of them.
+        </p>
+      } @else {
+        <p>
+          The router opened the page at once. The page then asked for the books, so for a moment it
+          was empty.
+        </p>
+        <p>Now turn the switch on and predict again.</p>
+      }
+    </div>
+  }
+</app-experiment>
+
+<section class="code" aria-labelledby="code-title">
+  <h2 id="code-title">The code behind it</h2>
+  <div class="pair">
+    <div>
+      <h3>The page opens, then loads</h3>
+      <app-code-sample [code]="pageCode" mark="httpResource<Book[]>" />
+    </div>
+    <div>
+      <h3>The data loads, then the page opens</h3>
+      <app-code-sample [code]="resolveCode" mark="resolve: { books: booksResolver }" />
+    </div>
+  </div>
+</section>
+
+<section class="depth">
+  <h2>In depth</h2>
+  <div class="columns">
+    <section>
+      <h3>The price: a wait on the old page</h3>
+      <p>
+        Nothing moves until the data is here, and a press that seems to do nothing gets pressed
+        again. Say that something is happening. <code>currentNavigation()</code> is a signal that is
+        not <code>null</code> while a navigation is under way.
+      </p>
+      <app-code-sample [code]="waitingCode" mark="router.currentNavigation()" />
+    </section>
+
+    <section>
+      <h3>When the request fails</h3>
+      <p>
+        A resolver that fails stops the navigation: the visitor stays where they were, and the
+        router emits <code>NavigationError</code>. Catch the error to send them somewhere that
+        explains.
+      </p>
+      <app-code-sample [code]="errorCode" mark="new RedirectCommand" />
+    </section>
+
+    <section>
+      <h3>When it runs again</h3>
+      <p>
+        By default, a new path parameter such as <code>/books/2</code> runs the resolver again, and
+        a new query such as <code>?tab=notes</code> does not. The route’s
+        <code>runGuardsAndResolvers</code> changes that.
+      </p>
+    </section>
+
+    <section>
+      <h3>One value, not a feed</h3>
+      <p>
+        A resolver takes the first value and stops listening. Data that should keep changing on the
+        open page belongs in the page or in a store.
+      </p>
+    </section>
+
+    <section>
+      <h3>When to let the page open first</h3>
+      <p>
+        Most of the time. The page appears at once, and <code>httpResource</code> gives it
+        <code>isLoading()</code>, <code>error()</code> and <code>reload()</code>. Resolve first when
+        the page makes no sense without the data, or when it would jump about as the data arrives.
+      </p>
+    </section>
+  </div>
+</section>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own project, make a page that lists names which take a second to arrive, and open it
+      only once they are here.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    Following the link keeps you on the old page for about a second, and the new page appears with
+    every name already on it.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="pageSolution" />
+    <app-code-sample [code]="routesSolution" mark="resolve: { team: teamResolver }" />
+  </ng-container>
+</app-build-it>

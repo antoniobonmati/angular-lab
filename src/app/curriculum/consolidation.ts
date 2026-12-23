@@ -85,10 +85,38 @@ export const CONSOLIDATION: Level = {
           title: 'Navigation',
           question: 'What belongs in the URL?',
           lessons: [
-            { slug: 'keep-filters-in-the-url', title: 'Keep filters in the URL' },
-            { slug: 'a-layout-that-stays', title: 'A layout that stays' },
-            { slug: 'load-before-the-page-opens', title: 'Load before the page opens' },
-            { slug: 'leave-without-losing-changes', title: 'Leave without losing changes' },
+            {
+              slug: 'keep-filters-in-the-url',
+              title: 'Keep filters in the URL',
+              load: () =>
+                import('../lessons/keep-filters-in-the-url/keep-filters-in-the-url').then(
+                  (m) => m.KeepFiltersInTheUrl,
+                ),
+            },
+            {
+              slug: 'a-layout-that-stays',
+              title: 'A layout that stays',
+              load: () =>
+                import('../lessons/a-layout-that-stays/a-layout-that-stays').then(
+                  (m) => m.ALayoutThatStays,
+                ),
+            },
+            {
+              slug: 'load-before-the-page-opens',
+              title: 'Load before the page opens',
+              load: () =>
+                import('../lessons/load-before-the-page-opens/load-before-the-page-opens').then(
+                  (m) => m.LoadBeforeThePageOpens,
+                ),
+            },
+            {
+              slug: 'leave-without-losing-changes',
+              title: 'Leave without losing changes',
+              load: () =>
+                import('../lessons/leave-without-losing-changes/leave-without-losing-changes').then(
+                  (m) => m.LeaveWithoutLosingChanges,
+                ),
+            },
           ],
         },
         {

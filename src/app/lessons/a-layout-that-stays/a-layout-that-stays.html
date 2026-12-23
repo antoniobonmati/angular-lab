@@ -1,0 +1,132 @@
+<app-experiment
+  question="You start on Orders, with menu number 1. You open Customers, then Orders again. Which number does the menu show?"
+  [choices]="[1, 2, 3]"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p class="intro">
+      An admin app has a menu, where you may type a note. Every page puts
+      <code>&lt;app-side-menu&gt;</code> in its own template, so each page looks complete. The app
+      numbers each menu it builds.
+    </p>
+    <label class="switch">
+      <input #layout type="checkbox" [checked]="shared()" (change)="setShared(layout.checked)" />
+      Give the pages one layout route
+    </label>
+  </div>
+
+  <div stage>
+    <div class="demo" [attr.inert]="result() ? null : ''">
+      @for (current of [round()]; track current) {
+        <app-demo-router [routes]="routes()" />
+      }
+    </div>
+    <p class="note">
+      A real router, with an address of its own. “Run it” types “Call Ana” in the note, opens
+      Customers, then Orders.
+    </p>
+  </div>
+
+  @if (result(); as result) {
+    <div class="answer">
+      <h2>
+        @if (result.guess === result.count) {
+          Right: {{ result.count }}.
+        } @else {
+          You said {{ result.guess }}. It is {{ result.count }}.
+        }
+      </h2>
+      @if (shared()) {
+        <p>
+          The menu belongs to the layout, and the layout stays. Only what is inside its
+          <code>&lt;router-outlet /&gt;</code> changes, so the note is still there.
+        </p>
+      } @else {
+        <p>
+          Each page brought its own menu. Leaving a page destroyed its menu, with the note in it,
+          and the next page built a new one.
+        </p>
+        <p>Now turn the switch on and predict again.</p>
+      }
+    </div>
+  }
+</app-experiment>
+
+<section class="code" aria-labelledby="code-title">
+  <h2 id="code-title">The code behind it</h2>
+  <div class="pair">
+    <div>
+      <h3>The problem: a menu in every page</h3>
+      <app-code-sample [code]="pagesCode" mark="<app-side-menu />" />
+    </div>
+    <div>
+      <h3>The fix: a layout route</h3>
+      <app-code-sample [code]="layoutCode" mark="children: [" />
+    </div>
+  </div>
+</section>
+
+<section class="depth">
+  <h2>In depth</h2>
+  <div class="columns">
+    <section>
+      <h3>An empty path adds nothing</h3>
+      <p>
+        With <code>path: ''</code> the addresses stay <code>/orders</code> and
+        <code>/customers</code>. Give the layout a path, such as <code>'admin'</code>, and they
+        begin with it.
+      </p>
+    </section>
+
+    <section>
+      <h3>Layouts inside layouts</h3>
+      <p>
+        A child can have its own <code>children</code> and its own
+        <code>&lt;router-outlet /&gt;</code>: the menu outside, the tabs of one customer inside.
+        Whatever a route shares with the next one stays.
+      </p>
+    </section>
+
+    <section>
+      <h3>A page can stay too</h3>
+      <p>
+        Going from <code>/orders/1</code> to <code>/orders/2</code> matches the same route, so the
+        router keeps the component and does not run its constructor again. Read the id as an input,
+        and work from it with <code>computed()</code>.
+      </p>
+    </section>
+
+    <section>
+      <h3>Mark where you are</h3>
+      <p>
+        <code>routerLinkActive</code> marks the link of the current page, and
+        <code>ariaCurrentWhenActive="page"</code> tells a screen reader. The demo’s menu uses both.
+      </p>
+    </section>
+
+    <section>
+      <h3>When you need no layout route</h3>
+      <p>
+        If every page has the same header, put it beside the outlet in the root component. A layout
+        route is for when only some pages share it, such as the pages behind a sign-in.
+      </p>
+      <app-code-sample [code]="rootCode" mark="<router-outlet />" />
+    </section>
+  </div>
+</section>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own project, give two pages a shared menu with a search box, using a layout route.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    You type in the search box, change page with the menu, and your text is still there.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="layoutSolution" />
+    <app-code-sample [code]="routesSolution" mark="children:" />
+  </ng-container>
+</app-build-it>
