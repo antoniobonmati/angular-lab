@@ -198,8 +198,8 @@
     <p>
       Replace the “Add Dune” button with a component <code>AddBook</code>: a Signal Form where the
       title and the author are required. Sending it adds the book to <code>Library</code>, then
-      <code>reset()</code> empties the boxes and forgets that they were touched, so no message
-      shows.
+      <code>reset(&#123; title: '', author: '' &#125;)</code> on the form empties the boxes and
+      forgets that they were touched, so no message shows.
     </p>
     <p>
       Lessons that help:

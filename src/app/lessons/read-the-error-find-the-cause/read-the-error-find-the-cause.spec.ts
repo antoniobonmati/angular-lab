@@ -1,6 +1,12 @@
 /// <reference types="node" />
 import { readFileSync } from 'node:fs';
-import { inject, Injector, Service } from '@angular/core';
+import {
+  createEnvironmentInjector,
+  EnvironmentInjector,
+  inject,
+  Injector,
+  Service,
+} from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Progress } from '../../progress';
 import { API_URL } from './chain';
@@ -141,8 +147,14 @@ describe('Read the error, find the cause: the claims', () => {
     class Prices {
       readonly cart = inject(Cart);
     }
-    const injector = Injector.create({ providers: [Cart, Prices] });
+    // An app's injector has a name, and puts it in the message. The lesson leaves it out.
+    const name = 'Environment Injector';
+    const parent = TestBed.inject(EnvironmentInjector);
+    const injector = createEnvironmentInjector([Cart, Prices], parent, name);
+    const message = plain(messageOf(() => injector.get(Prices)));
 
-    expect(plain(messageOf(() => injector.get(Prices)))).toContain(quoted);
+    const parts = quoted.split(' … ');
+    expect(parts).toHaveLength(2);
+    expect(message).toContain(parts.join(` Source: ${name}. `));
   });
 });

@@ -159,7 +159,7 @@ ng generate @angular/core:route-lazy-loading-migration`;
   protected readonly skippedCode = `// TODO: Skipped for migration because:
 //  This input is used in a control flow expression (e.g. \`@if\` or \`*ngIf\`)
 //  and migrating would break narrowing currently.
-@Input() title = '';`;
+@Input() shop = '';`;
 
   // The "Now build it" solution: solution/save-status.ts, which build-it.spec.ts runs.
   protected readonly solutionCode = `import { Component, signal } from '@angular/core';

@@ -48,7 +48,7 @@ describe('Share a store across child routes: the build-it solution', () => {
     expect(element().querySelector('input')?.value).toBe('Angular notes');
   });
 
-  it('with the providers moved to the write route, Preview has no store', async () => {
+  it('with the providers moved to the write route, opening Preview empties the page', async () => {
     const [draft] = draftRoutes;
     TestBed.configureTestingModule({
       providers: [
@@ -64,6 +64,10 @@ describe('Share a store across child routes: the build-it solution', () => {
     });
     const harness = await RouterTestingHarness.create('/draft/write');
 
+    expect(harness.routeNativeElement).not.toBeNull();
+
     await expect(harness.navigateByUrl('/draft/preview')).rejects.toThrowError(/NG0201/);
+
+    expect(harness.routeNativeElement).toBeNull();
   });
 });

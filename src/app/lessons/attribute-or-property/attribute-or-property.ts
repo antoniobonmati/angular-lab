@@ -51,7 +51,7 @@ export class Buttons {}`;
   // bindings.html, rendered by the spec.
   protected readonly bindingsCode = `<input [value]="city" />
 <a [href]="website">The website</a>
-<p [attr.data-id]="id()" [class.sold]="soldOut" [style.width.px]="width">A chair</p>`;
+<p [attr.data-id]="id" [class.sold]="soldOut" [style.width.px]="width">A chair</p>`;
 
   // solution/app.ts and solution/app.html, run by build-it.spec.ts.
   protected readonly solutionClass = `import { Component } from '@angular/core';

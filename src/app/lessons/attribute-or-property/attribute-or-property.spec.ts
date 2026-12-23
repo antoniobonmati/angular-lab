@@ -1,6 +1,6 @@
 /// <reference types="node" />
 import { readFileSync } from 'node:fs';
-import { Component, signal } from '@angular/core';
+import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Progress } from '../../progress';
 import { AttributeOrProperty } from './attribute-or-property';
@@ -39,7 +39,7 @@ async function render() {
 class Bindings {
   protected readonly city = 'London';
   protected readonly website = 'https://angular.dev';
-  readonly id = signal<number | null>(7);
+  id: number | null = 7;
   protected readonly soldOut = true;
   protected readonly width = 200;
 }
@@ -100,9 +100,12 @@ describe('Attribute or property?', () => {
     expect(row.classList.contains('sold')).toBe(true);
     expect(row.style.width).toBe('200px');
 
-    fixture.componentInstance.id.set(null);
-    await fixture.whenStable();
-    expect(row.hasAttribute('data-id')).toBe(false);
+    const without = TestBed.createComponent(Bindings);
+    without.componentInstance.id = null;
+    await without.whenStable();
+    expect((without.nativeElement as HTMLElement).querySelector('p')?.hasAttribute('data-id')).toBe(
+      false,
+    );
 
     const lesson = await render();
     expect(lesson.code('.code')).toContain(source('bindings.html'));
