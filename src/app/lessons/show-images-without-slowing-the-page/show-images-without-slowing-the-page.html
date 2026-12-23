@@ -1,0 +1,104 @@
+<app-experiment
+  question='A banner and three covers, written with ngSrc and nothing more. How many of the four images get loading="lazy"?'
+  [choices]="[0, 3, 4]"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p class="intro">
+      A shop page has a <b>large banner</b> at the top and <b>three small covers</b> under it. All
+      four use <code>NgOptimizedImage</code>: <code>ngSrc</code> instead of <code>src</code>, with a
+      width and a height.
+    </p>
+    <p class="intro">
+      A lazy image waits until the browser knows it is near the screen before it is downloaded.
+    </p>
+    <label class="switch blue">
+      <input #box type="checkbox" [checked]="priority()" (change)="setPriority(box.checked)" />
+      <span>Add priority to the banner</span>
+    </label>
+  </div>
+
+  <div stage>
+    <div class="demo" #stage>
+      @if (shown()) {
+        <app-shop-page [priority]="priority()" />
+      } @else {
+        <ul class="plan">
+          <li>Banner, 600 × 200</li>
+          <li>Three covers, 120 × 160 each</li>
+        </ul>
+      }
+    </div>
+    @if (result(); as result) {
+      <ul class="written" aria-label="What Angular wrote on each image">
+        @for (image of result.images; track image.name) {
+          <li [attr.data-image]="image.name" [class.eager]="image.loading === 'eager'">
+            <b>{{ image.name }}</b>&ngsp;<span>{{ image.width }} × {{ image.height }}</span
+            >&ngsp;<code>loading="{{ image.loading }}"</code>&ngsp;<code
+              >fetchpriority="{{ image.fetchpriority }}"</code
+            >
+          </li>
+        }
+      </ul>
+    }
+    <p class="note">Read from the image elements on this page, after Angular made them.</p>
+  </div>
+
+  @if (result(); as result) {
+    <div class="answer rise">
+      <h2>
+        @if (result.guess === result.lazy) {
+          Right: {{ result.lazy }}.
+        } @else {
+          You said {{ result.guess }}. It was {{ result.lazy }}.
+        }
+      </h2>
+      @if (result.priority) {
+        <p>
+          <code>priority</code> makes the banner <code>eager</code> and asks the browser to fetch it
+          before other things. The covers stay lazy.
+        </p>
+      } @else {
+        <p>
+          <code>NgOptimizedImage</code> makes <b>every</b> image lazy, the banner too. It cannot
+          know which one the visitor sees first, and a lazy banner is a late banner. You have to
+          tell it: turn the switch on and predict again.
+        </p>
+      }
+    </div>
+  }
+</app-experiment>
+
+<section class="code" aria-labelledby="code-title">
+  <h2 id="code-title">The code behind it</h2>
+  <div class="pair">
+    <div>
+      <h3>Every image lazy</h3>
+      <app-code-sample [code]="templateCode" mark="ngSrc" />
+    </div>
+    <div>
+      <h3>One image that matters</h3>
+      <app-code-sample [code]="priorityCode" mark="priority" />
+    </div>
+  </div>
+</section>
+
+<app-in-depth />
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own project, put a wide picture and a smaller one in <code>public/</code>. Show both
+      with <code>NgOptimizedImage</code>: the wide one at the top, as the image that matters, and
+      the other below a long stretch of page.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    In the browser’s Elements panel the top image has <code>loading="eager"</code> and
+    <code>fetchpriority="high"</code>, and the one below has <code>loading="lazy"</code>.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="galleryCode" mark="priority" />
+  </ng-container>
+</app-build-it>

@@ -377,6 +377,10 @@ export const DEEP_KNOWLEDGE: Level = {
             {
               slug: 'show-images-without-slowing-the-page',
               title: 'Show images without slowing the page',
+              load: () =>
+                import('../lessons/show-images-without-slowing-the-page/show-images-without-slowing-the-page').then(
+                  (m) => m.ShowImagesWithoutSlowingThePage,
+                ),
             },
             { slug: 'html-before-javascript', title: 'HTML before JavaScript' },
             {
