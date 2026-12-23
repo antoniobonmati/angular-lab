@@ -58,7 +58,14 @@ export const FIRST_STEPS: Level = {
               title: 'Show a value',
               load: () => import('../lessons/show-a-value/show-a-value').then((m) => m.ShowAValue),
             },
-            { slug: 'attribute-or-property', title: 'Attribute or property?' },
+            {
+              slug: 'attribute-or-property',
+              title: 'Attribute or property?',
+              load: () =>
+                import('../lessons/attribute-or-property/attribute-or-property').then(
+                  (m) => m.AttributeOrProperty,
+                ),
+            },
             { slug: 'react-to-a-click', title: 'React to a click' },
             { slug: 'show-it-or-hide-it', title: 'Show it or hide it' },
             { slug: 'repeat-it-for-every-item', title: 'Repeat it for every item' },

@@ -1,0 +1,123 @@
+<app-experiment
+  question="How many of the three buttons can you press?"
+  [choices]="[1, 2, 3]"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p class="intro">
+      What you write inside an HTML tag, such as <code>type="button"</code>, is an <b>attribute</b>.
+      From your HTML the browser makes an object for each element, and that object has
+      <b>properties</b> that JavaScript can change, as in <code>button.disabled = true</code>. A
+      disabled button cannot be pressed.
+    </p>
+    <p class="intro">
+      Each line below tries to say that its button is <em>not</em> disabled. The square brackets are
+      Angular’s: inside their quotes you write code, not text.
+    </p>
+    <app-code-sample [code]="buttonsCode" />
+  </div>
+
+  <div stage>
+    <figure class="window">
+      <figcaption>What Angular draws</figcaption>
+      <div class="page" #page>
+        @if (predicted() === null) {
+          <p class="waiting">
+            <code>&lt;app-buttons /&gt;</code> goes here. Run it to see the three buttons.
+          </p>
+        } @else {
+          <app-buttons />
+        }
+      </div>
+    </figure>
+  </div>
+
+  @if (pressable(); as pressable) {
+    <div class="answer rise">
+      <h2>
+        @if (predicted() === pressable) {
+          Right: {{ pressable }}.
+        } @else {
+          You said {{ predicted() }}. Only {{ pressable }} can be pressed.
+        }
+      </h2>
+      <p>
+        <b>Two</b> works. <code>[disabled]="false"</code> gives the property
+        <code>disabled</code> the value <code>false</code>.
+      </p>
+      <p>
+        <b>One</b> is plain HTML. The attribute <code>disabled</code> works by being there; the text
+        “false” changes nothing.
+      </p>
+      <p>
+        <b>Three</b> asks for an attribute with <code>attr.</code>, so Angular writes
+        <code>disabled="false"</code>, the same as button One.
+      </p>
+    </div>
+  }
+</app-experiment>
+
+<section class="code" aria-labelledby="code-title">
+  <h2 id="code-title">The code behind it</h2>
+  <p>
+    Square brackets join a part of an element to a value in your class. This is called a
+    <b>binding</b>. <code>[value]</code> and <code>[href]</code> set properties, and
+    <code>[attr.data-id]</code> sets an attribute.
+  </p>
+  <app-code-sample [code]="bindingsCode" mark="[attr.data-id]" />
+</section>
+
+<section class="depth">
+  <h2>In depth</h2>
+  <div class="grid">
+    <section>
+      <h3>Which one do I want?</h3>
+      <p>
+        Bind the property. Use <code>attr.</code> when there is no property of that name:
+        <code>[data-id]</code> stops the build with
+        <code>Can't bind to 'data-id' since it isn't a known property of 'p'</code>.
+      </p>
+    </section>
+    <section>
+      <h3>An attribute can be taken off</h3>
+      <p>
+        When the value of an <code>[attr.…]</code> binding is <code>null</code>, Angular removes the
+        attribute from the element.
+      </p>
+    </section>
+    <section>
+      <h3><code>value</code> is only the start</h3>
+      <p>
+        In <code>&lt;input value="Ada"&gt;</code> the attribute gives the first text. When the
+        visitor types, the property <code>value</code> changes and the attribute still says “Ada”.
+      </p>
+    </section>
+    <section>
+      <h3>Classes and styles</h3>
+      <p>
+        <code>[class.sold]="soldOut"</code> adds the class <code>sold</code> while the value is
+        true. <code>[style.width.px]="width"</code> sets the width in pixels.
+      </p>
+    </section>
+  </div>
+</section>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your project, give <code>App</code> two fields, <code>website</code> with
+      <code>'https://angular.dev'</code> and <code>soldOut</code> with <code>true</code>. In
+      <code>app.html</code>, add a link to the website and a Buy button that is disabled while
+      <code>soldOut</code> is true.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    The link opens angular.dev and the Buy button cannot be pressed. Change <code>soldOut</code> to
+    <code>false</code>, save, and you can press it.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="solutionClass" />
+    <app-code-sample [code]="solutionTemplate" mark='[disabled]="soldOut"' />
+  </ng-container>
+</app-build-it>
