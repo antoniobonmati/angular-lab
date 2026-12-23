@@ -297,7 +297,14 @@ export const CONSOLIDATION: Level = {
           title: 'Best practices',
           question: 'Where does this file go?',
           lessons: [
-            { slug: 'where-does-this-file-go', title: 'Where does this file go?' },
+            {
+              slug: 'where-does-this-file-go',
+              title: 'Where does this file go?',
+              load: () =>
+                import('../lessons/where-does-this-file-go/where-does-this-file-go').then(
+                  (m) => m.WhereDoesThisFileGo,
+                ),
+            },
             { slug: 'names-that-explain', title: 'Names that explain themselves' },
             { slug: 'what-may-import-what', title: 'What may import what?' },
             { slug: 'old-angular-new-angular', title: 'Old Angular, new Angular' },
