@@ -282,7 +282,14 @@ export const DEEP_KNOWLEDGE: Level = {
                   (m) => m.OneLongTaskFreezes,
                 ),
             },
-            { slug: 'what-every-request-carries', title: 'What every request carries' },
+            {
+              slug: 'what-every-request-carries',
+              title: 'What every request carries',
+              load: () =>
+                import('../lessons/what-every-request-carries/what-every-request-carries').then(
+                  (m) => m.WhatEveryRequestCarries,
+                ),
+            },
             {
               slug: 'failures-in-one-place',
               title: 'Handle every failure in one place',

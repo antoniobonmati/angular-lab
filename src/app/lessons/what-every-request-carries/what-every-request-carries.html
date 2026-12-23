@@ -1,0 +1,94 @@
+<app-experiment
+  question="How many of the three requests reach the server with the token?"
+  [choices]="[0, 2, 3]"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p class="intro">
+      The app reads the books, saves one, and reads another marked <b>public</b>. An
+      <b>interceptor</b> puts a token on every request that is not public.
+    </p>
+    <app-code-sample
+      [code]="forgets() ? forgetsCode : tokenCode"
+      [mark]="forgets() ? 'request.headers.set(' : 'request.clone'"
+    />
+    <label class="switch blue">
+      <input #box type="checkbox" [checked]="forgets()" (change)="setForgets(box.checked)" />
+      <span>Set the header on <code>request.headers</code>, without <code>clone()</code></span>
+    </label>
+  </div>
+
+  <div stage>
+    <div class="demo">
+      @if (!sent().length) {
+        <p class="note">Nothing was sent yet.</p>
+      }
+      <ul aria-label="What each request carried">
+        @for (request of sent(); track request.request) {
+          <li>
+            <code>{{ request.request }}</code>&ngsp;
+            <span>{{
+              request.token ? 'Authorization: ' + request.token : 'no Authorization header'
+            }}</span>
+          </li>
+        }
+      </ul>
+    </div>
+    <p class="note">
+      Real requests to the demo API, through interceptors of the demo's own. The token is made up.
+    </p>
+  </div>
+
+  @if (result(); as result) {
+    <div class="answer rise">
+      <h2>
+        @if (result.guess === result.count) {
+          Right: {{ result.count }}.
+        } @else {
+          You said {{ result.guess }}. It was {{ result.count }}.
+        }
+      </h2>
+      @if (result.forgets) {
+        <p>
+          A request cannot be changed. <code>headers.set()</code> answered with a new set of
+          headers, the code dropped it, and passed on the request it was given. Nothing failed, and
+          nothing was sent.
+        </p>
+      } @else {
+        <p>
+          Each request passed the interceptor, which passed on a <b>copy</b> with the header. The
+          public one carried a note in its context, so it went on as it was. Now turn the switch on.
+        </p>
+      }
+    </div>
+  }
+</app-experiment>
+
+<section class="code" aria-labelledby="code-title">
+  <h2 id="code-title">The code behind it</h2>
+  <p class="intro">
+    The list decides the order. <code>writeDown</code> comes last, so it sees what really leaves.
+  </p>
+  <div class="grid">
+    <app-code-sample [code]="sendCode" mark="[addToken, writeDown]" />
+  </div>
+</section>
+
+<app-in-depth />
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own project, add the header <code>X-App: my-app</code> to every request except the
+      ones marked public. You need no server: a second interceptor can answer with the header it
+      got. Register both with <code>provideHttpClient()</code> in <code>app.config.ts</code>.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    “Ask” shows “The server got: my-app”. “Ask in public” shows “The server got: nothing”.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="echoCode" mark="setHeaders: { 'X-App': 'my-app' }" />
+  </ng-container>
+</app-build-it>
