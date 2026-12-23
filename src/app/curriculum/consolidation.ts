@@ -101,7 +101,14 @@ export const CONSOLIDATION: Level = {
                   (m) => m.ALayoutThatStays,
                 ),
             },
-            { slug: 'load-before-the-page-opens', title: 'Load before the page opens' },
+            {
+              slug: 'load-before-the-page-opens',
+              title: 'Load before the page opens',
+              load: () =>
+                import('../lessons/load-before-the-page-opens/load-before-the-page-opens').then(
+                  (m) => m.LoadBeforeThePageOpens,
+                ),
+            },
             { slug: 'leave-without-losing-changes', title: 'Leave without losing changes' },
           ],
         },
