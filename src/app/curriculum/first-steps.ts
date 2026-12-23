@@ -139,7 +139,14 @@ export const FIRST_STEPS: Level = {
                   (m) => m.AValueAngularCanWatch,
                 ),
             },
-            { slug: 'a-value-made-from-other-values', title: 'A value made from other values' },
+            {
+              slug: 'a-value-made-from-other-values',
+              title: 'A value made from other values',
+              load: () =>
+                import('../lessons/a-value-made-from-other-values/a-value-made-from-other-values').then(
+                  (m) => m.AValueMadeFromOtherValues,
+                ),
+            },
             {
               slug: 'why-changing-the-array-did-nothing',
               title: 'Why changing the array did nothing',
