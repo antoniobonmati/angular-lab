@@ -25,6 +25,10 @@ export const DEEP_KNOWLEDGE: Level = {
             {
               slug: 'choice-that-resets',
               title: 'A choice that resets when its list changes',
+              load: () =>
+                import('../lessons/choice-that-resets/choice-that-resets').then(
+                  (m) => m.ChoiceThatResets,
+                ),
             },
             {
               slug: 'when-an-effect-is-wrong',
