@@ -339,6 +339,10 @@ export const DEEP_KNOWLEDGE: Level = {
             {
               slug: 'replace-one-provider',
               title: 'Replace one provider at the right level',
+              load: () =>
+                import('../lessons/replace-one-provider/replace-one-provider').then(
+                  (m) => m.ReplaceOneProvider,
+                ),
             },
             { slug: 'test-a-route', title: 'Test a route with its guards' },
           ],

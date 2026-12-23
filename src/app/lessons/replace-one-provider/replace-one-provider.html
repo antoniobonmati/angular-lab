@@ -1,0 +1,90 @@
+<app-experiment
+  question="Three components ask for a Clock. A test fakes it in configureTestingModule(). How many get the fake?"
+  [choices]="[1, 2, 3]"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p class="intro">
+      The <b>header</b> has no provider above it. The shop's <b>route</b> provides
+      <code>Clock</code>, and its <b>card</b> provides one of its own. The test's fake sits at the
+      root, so the page gives it there too.
+    </p>
+    <app-code-sample [code]="appCode" mark="providers: [Clock]" />
+    <label class="switch blue">
+      <input #box type="checkbox" [checked]="everywhere()" (change)="setEverywhere(box.checked)" />
+      <span>Give the fake on the route and the card too</span>
+    </label>
+  </div>
+
+  <div stage>
+    @if (!running()) {
+      <ul class="plan">
+        <li>Header: asks for Clock</li>
+        <li>Page, inside the route: asks for Clock</li>
+        <li>Card, with its own provider: asks for Clock</li>
+      </ul>
+    }
+    <div #stage class="demo" [class.screen]="running()"></div>
+    <p class="note">
+      The real components, running here. A test runner cannot: the test below runs in a terminal.
+    </p>
+  </div>
+
+  @if (result(); as result) {
+    <div class="answer rise">
+      <h2>
+        @if (result.guess === result.count) {
+          Right: {{ result.count }}.
+        } @else {
+          You said {{ result.guess }}. It was {{ result.count }}.
+        }
+      </h2>
+      @if (result.everywhere) {
+        <p>
+          Now each level that provides <code>Clock</code> gives the fake. In the test that takes
+          <code>overrideComponent()</code> for the card, and a route of its own for the route.
+        </p>
+      } @else {
+        <p>
+          A component takes the nearest provider on its way up. The page finds the route's, the card
+          its own, and neither gets as far as the root. Only the header does. Now turn the switch
+          on.
+        </p>
+      }
+    </div>
+  }
+</app-experiment>
+
+<section class="code" aria-labelledby="code-title">
+  <h2 id="code-title">The code behind it</h2>
+  <p class="intro">
+    <code>shop.spec.ts</code>, a test of this site that runs in a terminal, and what it printed.
+  </p>
+  <div class="grid">
+    <app-code-sample class="spec" [code]="specCode" mark="TestBed.overrideProvider(Clock" />
+  </div>
+  <div class="grid">
+    <app-code-sample class="output" [code]="outputCode" mark="Tests  4 passed (4)" />
+  </div>
+</section>
+
+<app-in-depth />
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own project, make a <code>Greeting</code> component that lists a
+      <code>Names</code> service in its own <code>providers</code>, and write a test where it greets
+      “Test”.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    <code>ng test</code> passes. Delete the override, or give the fake in
+    <code>configureTestingModule()</code> instead, and it fails: it still reads “Hello, Ada”.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="greetingCode" />
+    <app-code-sample [code]="greetingSpecCode" mark="TestBed.overrideComponent(Greeting" />
+  </ng-container>
+</app-build-it>
