@@ -38,7 +38,12 @@ export const DEEP_KNOWLEDGE: Level = {
                   (m) => m.WhenAnEffectIsWrong,
                 ),
             },
-            { slug: 'what-re-renders', title: 'What makes a component re-render?' },
+            {
+              slug: 'what-re-renders',
+              title: 'What makes a component re-render?',
+              load: () =>
+                import('../lessons/what-re-renders/what-re-renders').then((m) => m.WhatReRenders),
+            },
             { slug: 'where-does-this-state-live', title: 'Where does this state live?' },
           ],
         },
