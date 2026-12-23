@@ -85,7 +85,14 @@ export const CONSOLIDATION: Level = {
                   (m) => m.ReuseTheSameRules,
                 ),
             },
-            { slug: 'what-happens-after-submit', title: 'What happens after Submit?' },
+            {
+              slug: 'what-happens-after-submit',
+              title: 'What happens after Submit?',
+              load: () =>
+                import('../lessons/what-happens-after-submit/what-happens-after-submit').then(
+                  (m) => m.WhatHappensAfterSubmit,
+                ),
+            },
             { slug: 'a-form-in-several-steps', title: 'A form in several steps' },
           ],
         },

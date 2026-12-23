@@ -1,0 +1,150 @@
+<app-experiment
+  question="The server takes one second. You press “Add book” three times in a row. How many books does it save?"
+  [choices]="[1, 2, 3]"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p class="intro">
+      A form adds a book to a server. A second is a long time, nothing on screen moves, and people
+      press again. This form has <b>its own submit handler</b>.
+    </p>
+    <label class="switch">
+      <input #use type="checkbox" [checked]="useSubmit()" (change)="setUseSubmit(use.checked)" />
+      Submit with Signal Forms
+    </label>
+  </div>
+
+  <div stage>
+    <div class="demo" #demo [attr.inert]="result() ? null : ''">
+      @for (current of [round()]; track current) {
+        @if (useSubmit()) {
+          <app-add-book-with-submit #book />
+        } @else {
+          <app-add-book-by-hand #book />
+        }
+      }
+    </div>
+    <p class="note stage-status" role="status">
+      @if (sending()) {
+        The server is working…
+      }
+    </p>
+    <p class="note">
+      A real form and real requests to the demo API. “Run it” fills in a book and presses “Add book”
+      three times.
+    </p>
+  </div>
+
+  @if (result(); as result) {
+    <div class="answer">
+      <h2>
+        @if (result.guess === result.count) {
+          Right: {{ result.count }}.
+        } @else {
+          You said {{ result.guess }}. It is {{ result.count }}.
+        }
+      </h2>
+      @if (useSubmit()) {
+        <p>
+          The first press started the submission. While it ran, Angular ignored the other two, and
+          <code>submitting()</code> put “Sending…” on the button.
+        </p>
+      } @else {
+        <p>
+          Every press ran the handler, and every run sent a request. Nothing on the form knows that
+          one is already on its way.
+        </p>
+        <p>Now turn the switch on and predict again.</p>
+      }
+    </div>
+  }
+</app-experiment>
+
+<section class="code" aria-labelledby="code-title">
+  <h2 id="code-title">The code behind it</h2>
+  <div class="pair">
+    <div>
+      <h3>The problem: a handler of your own</h3>
+      <app-code-sample [code]="byHandCode" mark="this.save()" />
+    </div>
+    <div>
+      <h3>The fix: give the form its action</h3>
+      <app-code-sample [code]="submitCode" mark="submission: { action: () => this.save() }" />
+    </div>
+  </div>
+</section>
+
+<section class="depth">
+  <h2>In depth</h2>
+  <div class="columns">
+    <section>
+      <h3>What <code>submit()</code> does</h3>
+      <p>
+        It marks every field as touched. If a field is invalid, your action does not run.
+        <code>onInvalid</code> runs instead, the place to focus the first wrong field. Otherwise it
+        runs the action, and <code>submitting()</code> is true until that finishes. A second
+        <code>submit()</code> meanwhile does nothing and answers <code>false</code>.
+      </p>
+    </section>
+
+    <section>
+      <h3>Say it, without disabling the button</h3>
+      <p>
+        Change the words to “Sending…”. A disabled button cannot keep the keyboard focus, and extra
+        presses are ignored anyway.
+      </p>
+    </section>
+
+    <section>
+      <h3>When the server says no</h3>
+      <p>
+        Return an error from the action and it joins the form’s <code>errors()</code>. The text the
+        person typed stays, and the error goes away when they change a value. A request that fails
+        throws, and <code>submit()</code> passes that on, so catch it.
+      </p>
+      <app-code-sample [code]="errorCode" mark="kind: 'server'" />
+    </section>
+
+    <section>
+      <h3>When it works</h3>
+      <p>
+        Say so. To start a fresh entry, <code>reset()</code> makes the fields untouched and can set
+        a new value.
+      </p>
+      <app-code-sample [code]="resetCode" mark="reset(" />
+    </section>
+
+    <section>
+      <h3>This protects one form</h3>
+      <p>
+        Another tab or a retried request can still send twice. Where twice is harmful, such as a
+        payment, the server has to notice it.
+      </p>
+    </section>
+
+    <section>
+      <h3>When a handler is enough</h3>
+      <p>
+        If Submit only changes something on this page and there is nothing to wait for, a few lines
+        of your own are fine.
+      </p>
+    </section>
+  </div>
+</section>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own project, make a guestbook: a name and a Sign button, sent to a server that takes a
+      second and fails for the name “error”.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    While it sends, the button says “Sending…” and more presses change nothing. Signing as “error”
+    shows a message, and your text is still in the field.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="solutionCode" mark="submission:" />
+  </ng-container>
+</app-build-it>
