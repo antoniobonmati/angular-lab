@@ -109,7 +109,14 @@ export const CONSOLIDATION: Level = {
                   (m) => m.LoadBeforeThePageOpens,
                 ),
             },
-            { slug: 'leave-without-losing-changes', title: 'Leave without losing changes' },
+            {
+              slug: 'leave-without-losing-changes',
+              title: 'Leave without losing changes',
+              load: () =>
+                import('../lessons/leave-without-losing-changes/leave-without-losing-changes').then(
+                  (m) => m.LeaveWithoutLosingChanges,
+                ),
+            },
           ],
         },
         {
