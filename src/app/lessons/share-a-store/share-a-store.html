@@ -1,0 +1,93 @@
+<app-experiment
+  question="How many CartStore objects does Angular create?"
+  [choices]="[1, 2, 4]"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p class="intro">
+      A small shop has two <b>child routes</b>, Books and Cart, under <b>shop</b>. Both inject
+      <b>CartStore</b>. The demo adds one book and then visits Books, Cart, Books, Cart.
+    </p>
+    <label class="switch blue">
+      <input
+        #children
+        type="checkbox"
+        [checked]="onChildren()"
+        (change)="setOnChildren(children.checked)"
+      />
+      Provide CartStore on each child route instead
+    </label>
+  </div>
+
+  <div stage>
+    @if (!running()) {
+      <ul class="plan">
+        <li>Books: add one book</li>
+        <li>Cart</li>
+        <li>Books again</li>
+        <li>Cart again</li>
+      </ul>
+    }
+    <div #stage></div>
+    <p class="note centered">
+      A real Router of its own. Its addresses stay in the demo: your address bar does not change.
+    </p>
+  </div>
+
+  @if (result(); as result) {
+    <div class="answer rise">
+      <h2>
+        @if (result.guess === result.count) {
+          Right: {{ result.count }}.
+        } @else {
+          You said {{ result.guess }}. Angular created {{ result.count }}.
+        }
+      </h2>
+      @if (result.onChildren) {
+        <p>
+          Each child route has its own injector, so each has its own store. The book went into the
+          Books store, and the Cart page shows an empty one.
+        </p>
+      } @else {
+        <p>
+          The parent route has one injector, and both child routes look up into it. Changing pages
+          destroys the page, not the store.
+        </p>
+      }
+      <p>Go between the two pages yourself: no new store appears, however often you do.</p>
+    </div>
+  }
+</app-experiment>
+
+<section class="code" aria-labelledby="code-title">
+  <h2 id="code-title">The code behind it</h2>
+  <div class="pair">
+    <app-code-sample [code]="routesCode()" [mark]="providersLine" />
+    <app-code-sample [code]="storeCode" />
+  </div>
+</section>
+
+<app-in-depth />
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own project, create a <code>DraftStore</code> with a title, and a
+      <code>draft</code> route with two child pages: <code>write</code>, with an input for the
+      title, and <code>preview</code>, which shows it.
+    </p>
+    <ol>
+      <li>Keep the title while you move between the two pages, without a root service.</li>
+      <li>Then move the providers onto the write route alone and open Preview.</li>
+    </ol>
+  </ng-container>
+  <ng-container done-when>
+    The title you type is in Preview and still in the input when you come back. After step 2, the
+    link to Preview does nothing and the console says <code>NG0201</code>.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="draftStoreCode" />
+    <app-code-sample [code]="draftRoutesCode" [mark]="solutionLine" />
+  </ng-container>
+</app-build-it>

@@ -153,7 +153,12 @@ export const DEEP_KNOWLEDGE: Level = {
           title: 'Routing',
           question: 'Why did my component not reload?',
           lessons: [
-            { slug: 'share-a-store', title: 'Share a store across child routes' },
+            {
+              slug: 'share-a-store',
+              title: 'Share a store across child routes',
+              load: () =>
+                import('../lessons/share-a-store/share-a-store').then((m) => m.ShareAStore),
+            },
             {
               slug: 'same-component-new-parameter',
               title: 'Same component, new parameter',
