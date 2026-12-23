@@ -1,0 +1,83 @@
+<app-experiment
+  question="How many of these four places run the script hidden in the review?"
+  [choices]="[0, 2, 4]"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p class="intro">
+      Somebody’s “review” is HTML: a bold sentence and an image that cannot load, with an
+      <code>onerror</code> handler. Here the handler only writes <b>“Your page ran my code”</b>. The
+      page shows that one text in four ways.
+    </p>
+    <app-code-sample [code]="reviewCode" mark="onerror" />
+  </div>
+
+  <div stage>
+    @if (round()) {
+      <div class="demo" #demo>
+        @for (current of [round()]; track current) {
+          <app-reviews />
+        }
+      </div>
+    } @else {
+      <ul class="plan">
+        @for (name of names; track name) {
+          <li>
+            <code>{{ name }}</code>
+          </li>
+        }
+      </ul>
+    }
+    <p class="note">The text is fixed by the lesson. Nothing is stored or sent.</p>
+  </div>
+
+  @if (result(); as result) {
+    <div class="answer">
+      <h2>
+        @if (result.guess === ran(result.rows)) {
+          Right: {{ ran(result.rows) }}.
+        } @else {
+          You said {{ result.guess }}. It runs in {{ ran(result.rows) }}.
+        }
+      </h2>
+      <ul class="rows">
+        @for (row of result.rows; track row.name) {
+          <li [class.ran]="row.ran">
+            <code>{{ row.name }}</code>&ngsp;
+            <span>{{ row.outcome }}</span>
+          </li>
+        }
+      </ul>
+      <p>
+        Interpolation is only ever text. <code>[innerHTML]</code> builds the HTML, but Angular
+        cleans it first: the bold stays, the handler goes. Trusting the string turns the cleaning
+        off, and writing into the element never asks Angular at all.
+      </p>
+    </div>
+  }
+</app-experiment>
+
+<section class="code" aria-labelledby="code-title">
+  <h2 id="code-title">The code behind it</h2>
+  <div class="grid">
+    <app-code-sample [code]="templateCode" mark='[innerHTML]="trusted"' />
+    <app-code-sample [code]="directCode" mark="nativeElement.innerHTML" />
+  </div>
+</section>
+
+<app-in-depth />
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own project, show a comment that may hold formatting, once with
+      <code>[innerHTML]</code> and once in an element you write yourself. Try it with
+      <code>&lt;b&gt;Nice&lt;/b&gt; &lt;img src="data:," onerror="alert('ran')"&gt;</code>.
+    </p>
+  </ng-container>
+  <ng-container done-when>“Nice” is bold in both places, and no alert appears.</ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="cardCode" mark="sanitize(SecurityContext.HTML, this.review())" />
+  </ng-container>
+</app-build-it>

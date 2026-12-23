@@ -107,7 +107,14 @@ export const DEEP_KNOWLEDGE: Level = {
                   (m) => m.GuideFocusAnnounceChanges,
                 ),
             },
-            { slug: 'stop-xss-at-the-template', title: 'Stop XSS at the template' },
+            {
+              slug: 'stop-xss-at-the-template',
+              title: 'Stop XSS at the template',
+              load: () =>
+                import('../lessons/stop-xss-at-the-template/stop-xss-at-the-template').then(
+                  (m) => m.StopXssAtTheTemplate,
+                ),
+            },
             { slug: 'open-a-dialog-from-code', title: 'Open a dialog from code' },
           ],
         },
