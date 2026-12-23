@@ -1,0 +1,86 @@
+<app-experiment
+  question="The shop changes from € to £. How many of the three prices change?"
+  [choices]="[0, 1, 3]"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p class="intro">
+      A <b>price</b> pipe writes the currency before each amount. It takes the currency from a
+      service, which keeps it in a <b>signal</b>. The shop’s template also reads that signal, for
+      its heading.
+    </p>
+    <label class="switch blue">
+      <input #box type="checkbox" [checked]="passes()" (change)="setPasses(box.checked)" />
+      <span>The template passes the currency to the pipe</span>
+    </label>
+  </div>
+
+  <div stage>
+    @if (round()) {
+      <div class="demo" #demo>
+        @for (current of [round()]; track current) {
+          @if (passes()) {
+            <app-passing-shop />
+          } @else {
+            <app-asking-shop />
+          }
+        }
+      </div>
+    } @else {
+      <ul class="plan">
+        <li>Draw three prices, in euros</li>
+        <li>Change the currency and compare the prices</li>
+      </ul>
+    }
+  </div>
+
+  @if (result(); as result) {
+    <div class="answer">
+      <h2>
+        @if (result.guess === result.changed) {
+          Right: {{ result.changed }}.
+        } @else {
+          You said {{ result.guess }}. {{ result.changed }} changed.
+        }
+      </h2>
+      @if (result.passes) {
+        <p>
+          The currency is an argument now. Angular sees a new value next to each amount and calls
+          the pipe again.
+        </p>
+      } @else {
+        <p>
+          The heading changed, so the template did run. But a pipe is <b>pure</b> unless it says
+          otherwise: Angular calls it again only for a new value or argument. The amounts are the
+          same, so it keeps the old answers and never calls the pipe.
+        </p>
+        <p>Turn the switch on and predict again.</p>
+      }
+    </div>
+  }
+</app-experiment>
+
+<section class="code" aria-labelledby="code-title">
+  <h2 id="code-title">The code behind it</h2>
+  <div class="grid">
+    <app-code-sample [code]="pipeCode" mark="sign = this.currency.sign()" />
+    <app-code-sample [code]="templateCode()" [mark]="templateMark()" />
+  </div>
+</section>
+
+<app-in-depth />
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own project, show three temperatures kept in °C through a pipe of your own, with a
+      button that changes between °C and °F. The pipe must not inject anything.
+    </p>
+  </ng-container>
+  <ng-container done-when>Each press changes all three readings at once.</ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="temperatureCode" />
+    <app-code-sample [code]="weatherCode" mark="temperature: unit()" />
+  </ng-container>
+</app-build-it>

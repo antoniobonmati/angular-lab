@@ -83,7 +83,14 @@ export const DEEP_KNOWLEDGE: Level = {
                   (m) => m.ReachIntoYourTemplate,
                 ),
             },
-            { slug: 'transform-values-for-display', title: 'Transform values for display' },
+            {
+              slug: 'transform-values-for-display',
+              title: 'Transform values for display',
+              load: () =>
+                import('../lessons/transform-values-for-display/transform-values-for-display').then(
+                  (m) => m.TransformValuesForDisplay,
+                ),
+            },
             {
               slug: 'behavior-without-inheritance',
               title: 'Add behavior without inheritance',
