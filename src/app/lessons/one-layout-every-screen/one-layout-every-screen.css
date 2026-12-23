@@ -1,0 +1,14 @@
+.demo.narrow {
+  width: min(280px, 100%);
+  padding: 8px;
+  border: 2px dashed var(--control);
+  border-radius: 12px;
+}
+
+.preview {
+  padding: 16px;
+  border: 2px solid var(--line);
+  border-radius: 14px;
+  background: var(--paper);
+  min-width: 0;
+}

@@ -239,7 +239,14 @@ export const CONSOLIDATION: Level = {
                   (m) => m.UseItWithoutAMouse,
                 ),
             },
-            { slug: 'one-layout-every-screen', title: 'One layout, every screen' },
+            {
+              slug: 'one-layout-every-screen',
+              title: 'One layout, every screen',
+              load: () =>
+                import('../lessons/one-layout-every-screen/one-layout-every-screen').then(
+                  (m) => m.OneLayoutEveryScreen,
+                ),
+            },
             { slug: 'animate-what-enters-and-leaves', title: 'Animate what enters and leaves' },
           ],
         },
