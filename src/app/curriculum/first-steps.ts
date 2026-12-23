@@ -243,7 +243,14 @@ export const FIRST_STEPS: Level = {
                   (m) => m.ReadAnIdFromTheUrl,
                 ),
             },
-            { slug: 'a-page-for-wrong-addresses', title: 'A page for wrong addresses' },
+            {
+              slug: 'a-page-for-wrong-addresses',
+              title: 'A page for wrong addresses',
+              load: () =>
+                import('../lessons/a-page-for-wrong-addresses/a-page-for-wrong-addresses').then(
+                  (m) => m.APageForWrongAddresses,
+                ),
+            },
           ],
         },
         {
