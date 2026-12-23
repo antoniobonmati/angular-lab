@@ -94,6 +94,10 @@ export const DEEP_KNOWLEDGE: Level = {
             {
               slug: 'rules-across-fields',
               title: 'Rules that depend on another field',
+              load: () =>
+                import('../lessons/rules-across-fields/rules-across-fields').then(
+                  (m) => m.RulesAcrossFields,
+                ),
             },
             { slug: 'ask-the-server', title: 'Ask the server if a name is free' },
             { slug: 'lists-of-fields', title: 'Lists of fields' },
