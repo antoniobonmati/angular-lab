@@ -363,19 +363,57 @@ export const DEEP_KNOWLEDGE: Level = {
             {
               slug: 'find-what-is-slow-first',
               title: 'Find what is slow first',
+              load: () =>
+                import('../lessons/find-what-is-slow-first/find-what-is-slow-first').then(
+                  (m) => m.FindWhatIsSlowFirst,
+                ),
             },
-            { slug: 'load-when-seen', title: 'Load it when it is seen' },
+            {
+              slug: 'load-when-seen',
+              title: 'Load it when it is seen',
+              load: () =>
+                import('../lessons/load-when-seen/load-when-seen').then((m) => m.LoadWhenSeen),
+            },
             {
               slug: 'show-images-without-slowing-the-page',
               title: 'Show images without slowing the page',
+              load: () =>
+                import('../lessons/show-images-without-slowing-the-page/show-images-without-slowing-the-page').then(
+                  (m) => m.ShowImagesWithoutSlowingThePage,
+                ),
             },
-            { slug: 'html-before-javascript', title: 'HTML before JavaScript' },
+            {
+              slug: 'html-before-javascript',
+              title: 'HTML before JavaScript',
+              load: () =>
+                import('../lessons/html-before-javascript/html-before-javascript').then(
+                  (m) => m.HtmlBeforeJavascript,
+                ),
+            },
             {
               slug: 'the-page-is-html-then-it-wakes-up',
               title: 'The page is HTML, then it wakes up',
+              load: () =>
+                import('../lessons/the-page-is-html-then-it-wakes-up/the-page-is-html-then-it-wakes-up').then(
+                  (m) => m.ThePageIsHtmlThenItWakesUp,
+                ),
             },
-            { slug: 'wake-only-what-changed', title: 'Wake only what changed' },
-            { slug: 'renders-without-zones', title: 'Renders without zones' },
+            {
+              slug: 'wake-only-what-changed',
+              title: 'Wake only what changed',
+              load: () =>
+                import('../lessons/wake-only-what-changed/wake-only-what-changed').then(
+                  (m) => m.WakeOnlyWhatChanged,
+                ),
+            },
+            {
+              slug: 'renders-without-zones',
+              title: 'Renders without zones',
+              load: () =>
+                import('../lessons/renders-without-zones/renders-without-zones').then(
+                  (m) => m.RendersWithoutZones,
+                ),
+            },
           ],
         },
         {

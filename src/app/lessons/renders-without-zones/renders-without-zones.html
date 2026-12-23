@@ -1,0 +1,103 @@
+<app-experiment [question]="question()" [choices]="[1, 2, 4]" [(choice)]="guess" (run)="run()">
+  <div setup>
+    <p class="intro">
+      This site has <b>no Zone.js</b>. Older Angular apps had it: it saw every timer, event and
+      response, and Angular rendered after each one. These four cards wait for a timer and then
+      change “On its way” to “Delivered”.
+    </p>
+    <label class="switch blue">
+      <input #box type="checkbox" [checked]="look()" (change)="setLook(box.checked)" />
+      <span>Afterwards, press the “Look” button in each card. It does nothing</span>
+    </label>
+  </div>
+
+  <div stage>
+    <div class="demo" #stage [attr.inert]="result() ? null : ''">
+      @if (shown()) {
+        <app-plain-card />
+        <app-zone-card />
+        <app-mark-card />
+        <app-signal-card />
+      } @else {
+        <ul class="plan">
+          <li>A plain field</li>
+          <li>NgZone.run()</li>
+          <li>markForCheck()</li>
+          <li>A signal</li>
+        </ul>
+      }
+    </div>
+    @if (result(); as result) {
+      <ul class="inside" aria-label="The class and the screen of each card">
+        @for (card of result.cards; track card.title) {
+          <li data-card [class.stale]="card.inClass !== card.onScreen">
+            <b>{{ card.title }}</b>: the class says {{ card.inClass }}, the screen says
+            {{ card.onScreen }}
+          </li>
+        }
+      </ul>
+    }
+    <p class="note">Four real components. “Run it” makes new ones each time.</p>
+  </div>
+
+  @if (result(); as result) {
+    <div class="answer rise">
+      <h2>
+        @if (result.guess === result.count) {
+          Right: {{ result.count }}.
+        } @else {
+          You said {{ result.guess }}. It was {{ result.count }}.
+        }
+      </h2>
+      @if (result.look) {
+        <p>
+          A click marks its card, and the render that follows reads the plain fields too. This is
+          how the bug hides: the screen is right as soon as somebody touches it, so it looks like a
+          delay and not a mistake.
+        </p>
+      } @else {
+        <p>
+          All four classes have the news. Nothing here watches timers: Angular renders what it has
+          been told about, by a signal the template reads or by <code>markForCheck()</code>. Turn
+          the switch on.
+        </p>
+      }
+    </div>
+  }
+</app-experiment>
+
+<section class="code" aria-labelledby="code-title">
+  <h2 id="code-title">The code behind it</h2>
+  <div class="pair">
+    <div>
+      <h3>Written for zones</h3>
+      <app-code-sample [code]="staleCode" mark="this.zone.run(" />
+    </div>
+    <div>
+      <h3>What works without them</h3>
+      <app-code-sample [code]="toldCode" mark="this.news.set('Delivered')" />
+    </div>
+  </div>
+</section>
+
+<app-in-depth />
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own project, make an “Order” button and a status line. The press shows “On its way”; a
+      timer shows “Delivered” one second later.
+    </p>
+    <ol>
+      <li>Write the status in a plain field first. The second message never appears.</li>
+      <li>Now make the screen hear about it.</li>
+    </ol>
+  </ng-container>
+  <ng-container done-when>
+    You press Order and touch nothing else: the screen says “On its way”, and a second later
+    “Delivered”.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="deliveryCode" mark="signal('Nothing ordered')" />
+  </ng-container>
+</app-build-it>

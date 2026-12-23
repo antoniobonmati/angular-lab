@@ -1,0 +1,97 @@
+<app-experiment
+  question="This page was made into HTML before you asked for it. How many of the four lines have their text in that HTML?"
+  [choices]="[1, 2, 4]"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p class="intro">
+      This site is <b>prerendered</b>: when it was built, Angular ran each page and saved the HTML.
+      The browser shows that file before any JavaScript has run.
+    </p>
+    <p class="intro">
+      Four lines of one template are shown here. Now that the app is running, all four have their
+      text.
+    </p>
+  </div>
+
+  <div stage>
+    <div class="demo">
+      <app-four-lines />
+    </div>
+    @if (result(); as result) {
+      <ul class="found" aria-label="What the HTML file has for each line">
+        @for (line of result.lines; track $index) {
+          <li data-found [class.in]="line.inFile">
+            <b>{{ $index + 1 }}.</b>&ngsp;
+            @if (line.inFile) {
+              <span>In the HTML</span>
+            } @else {
+              <span>Not in the HTML. It says “{{ line.says }}” there.</span>
+            }
+          </li>
+        }
+      </ul>
+      <p class="note">
+        Fetched just now: the file the server has for this address, {{ result.kilobytes }} kB of
+        HTML.
+      </p>
+    } @else {
+      <p class="note">
+        “Run it” fetches this page’s HTML file again and reads it, without running anything in it.
+      </p>
+    }
+  </div>
+
+  @if (failed()) {
+    <p class="answer">The HTML file could not be fetched. Press “Run it” to try again.</p>
+  }
+  @if (result(); as result) {
+    <div class="answer rise">
+      <h2>
+        @if (result.guess === result.count) {
+          Right: {{ result.count }}.
+        } @else {
+          You said {{ result.guess }}. It was {{ result.count }}.
+        }
+      </h2>
+      <p>
+        The server runs your template once and writes what it gets. A signal’s value is there.
+        <code>afterNextRender</code> never runs on a server. A <code>&#64;defer</code> block sends
+        its <b>placeholder</b>, unless it has a <code>hydrate</code> trigger: then the server
+        renders the block itself.
+      </p>
+      <p>
+        On screen you cannot tell: the browser filled lines 2 and 3 in moments. A search engine or a
+        visitor on a slow network may see only the file.
+      </p>
+    </div>
+  }
+</app-experiment>
+
+<section class="code" aria-labelledby="code-title">
+  <h2 id="code-title">The code behind it</h2>
+  <div class="pair">
+    <app-code-sample [code]="templateCode" mark="hydrate on idle" />
+    <app-code-sample [code]="serverCode" mark="RenderMode.Prerender" />
+  </div>
+</section>
+
+<app-in-depth />
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      Create a project with <code>ng new shop --ssr</code>. Make a component with a heading from a
+      signal, and a line about the visitor’s window set in <code>afterNextRender</code>. Show it in
+      the app, run <code>ng build</code>, and open <code>dist/shop/browser/index.html</code>.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    <code>index.html</code> contains the heading’s text and no line about the window, while the page
+    in the browser shows both.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="welcomeCode" mark="afterNextRender" />
+  </ng-container>
+</app-build-it>

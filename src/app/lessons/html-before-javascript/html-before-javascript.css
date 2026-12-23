@@ -1,0 +1,16 @@
+.found {
+  display: grid;
+  gap: 6px;
+  margin-top: 16px;
+}
+
+.found li {
+  padding: 8px 12px;
+  border: 2px dashed var(--two);
+  border-radius: 12px;
+}
+
+.found li.in {
+  border-style: solid;
+  border-color: var(--three);
+}

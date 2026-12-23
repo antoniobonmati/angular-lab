@@ -1,0 +1,92 @@
+<app-experiment [question]="question()" [choices]="[0, 1, 3]" [(choice)]="guess" (run)="run()">
+  <div setup>
+    <p class="intro">
+      The page arrives as HTML with three <b>price cards</b>. Each card is inside
+      <code>&#64;defer (hydrate on interaction)</code>: the server renders it, and the browser
+      leaves it <b>asleep</b>, as plain HTML, until somebody uses it. The price the cards show
+      belongs to the page around them.
+    </p>
+    <label class="switch blue">
+      <input #box type="checkbox" [checked]="press()" (change)="setPress(box.checked)" />
+      <span>Press inside the Coffee card instead of raising the price</span>
+    </label>
+  </div>
+
+  <div stage>
+    @if (!served()) {
+      <ul class="plan">
+        <li>The server’s HTML is shown, and the app starts</li>
+        <li>{{ press() ? 'The Coffee button is pressed' : 'The price is raised' }}</li>
+      </ul>
+    }
+    <div class="demo" #stage></div>
+    @if (woken(); as woken) {
+      <p class="awake" role="status">Cards awake: {{ woken.names().join(', ') || 'none' }}</p>
+    }
+    <p class="note">
+      The HTML was written by Angular’s server platform when this site was built, with Angular
+      22.3.4. The app starts now, in your browser. A card is counted when it is created.
+    </p>
+  </div>
+
+  @if (result(); as result) {
+    <div class="answer rise">
+      <h2>
+        @if (result.guess === result.count) {
+          Right: {{ result.count }}.
+        } @else {
+          You said {{ result.guess }}. It was {{ result.count }}.
+        }
+      </h2>
+      @if (result.press) {
+        <p>
+          Only the one you used. Its code was fetched, Angular attached it to the HTML that was
+          there, and then gave it your press. The other two are still plain HTML.
+        </p>
+      } @else {
+        <p>
+          The page says <b>{{ result.today }} €</b> and the cards say <b>{{ result.shown }}</b>. A
+          change of data wakes nothing: no code of a sleeping card exists to read the new price. It
+          stays as the server wrote it until a <code>hydrate</code> trigger fires.
+        </p>
+        <p>Press a card’s button: it wakes and shows today’s price. Then turn the switch on.</p>
+      }
+    </div>
+  }
+</app-experiment>
+
+<section class="code" aria-labelledby="code-title">
+  <h2 id="code-title">The code behind it</h2>
+  <div class="pair">
+    <div>
+      <h3>The page</h3>
+      <app-code-sample [code]="boardCode" mark="hydrate on interaction" />
+    </div>
+    <div>
+      <h3>A sleeping card, as the server sent it</h3>
+      <app-code-sample [code]="cardHtml" mark='jsaction="click:;keydown:;"' />
+    </div>
+  </div>
+</section>
+
+<app-in-depth />
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In a project made with <code>ng new shop --ssr</code>, show a product page whose reviews are
+      in their own component, with a “Helpful” button, inside
+      <code>&#64;defer (hydrate on interaction)</code>. Log a line in the reviews’
+      <code>afterNextRender</code>. Run <code>ng build</code>, then
+      <code>npm run serve:ssr:shop</code>.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    The page shows the review at once. The console says “Reviews woke up” only when you first click
+    inside it, and that click is counted.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="reviewsCode" mark="console.log('Reviews woke up')" />
+    <app-code-sample [code]="productCode" mark="hydrate on interaction" />
+  </ng-container>
+</app-build-it>

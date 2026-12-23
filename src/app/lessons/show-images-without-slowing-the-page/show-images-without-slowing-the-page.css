@@ -1,0 +1,24 @@
+.written {
+  display: grid;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.written li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  padding: 8px 12px;
+  border: 2px dashed var(--line);
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+}
+
+.written li.eager {
+  border-style: solid;
+  border-color: var(--three);
+}
+
+.written span {
+  color: var(--soft);
+}

@@ -1,0 +1,27 @@
+.demo {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+  gap: 10px;
+}
+
+/* The list before the run takes the whole width. */
+.demo .plan {
+  grid-column: 1 / -1;
+}
+
+.inside {
+  display: grid;
+  gap: 6px;
+  margin-top: 16px;
+}
+
+.inside li {
+  padding: 8px 12px;
+  border: 2px solid var(--three);
+  border-radius: 12px;
+}
+
+.inside li.stale {
+  border-style: dashed;
+  border-color: var(--two);
+}

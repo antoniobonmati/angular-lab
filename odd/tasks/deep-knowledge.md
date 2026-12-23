@@ -58,7 +58,7 @@ The visitor ships Angular apps and wants to know why it behaves as it does. One 
 - [x] D6 Components (8).
 - [x] D7 Async data (7), including the three event loop lessons.
 - [x] D8 Signal Forms (5).
-- [ ] D9 Performance (7): measure first.
+- [x] D9 Performance (7): measure first.
 - [x] D10 Testing (2).
 - [ ] D11 Final project: Conference planner (S31, S32). Scope approved by the owner.
 
