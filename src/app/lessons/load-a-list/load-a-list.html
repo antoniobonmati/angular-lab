@@ -1,0 +1,128 @@
+<app-experiment
+  question="A server has 4 books and takes one second to answer. How many books are on the page at the moment it is first drawn?"
+  [choices]="[0, 4]"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p class="intro">
+      A <b>server</b> is a program, usually on another computer, that keeps data. Your page asks it
+      with a <b>request</b>, and the answer takes a moment. <code>httpResource</code> sends the
+      request for you: you give it a function that returns the address, and it gives back the answer
+      as a signal, <code>books.value()</code>.
+    </p>
+    <app-code-sample [code]="listCode" mark="httpResource<Book[]>" />
+    <p class="intro">
+      This site has no server: a practice one inside your browser answers addresses that start with
+      <code>/api/</code>. <code>?delay=1000</code> asks it to wait a second.
+    </p>
+  </div>
+
+  <div stage>
+    <figure class="window">
+      <figcaption>What Angular draws</figcaption>
+      <div class="page" #stage>
+        @if (round() === 0) {
+          <p class="waiting">The list goes here. Run it: the demo draws it and counts the books.</p>
+        } @else {
+          @for (number of [round()]; track number) {
+            <app-book-list />
+          }
+        }
+      </div>
+    </figure>
+    @if (round() > 0 && !result()) {
+      <p class="note">The server is answering…</p>
+    }
+  </div>
+
+  @if (result(); as result) {
+    <div class="answer rise">
+      <h2>
+        @if (result.guess === result.count) {
+          Right: {{ result.count }}.
+        } @else {
+          You said {{ result.guess }}. At first there are {{ result.count }}.
+        }
+      </h2>
+      <p>
+        Angular does not wait for the server. It draws the page with what it has, which is the
+        <code>defaultValue</code>: an empty list. A second later the answer arrives,
+        <code>value()</code> changes, and Angular adds the 4 books.
+      </p>
+    </div>
+  }
+</app-experiment>
+
+<section class="code" aria-labelledby="code-title">
+  <h2 id="code-title">The code behind it</h2>
+  <p>
+    The answer is <b>JSON</b>: data written as text that looks like JavaScript lists and objects.
+    <code>httpResource</code> turns it into real ones. <code>&lt;Book[]&gt;</code> tells TypeScript
+    what you expect to get, so it can check your template. This is the start of what the practice
+    server sends:
+  </p>
+  <app-code-sample [code]="jsonCode" />
+</section>
+
+<section class="depth">
+  <h2>In depth</h2>
+  <div class="grid">
+    <section>
+      <h3>Before the answer</h3>
+      <p>
+        Without <code>defaultValue</code>, <code>value()</code> is <code>undefined</code> until the
+        answer comes, and TypeScript makes you handle that. An empty list is often easier.
+      </p>
+    </section>
+    <section>
+      <h3>The type is your word for it</h3>
+      <p>
+        Nothing checks that the server really sent books. If it sends something else, that is what
+        <code>value()</code> holds.
+      </p>
+    </section>
+    <section>
+      <h3>Nothing to set up</h3>
+      <p>
+        <code>httpResource</code> uses Angular’s <code>HttpClient</code>, which a new Angular 22 app
+        has without any line in <code>app.config.ts</code>.
+      </p>
+    </section>
+    <section>
+      <h3>For reading</h3>
+      <p>
+        <code>httpResource</code> sends its request again whenever the address changes, so use it to
+        read. To add, change or delete something on a server, use <code>HttpClient</code>.
+      </p>
+    </section>
+  </div>
+</section>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      Your project has no practice server, but it serves every file in its
+      <code>public/</code> folder. Put a few books in <code>public/books.json</code>, load them with
+      <code>httpResource</code> and list their titles.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    The page lists your titles. Add a book to <code>books.json</code>, save, and reload the page:
+    there is one more.
+  </ng-container>
+  <ng-container solution>
+    <div>
+      <h3>public/books.json</h3>
+      <app-code-sample [code]="solutionData" />
+    </div>
+    <div>
+      <h3>src/app/app.ts</h3>
+      <app-code-sample [code]="solutionClass" mark="'books.json'" />
+    </div>
+    <div>
+      <h3>src/app/app.html</h3>
+      <app-code-sample [code]="solutionTemplate" />
+    </div>
+  </ng-container>
+</app-build-it>

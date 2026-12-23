@@ -287,7 +287,11 @@ export const FIRST_STEPS: Level = {
           title: 'Your first data',
           question: 'What do I show while I wait?',
           lessons: [
-            { slug: 'load-a-list', title: 'Load a list' },
+            {
+              slug: 'load-a-list',
+              title: 'Load a list',
+              load: () => import('../lessons/load-a-list/load-a-list').then((m) => m.LoadAList),
+            },
             { slug: 'loading-empty-and-failed', title: 'Loading, empty and failed' },
             {
               slug: 'load-again-when-something-changes',
