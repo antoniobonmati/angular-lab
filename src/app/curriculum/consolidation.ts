@@ -175,7 +175,12 @@ export const CONSOLIDATION: Level = {
               load: () =>
                 import('../lessons/what-is-a-stream/what-is-a-stream').then((m) => m.WhatIsAStream),
             },
-            { slug: 'map-filter-wait', title: 'Map, filter, wait' },
+            {
+              slug: 'map-filter-wait',
+              title: 'Map, filter, wait',
+              load: () =>
+                import('../lessons/map-filter-wait/map-filter-wait').then((m) => m.MapFilterWait),
+            },
             { slug: 'switch-merge-concat-or-exhaust', title: 'Switch, merge, concat or exhaust?' },
             { slug: 'when-does-a-subscription-end', title: 'When does a subscription end?' },
           ],
