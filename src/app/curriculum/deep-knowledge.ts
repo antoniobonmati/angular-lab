@@ -17,6 +17,10 @@ export const DEEP_KNOWLEDGE: Level = {
             {
               slug: 'when-computed-runs-again',
               title: 'When does a computed run again?',
+              load: () =>
+                import('../lessons/when-computed-runs-again/when-computed-runs-again').then(
+                  (m) => m.WhenComputedRunsAgain,
+                ),
             },
             {
               slug: 'choice-that-resets',

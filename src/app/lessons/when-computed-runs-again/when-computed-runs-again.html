@@ -1,0 +1,96 @@
+<app-experiment
+  question="The total goes up by 1, three times. How many times does message run again?"
+  [choices]="[0, 1, 3]"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p class="intro">
+      A cart has a total of 40. <b>free</b> is computed from the total: delivery is free from 30.
+      <b>message</b> is computed from <b>free</b>. After each change, the message is read.
+    </p>
+    <label class="switch">
+      <input #box type="checkbox" [checked]="object()" (change)="setObject(box.checked)" />
+      <span
+        ><code>free</code> returns an object,
+        <code>&#123;&nbsp;yes:&nbsp;true&nbsp;&#125;</code></span
+      >
+    </label>
+  </div>
+
+  <div stage>
+    <div class="demo" [attr.inert]="result() ? null : ''">
+      @for (current of [round()]; track current) {
+        @if (object()) {
+          <app-cart-object #cart />
+        } @else {
+          <app-cart-boolean #cart />
+        }
+      }
+    </div>
+    <p class="note">
+      The counters are inside the real functions. “Run it” starts with a new cart. Afterwards, press
+      the buttons yourself.
+    </p>
+  </div>
+
+  @if (result(); as result) {
+    <div class="answer">
+      <h2>
+        @if (result.guess === result.message) {
+          Right: {{ result.message }}.
+        } @else {
+          You said {{ result.guess }}. It ran {{ result.message }} times.
+        }
+      </h2>
+      <p>
+        <code>free</code> ran {{ result.free }} times: the total it reads really changed. Then
+        Angular compared its new answer with the old one, using <code>Object.is</code>.
+      </p>
+      @if (result.object) {
+        <p>
+          Two objects are never the same one, even with the same content. So every run of
+          <code>free</code> counts as a change, and <code>message</code> ran again each time.
+        </p>
+      } @else {
+        <p>
+          <code>true</code> is still <code>true</code>, so nothing below <code>free</code> changed
+          and <code>message</code> did not run. Now press “Take 20 off”, then turn the switch on.
+        </p>
+      }
+    </div>
+  }
+</app-experiment>
+
+<section class="code" aria-labelledby="code-title">
+  <h2 id="code-title">The code behind it</h2>
+  <div class="pair">
+    <div>
+      <h3>A value that can stay equal</h3>
+      <app-code-sample [code]="booleanCode" mark="this.total() >= 30);" />
+    </div>
+    <div>
+      <h3>A new object every time</h3>
+      <app-code-sample [code]="objectCode" mark="({ yes: this.total() >= 30 })" />
+    </div>
+  </div>
+</section>
+
+<app-in-depth />
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own project, show a total that starts at 0, a button that adds 10, and a delivery
+      message that says free from 30. Log “banner ran” inside the computed that builds the message.
+    </p>
+    <p>Make that line appear only when the message can change, not on every press.</p>
+  </ng-container>
+  <ng-container done-when>
+    “banner ran” is in the console once when the page loads and once more on the third press, when
+    the total reaches 30. No other press logs it.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="checkoutCode" mark="readonly free = computed(" />
+  </ng-container>
+</app-build-it>
