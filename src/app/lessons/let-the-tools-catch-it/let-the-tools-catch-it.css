@@ -1,0 +1,44 @@
+.path {
+  font-size: 1rem;
+}
+
+.mistakes {
+  display: grid;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.mistakes li {
+  display: grid;
+  padding: 8px 12px;
+  border: 2px solid var(--line);
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+}
+
+.mistakes span {
+  color: var(--soft);
+  font-size: 0.85rem;
+}
+
+.checks {
+  margin-top: 16px;
+}
+
+.checks li {
+  padding: 6px 0;
+  border-bottom: 2px solid var(--line);
+}
+
+.checks b {
+  color: var(--three);
+}
+
+.checks .through b {
+  color: var(--two);
+}
+
+/* Tool output has long lines. */
+.tools {
+  --column: 520px;
+}
