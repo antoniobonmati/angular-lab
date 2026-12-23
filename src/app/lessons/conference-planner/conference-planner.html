@@ -1,0 +1,269 @@
+<app-project-app>
+  <p class="intro">
+    This is the app of step 9, running the same code. One thing differs: it has a small router of
+    its own inside this page, so your address bar does not change. Its talks and speakers are made
+    up, and come from the practice server you copy in step 1. Nothing is saved, and Day 2 fails the
+    first time you open it, on purpose.
+  </p>
+  <p class="address">
+    @if (address()) {
+      Demo address <code>{{ address() }}</code>
+    } @else {
+      The app starts here. It needs JavaScript.
+    }
+  </p>
+  <div class="screen" #screen></div>
+</app-project-app>
+
+<app-project-needs>
+  <ul>
+    <li>
+      Show the talks of each day with their times and speakers, say when they are loading or could
+      not load, and let the visitor try again.
+    </li>
+    <li>Let the visitor put talks in a plan, and find them on a page of their own.</li>
+    <li>Download the code of a page only when somebody opens it.</li>
+    <li>Keep the organiser area for organisers. A switch stands in for signing in.</li>
+    <li>
+      Let an organiser edit a talk: a title no other talk has, one speaker or more, each with a
+      name, and a length set with a control of your own.
+    </li>
+    <li>Ask before clearing the plan, in a dialog made from code.</li>
+    <li>Not work out a talk’s time again when nothing about the talk changed.</li>
+    <li>Come with tests for the guarded route and for My plan.</li>
+  </ul>
+</app-project-needs>
+
+<app-project-step heading="Load the talks of a day">
+  <ng-container task>
+    <p>
+      Make a new project with <code>ng new conference-planner</code>, pressing Enter at every
+      question, and delete <code>app.html</code>, <code>app.css</code> and <code>app.spec.ts</code>.
+      Copy <code>practice-server.ts</code>: a functional interceptor that plays the server in your
+      browser’s memory. It stands in for a real one, and you will not change it. Then write a
+      <code>DayPage</code> that loads one day’s talks with <code>httpResource</code>, and let
+      <code>App</code> choose the day with two buttons. The router comes back in step 3.
+    </p>
+    <p>
+      Lessons that help:
+      <a routerLink="/learn/async-data/what-every-request-carries">What every request carries</a>,
+      <a routerLink="/learn/async-data/which-response-wins">Which response wins the race?</a>
+      and
+      <a routerLink="/learn/first-data/loading-empty-and-failed">Loading, empty and failed</a>.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    <code>ng serve</code> shows “Loading…”, then three talks with their times. “Day 2” says “Could
+    not load the talks.” Press “Load again”: its three talks are there.
+  </ng-container>
+  <app-solution-files solution [files]="solutions[0]" />
+</app-project-step>
+
+<app-project-step heading="Plan talks">
+  <ng-container task>
+    <p>
+      Write a <code>PlannerStore</code>: a signal with the ids of the planned talks, and a
+      <code>computed()</code> count. Nothing provides it by itself, so <code>App</code> does. Move a
+      talk’s title and speakers into a component, <code>TalkItem</code>, that takes the talk with
+      <code>input()</code> and shows whatever its parent puts inside it: here, the time and a
+      checkbox.
+    </p>
+    <p>
+      Lessons that help:
+      <a routerLink="/learn/signals/when-computed-runs-again">When does a computed run again?</a>,
+      <a routerLink="/learn/components/inputs-outputs-two-way"
+        >Inputs, outputs and two-way values</a
+      >
+      and
+      <a routerLink="/learn/components/content-projection">Let the parent fill the gaps</a>.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    Tick two talks: the page says “In your plan: 2”, and each talk names its speakers. Open Day 2,
+    load it, and go back to Day 1: both are still ticked.
+  </ng-container>
+  <app-solution-files solution [files]="solutions[1]" />
+</app-project-step>
+
+<app-project-step heading="Give each page an address, loaded when needed">
+  <ng-container task>
+    <p>
+      Make routes for <code>days/:day</code> and <code>plan</code> under one parent route, and
+      provide the store on that parent instead of on <code>App</code>: every page under it then
+      shares one store. Load each page with <code>loadComponent</code>.
+      <code>withComponentInputBinding()</code> fills the <code>day</code> input from the address.
+      Write a <code>PlanPage</code> that loads all the talks and keeps the planned ones.
+    </p>
+    <p>
+      Lessons that help:
+      <a routerLink="/learn/routing/share-a-store">Share a store across child routes</a>,
+      <a routerLink="/learn/routing/lazy-routes">Load a route only when needed</a>,
+      <a routerLink="/learn/routing/same-component-new-parameter">Same component, new parameter</a>
+      and
+      <a routerLink="/learn/providers/how-many-instances">One service, how many instances?</a>
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    Tick a talk on Day 1 and open “My plan”: it is there, and the address ends in
+    <code>/plan</code>. Run <code>ng build</code>: <code>day-page</code> and
+    <code>plan-page</code> are listed under “Lazy chunk files”, apart from the first download.
+  </ng-container>
+  <app-solution-files solution [files]="solutions[2]" />
+</app-project-step>
+
+<app-project-step heading="Keep the organiser area for organisers">
+  <ng-container task>
+    <p>
+      Write an <code>Organiser</code> service with one signal, set by a switch that stands in for
+      signing in. A <code>canMatch</code> guard asks for the service with <code>inject()</code> and
+      sends everybody else to a page that says why. Load the area with <code>loadChildren</code>. A
+      guard is not security: it runs in the visitor’s browser, so a real server must check every
+      request.
+    </p>
+    <p>
+      Lessons that help:
+      <a routerLink="/learn/dependency-injection/two-injector-trees"
+        >Two injector trees, one lookup</a
+      >
+      and
+      <a routerLink="/learn/routing/guard-a-visit">Stop or redirect a visit</a>.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    With the switch off, “Organiser area” says “This area is for organisers.” and the address ends
+    in <code>/organisers-only</code>. Tick the switch and press it again: all six talks are there.
+  </ng-container>
+  <app-solution-files solution [files]="solutions[3]" />
+</app-project-step>
+
+<app-project-step heading="Edit a talk and its speakers">
+  <ng-container task>
+    <p>
+      Give each talk in the organiser area an “Edit” link to <code>talks/:id</code>. The
+      <code>TalkEditor</code> loads the talk and keeps the form’s copy in a
+      <code>linkedSignal()</code>, so the copy starts again when the talk arrives. A title is
+      required, and one speaker or more, each with a name. Speakers can be added and removed, and
+      “Save” sends a <code>PUT</code>.
+    </p>
+    <p>
+      Lessons that help:
+      <a routerLink="/learn/signals/choice-that-resets"
+        >A choice that resets when its list changes</a
+      >,
+      <a routerLink="/learn/signal-forms/a-form-is-a-signal">A form is a signal</a>
+      and
+      <a routerLink="/learn/signal-forms/lists-of-fields">Lists of fields</a>.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    Edit “Signals in a large app”, add a second speaker and press “Save”: it says “Saved.”, and “All
+    talks” shows both names. Remove every speaker: “Add at least one speaker.” Add one and press
+    “Save” with its box empty: “Name every speaker.” appears, and the cursor is in that box.
+  </ng-container>
+  <app-solution-files solution [files]="solutions[4]" />
+</app-project-step>
+
+<app-project-step heading="Refuse a taken title, and build your own control">
+  <ng-container task>
+    <p>
+      Ask the server with <code>validateHttp()</code> for talks with the same title; one that is not
+      this talk means the title is taken. Say when it is checking, and save nothing until it knows:
+      <code>ignoreValidators: 'none'</code>. Then write a <code>MinutesPicker</code> that implements
+      <code>FormValueControl&lt;number&gt;</code> and connect it with <code>[formField]</code>. The
+      <code>min()</code> and <code>max()</code> rules reach it as inputs.
+    </p>
+    <p>
+      Lessons that help:
+      <a routerLink="/learn/signal-forms/ask-the-server">Ask the server if a name is free</a>
+      and
+      <a routerLink="/learn/signal-forms/your-own-control">Build your own control</a>.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    Give a talk the title “Forms people can finish”, which another one has, and press Tab: “Checking
+    the title…”, then “Another talk has that title.”, and “Save” saves nothing. The length goes up
+    and down by 15 minutes, from 15 to 90. Save a new length: the day’s page shows the new end time.
+  </ng-container>
+  <app-solution-files solution [files]="solutions[5]" />
+</app-project-step>
+
+<app-project-step heading="Ask before clearing the plan">
+  <ng-container task>
+    <p>
+      Add “Clear my plan” to My plan. It makes a <code>ConfirmDialog</code> from code with
+      <code>ViewContainerRef.createComponent()</code>, gives it <code>inputBinding()</code> and
+      <code>outputBinding()</code>, and destroys it once it is answered. The dialog opens with
+      <code>showModal()</code>, so the browser blocks the rest of the page, moves the focus into the
+      dialog, closes it on Escape and gives the focus back.
+    </p>
+    <p>
+      Lesson that helps:
+      <a routerLink="/learn/components/open-a-dialog-from-code">Open a dialog from code</a>.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    With talks planned, press “Clear my plan”: a dialog asks first. Escape closes it, the plan is as
+    it was and the focus is back on the button. “Remove all” empties the plan.
+  </ng-container>
+  <app-solution-files solution [files]="solutions[6]" />
+</app-project-step>
+
+<app-project-step heading="Measure, then change">
+  <ng-container task>
+    <p>
+      Measure first. Add <code>console.count('timeSlot')</code> to <code>timeSlot()</code>, open the
+      browser’s console, open Day 1 and tick talks: the count climbs with every tick, though no time
+      changed, because the template calls the function each time it runs. Then change one thing:
+      build the times in a <code>computed()</code>, and delete the line
+      <code>protected readonly timeSlot</code>. Count again. The app above has the change and still
+      counts, so your console shows its counts too.
+    </p>
+    <p>
+      Lessons that help:
+      <a routerLink="/learn/performance/find-what-is-slow-first">Find what is slow first</a>
+      and
+      <a routerLink="/learn/signals/what-re-renders">What makes a component re-render?</a>
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    Before the change, every tick adds three counts. After it, the three counts come when the talks
+    arrive, and ticking adds none.
+  </ng-container>
+  <app-solution-files solution [files]="solutions[7]" />
+</app-project-step>
+
+<app-project-step heading="Test the guard, and replace one provider">
+  <ng-container task>
+    <p>
+      Write two spec files. One visits <code>/organiser</code> with the switch off and then on. The
+      other gives My plan a store that already holds a talk. The real store is provided on a route,
+      so give yours on that route too.
+    </p>
+    <p>
+      Lessons that help:
+      <a routerLink="/learn/testing/test-a-route">Test a route with its guards</a>
+      and
+      <a routerLink="/learn/testing/replace-one-provider">Replace one provider at the right level</a
+      >.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    <code>ng test</code> passes. Delete the <code>canMatch</code> line in
+    <code>app.routes.ts</code>: “sends a visitor away” fails. Put it back. Now give your store
+    beside <code>provideRouter()</code> instead of on the route: the My plan test fails, because the
+    route’s own store answers first.
+  </ng-container>
+  <app-solution-files solution [files]="solutions[8]" />
+</app-project-step>
+
+<app-project-ideas>
+  <ul>
+    <li>Give each talk on My plan a button that takes it out.</li>
+    <li>Warn when two planned talks are at the same time, with a <code>computed()</code>.</li>
+    <li>Keep the plan after a reload: save the ids in <code>localStorage</code>.</li>
+    <li>
+      Wait until the typing stops before asking about a title, with the <code>debounce</code> option
+      of <code>validateHttp()</code>.
+    </li>
+  </ul>
+</app-project-ideas>
