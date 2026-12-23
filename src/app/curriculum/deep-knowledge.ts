@@ -105,7 +105,12 @@ export const DEEP_KNOWLEDGE: Level = {
               load: () =>
                 import('../lessons/ask-the-server/ask-the-server').then((m) => m.AskTheServer),
             },
-            { slug: 'lists-of-fields', title: 'Lists of fields' },
+            {
+              slug: 'lists-of-fields',
+              title: 'Lists of fields',
+              load: () =>
+                import('../lessons/lists-of-fields/lists-of-fields').then((m) => m.ListsOfFields),
+            },
             { slug: 'your-own-control', title: 'Build your own control' },
           ],
         },
