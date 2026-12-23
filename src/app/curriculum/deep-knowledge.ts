@@ -393,6 +393,10 @@ export const DEEP_KNOWLEDGE: Level = {
             {
               slug: 'the-page-is-html-then-it-wakes-up',
               title: 'The page is HTML, then it wakes up',
+              load: () =>
+                import('../lessons/the-page-is-html-then-it-wakes-up/the-page-is-html-then-it-wakes-up').then(
+                  (m) => m.ThePageIsHtmlThenItWakesUp,
+                ),
             },
             { slug: 'wake-only-what-changed', title: 'Wake only what changed' },
             { slug: 'renders-without-zones', title: 'Renders without zones' },
