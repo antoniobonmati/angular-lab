@@ -99,7 +99,14 @@ export const DEEP_KNOWLEDGE: Level = {
                   (m) => m.BehaviorWithoutInheritance,
                 ),
             },
-            { slug: 'guide-focus-announce-changes', title: 'Guide focus, announce changes' },
+            {
+              slug: 'guide-focus-announce-changes',
+              title: 'Guide focus, announce changes',
+              load: () =>
+                import('../lessons/guide-focus-announce-changes/guide-focus-announce-changes').then(
+                  (m) => m.GuideFocusAnnounceChanges,
+                ),
+            },
             { slug: 'stop-xss-at-the-template', title: 'Stop XSS at the template' },
             { slug: 'open-a-dialog-from-code', title: 'Open a dialog from code' },
           ],

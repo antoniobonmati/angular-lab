@@ -1,0 +1,23 @@
+:host {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+}
+
+ul {
+  justify-self: stretch;
+}
+
+li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 2px solid var(--line);
+}
+
+p {
+  min-height: 1.6em;
+  font-weight: 600;
+}
