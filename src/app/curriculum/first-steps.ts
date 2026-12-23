@@ -103,7 +103,14 @@ export const FIRST_STEPS: Level = {
                   (m) => m.DescribeYourData,
                 ),
             },
-            { slug: 'a-value-that-may-be-missing', title: 'A value that may be missing' },
+            {
+              slug: 'a-value-that-may-be-missing',
+              title: 'A value that may be missing',
+              load: () =>
+                import('../lessons/a-value-that-may-be-missing/a-value-that-may-be-missing').then(
+                  (m) => m.AValueThatMayBeMissing,
+                ),
+            },
             { slug: 'one-of-these-options', title: 'One of these options' },
           ],
         },
