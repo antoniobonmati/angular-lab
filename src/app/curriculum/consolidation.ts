@@ -152,7 +152,14 @@ export const CONSOLIDATION: Level = {
           title: 'Working with a server',
           question: 'What if the save fails?',
           lessons: [
-            { slug: 'create-edit-delete', title: 'Create, edit, delete' },
+            {
+              slug: 'create-edit-delete',
+              title: 'Create, edit, delete',
+              load: () =>
+                import('../lessons/create-edit-delete/create-edit-delete').then(
+                  (m) => m.CreateEditDelete,
+                ),
+            },
             {
               slug: 'sign-in-and-stay-signed-in',
               title: 'Sign in and stay signed in',

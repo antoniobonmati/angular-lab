@@ -1,0 +1,147 @@
+<app-experiment
+  question="The list shows 4 books. You add one, and the server answers “201 Created”. How many books does the list show now?"
+  [choices]="[4, 5]"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p class="intro">
+      A page lists the books of a server with <code>httpResource</code>. Its form sends a new book
+      with <code>HttpClient</code>, and the server saves it. <b>Then what?</b>
+    </p>
+    <label class="switch">
+      <input #after type="checkbox" [checked]="reloads()" (change)="setReloads(after.checked)" />
+      Reload the list after a change
+    </label>
+  </div>
+
+  <div stage>
+    <div class="demo" #demo [attr.inert]="result() ? null : ''">
+      @if (ready()) {
+        @for (current of [round()]; track current) {
+          <app-book-admin [reloads]="reloads()" />
+        }
+      }
+    </div>
+    <p class="note">
+      Real requests to a demo API of this page’s own. “Run it” presses “Add book”. Afterwards,
+      rename and delete as you like.
+    </p>
+  </div>
+
+  @if (result(); as result) {
+    <div class="answer">
+      <h2>
+        @if (result.guess === result.count) {
+          Right: {{ result.count }}.
+        } @else {
+          You said {{ result.guess }}. It is {{ result.count }}.
+        }
+      </h2>
+      @if (reloads()) {
+        <p>
+          After the server said yes, the page asked for the list again. It now shows what the server
+          has, with the id the server picked.
+        </p>
+      } @else {
+        <p>
+          The server has 5 books. The page still has the answer it got before the save, and nothing
+          told it to ask again.
+        </p>
+        <p>Now turn the switch on and predict again.</p>
+      }
+    </div>
+  }
+</app-experiment>
+
+<section class="code" aria-labelledby="code-title">
+  <h2 id="code-title">The code behind it</h2>
+  <div class="pair">
+    <div>
+      <h3>The problem: save and forget</h3>
+      <app-code-sample [code]="staleCode" mark="subscribe();" />
+    </div>
+    <div>
+      <h3>The fix: ask again</h3>
+      <app-code-sample [code]="reloadCode" mark="this.books.reload()" />
+    </div>
+  </div>
+  <div class="grid">
+    <div>
+      <h3>Create, edit, delete</h3>
+      <app-code-sample [code]="verbsCode" mark="this.http.put" />
+    </div>
+  </div>
+</section>
+
+<section class="depth">
+  <h2>In depth</h2>
+  <div class="columns">
+    <section>
+      <h3>Read with a resource, write with HttpClient</h3>
+      <p>
+        A resource is for reading: when its request changes, it cancels the one before. A save must
+        not be cancelled like that. <code>HttpClient</code> sends nothing until you subscribe, and
+        sends once for each subscription.
+      </p>
+    </section>
+
+    <section>
+      <h3>Or change your own copy</h3>
+      <p>
+        Reloading is the simple choice, and usually enough. The server’s answer to a new book is the
+        book with its id, so you can also add it to the list yourself and save a request. Then you
+        have to repeat whatever the server does, such as sorting.
+      </p>
+      <app-code-sample [code]="localCode" mark="this.books.value.update" />
+    </section>
+
+    <section>
+      <h3>The list stays while it reloads</h3>
+      <p>
+        <code>reload()</code> keeps the old value on screen until the new one arrives, with the
+        status <code>reloading</code>. Nothing flashes.
+      </p>
+    </section>
+
+    <section>
+      <h3>One catch</h3>
+      <p>
+        <code>reload()</code> does nothing, and returns <code>false</code>, while a load is already
+        under way. A save that finishes just then may be missing from the list. Disable the form
+        while the list loads, or check the result.
+      </p>
+    </section>
+
+    <section>
+      <h3>When a write fails</h3>
+      <p>
+        The server changed nothing, so change nothing on screen either, say what happened, and keep
+        what the person typed.
+      </p>
+    </section>
+
+    <section>
+      <h3>PUT replaces</h3>
+      <p>
+        <code>PUT</code> sends the whole book, and a field you leave out is missing.
+        <code>PATCH</code> sends only the change, where the server offers it.
+      </p>
+    </section>
+  </div>
+</section>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own project, make a notes page: add, rename and delete. A service that keeps the notes
+      and answers a moment later stands for the server.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    Add, rename and delete a note: each change shows in the list a moment later.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="solutionCode" mark="this.notes.reload()" />
+  </ng-container>
+</app-build-it>
