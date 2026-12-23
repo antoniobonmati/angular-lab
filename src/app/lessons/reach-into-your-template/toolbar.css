@@ -1,0 +1,38 @@
+:host {
+  display: grid;
+  gap: 12px;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.show-code,
+.focus-last {
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 2px solid var(--control);
+  border-radius: 10px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+.show-code[aria-pressed='true'] {
+  border-color: var(--one);
+  font-weight: 700;
+}
+
+/* What the query holds. */
+[data-found] {
+  outline: 3px dashed var(--one);
+  outline-offset: 2px;
+}
+
+[data-found]:focus-visible {
+  outline-style: solid;
+}

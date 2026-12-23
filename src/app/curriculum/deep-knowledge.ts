@@ -78,6 +78,10 @@ export const DEEP_KNOWLEDGE: Level = {
             {
               slug: 'reach-into-your-template',
               title: 'Reach into your own template',
+              load: () =>
+                import('../lessons/reach-into-your-template/reach-into-your-template').then(
+                  (m) => m.ReachIntoYourTemplate,
+                ),
             },
             { slug: 'transform-values-for-display', title: 'Transform values for display' },
             {

@@ -1,0 +1,83 @@
+<app-experiment
+  question="How many elements does viewChildren('tool') find?"
+  [choices]="[2, 3, 4]"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p class="intro">
+      A <b>Toolbar</b> marks buttons with <code>#tool</code> in its template: <b>Bold</b>,
+      <b>Italic</b>, and <b>Code</b> inside an <code>&#64;if</code> that is false. It draws an
+      <code>app-help</code>, whose own template has a <code>#tool</code> button, and it projects a
+      <b>Share</b> button that the page marked <code>#tool</code>. Then it asks for
+      <code>viewChildren('tool')</code>.
+    </p>
+  </div>
+
+  <div stage>
+    @if (round()) {
+      <div class="demo">
+        @for (current of [round()]; track current) {
+          <app-toolbar>
+            <button type="button" class="btn tool" #tool>Share</button>
+          </app-toolbar>
+        }
+      </div>
+      <p class="note">
+        The query holds <b class="count">{{ found() }}</b> now. Those have a dashed outline.
+      </p>
+    } @else {
+      <ul class="plan">
+        <li>Draw the toolbar, with Code switched off</li>
+        <li>Ask it how many elements its query found</li>
+      </ul>
+    }
+  </div>
+
+  @if (result(); as result) {
+    <div class="answer">
+      <h2>
+        @if (result.guess === result.found) {
+          Right: {{ result.found }}.
+        } @else {
+          You said {{ result.guess }}. It finds {{ result.found }}.
+        }
+      </h2>
+      <p>
+        <code>viewChildren</code> looks at <b>this component’s own template</b>, as it is drawn now.
+        Bold and Italic are there. Code is written there but not drawn. Help’s button is in another
+        template, and Share was written by the page.
+      </p>
+      <p>Press “Show the Code button” and watch the query follow.</p>
+    </div>
+  }
+</app-experiment>
+
+<section class="code" aria-labelledby="code-title">
+  <h2 id="code-title">The code behind it</h2>
+  <div class="grid">
+    <app-code-sample [code]="toolbarCode" mark="viewChildren<ElementRef>('tool')" />
+    <app-code-sample [code]="pageCode" mark="#tool" />
+  </div>
+</section>
+
+<app-in-depth />
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own project, build a search bar: a “Search” button that shows a text box, with the
+      cursor already in it. Escape removes the box and puts the focus back on the button.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    Press “Search” with the keyboard and type at once: the letters appear in the box. Press Escape:
+    the box is gone and “Search” has the focus ring.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample
+      [code]="searchBarCode"
+      mark="afterRenderEffect(() => this.box()?.nativeElement.focus());"
+    />
+  </ng-container>
+</app-build-it>
