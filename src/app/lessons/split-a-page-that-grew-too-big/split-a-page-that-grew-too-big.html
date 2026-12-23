@@ -1,0 +1,139 @@
+<app-experiment
+  question="The buttons moved to their own component. You press “Bought Bread” there. What number does “To buy”, in another component, show?"
+  [choices]="[1, 2, 3]"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p class="intro">
+      A shopping page did two jobs in one component: it counted the items and it listed them with
+      buttons. Each job now has its own child, <code>ShoppingTotal</code> and
+      <code>ShoppingList</code>. The page kept the items.
+    </p>
+    <app-code-sample [code]="pageCode" mark='[count]="items().length"' />
+    <p class="intro">
+      The count goes down to one child. The items go down to the other, which announces
+      <code>bought</code> when a button is pressed.
+    </p>
+  </div>
+
+  <div stage>
+    <figure class="window">
+      <figcaption>What Angular draws</figcaption>
+      <div class="page demo" #page [attr.inert]="shown() === null ? '' : null">
+        <app-shopping-page />
+      </div>
+    </figure>
+    <p class="note">When you run it, the demo presses “Bought Bread”.</p>
+  </div>
+
+  @if (shown() !== null) {
+    <div class="answer rise">
+      <h2>
+        @if (predicted() === shown()) {
+          Right: {{ shown() }}.
+        } @else {
+          You said {{ predicted() }}. It shows {{ shown() }}.
+        }
+      </h2>
+      <p>
+        The list did not remove anything. It announced <code>bought</code>, the page removed Bread
+        from its own <code>items</code>, and the new values went down to both children: the number
+        to one, the list to the other.
+      </p>
+    </div>
+  }
+</app-experiment>
+
+<section class="code" aria-labelledby="code-title">
+  <h2 id="code-title">The code behind it</h2>
+  <p>
+    This is the page before, and the two children taken out of it. To split: pick a part with one
+    job, move its lines of template to a new component, pass in what it shows with
+    <code>input()</code>, and announce what it does with <code>output()</code>.
+  </p>
+  <div class="grid">
+    <div>
+      <h3>Before: one component</h3>
+      <app-code-sample [code]="bigCode" />
+    </div>
+    <div>
+      <h3>After: the count</h3>
+      <app-code-sample [code]="totalCode" />
+    </div>
+    <div>
+      <h3>After: the buttons</h3>
+      <app-code-sample [code]="listCode" />
+    </div>
+  </div>
+</section>
+
+<section class="depth">
+  <h2>In depth</h2>
+  <div class="grid">
+    <section>
+      <h3>Where does the data stay?</h3>
+      <p>
+        In the closest component that holds every part that needs it. Here both children need the
+        items, so they stay in the page.
+      </p>
+    </section>
+    <section>
+      <h3>Pass it down, do not copy it</h3>
+      <p>
+        A child that keeps its own copy of the list has a second truth, and the two can disagree.
+        Let it show what the parent gives it.
+      </p>
+    </section>
+    <section>
+      <h3>Styles move too</h3>
+      <p>
+        As you saw in “Styles that stay home”, a parent’s styles do not reach inside a child. Move
+        the rules for those lines along with them.
+      </p>
+    </section>
+    <section>
+      <h3>Do not split too early</h3>
+      <p>
+        Three lines used once are fine where they are. Split when a part has a job you can name, or
+        when you need it twice.
+      </p>
+    </section>
+  </div>
+</section>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your project, write a page with the tasks Cook and Clean in a signal, a line that says how
+      many are left, and a “Done” button for each. Then split it into two components,
+      <code>task-count</code> and <code>task-list</code>, and keep the tasks in <code>App</code>.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    After the split the page looks as before. Press “Done: Cook”: it says “Left: 1” and only “Done:
+    Clean” remains.
+  </ng-container>
+  <ng-container solution>
+    <div>
+      <h3>src/app/task-count/task-count.ts</h3>
+      <app-code-sample [code]="solutionCount" />
+    </div>
+    <div>
+      <h3>src/app/task-list/task-list.ts</h3>
+      <app-code-sample [code]="solutionList" mark="done.emit(task)" />
+    </div>
+    <div>
+      <h3>src/app/app.ts</h3>
+      <app-code-sample [code]="solutionClass" />
+    </div>
+    <div>
+      <h3>src/app/app.html</h3>
+      <app-code-sample [code]="solutionTemplate" />
+    </div>
+    <p>
+      <code>ng generate component</code> also writes HTML files. Here the children keep their
+      template in the <code>.ts</code> file.
+    </p>
+  </ng-container>
+</app-build-it>

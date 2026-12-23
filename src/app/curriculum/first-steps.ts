@@ -178,7 +178,14 @@ export const FIRST_STEPS: Level = {
                   (m) => m.TellTheParentSomethingHappened,
                 ),
             },
-            { slug: 'split-a-page-that-grew-too-big', title: 'Split a page that grew too big' },
+            {
+              slug: 'split-a-page-that-grew-too-big',
+              title: 'Split a page that grew too big',
+              load: () =>
+                import('../lessons/split-a-page-that-grew-too-big/split-a-page-that-grew-too-big').then(
+                  (m) => m.SplitAPageThatGrewTooBig,
+                ),
+            },
           ],
         },
         {

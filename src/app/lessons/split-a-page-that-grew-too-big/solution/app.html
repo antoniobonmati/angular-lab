@@ -1,0 +1,2 @@
+<app-task-count [count]="tasks().length" />
+<app-task-list [tasks]="tasks()" (done)="finish($event)" />
