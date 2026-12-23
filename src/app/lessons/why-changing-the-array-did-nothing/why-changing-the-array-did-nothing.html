@@ -1,0 +1,113 @@
+<app-experiment
+  question="The demo calls addPear(), which pushes a pear into the list and calls set(). How many fruits does the page show?"
+  [choices]="[1, 2, 3]"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p class="intro">
+      A signal can hold a list too. <code>push</code> is the JavaScript way to add to an array: it
+      changes the array you already have. <code>addPear</code> pushes, then gives that array back to
+      the signal.
+    </p>
+    <app-code-sample [code]="basketCode" mark="fruits.push('Pear');" />
+    <p class="intro">
+      <code>[...fruits, 'Plum']</code>, in <code>addPlum</code>, is different: it makes a
+      <b>new</b> array with the old fruits and one more.
+    </p>
+  </div>
+
+  <div stage>
+    <figure class="window">
+      <figcaption>What Angular draws</figcaption>
+      <div class="page demo" #page [attr.inert]="shown() === null ? '' : null">
+        <app-basket />
+      </div>
+    </figure>
+    <p class="note">When you run it, the demo calls <code>addPear()</code>.</p>
+  </div>
+
+  @if (shown(); as shown) {
+    <div class="answer rise">
+      <h2>
+        @if (predicted() === shown) {
+          Right: {{ shown }}.
+        } @else {
+          You said {{ predicted() }}. The page shows {{ shown }}.
+        }
+      </h2>
+      <p>
+        <code>set</code> compares what you give it with what it holds. <code>push</code> changed the
+        array, but it is still the very same array, so for the signal nothing changed and it told
+        nobody. The pear is in the list; the page has not looked.
+      </p>
+      <p>
+        Now press “Add a plum”. It gives the signal a new array, and the pear and the plum both
+        appear.
+      </p>
+    </div>
+  }
+</app-experiment>
+
+<section class="code" aria-labelledby="code-title">
+  <h2 id="code-title">The code behind it</h2>
+  <p>
+    To change a list in a signal, make a new one. <code>[...fruits, name]</code> adds.
+    <code>filter</code> gives back a new array too, without the items you leave out.
+    <code>update</code> hands you the old list to start from.
+  </p>
+  <app-code-sample [code]="newArraysCode" mark="[...fruits, name]" />
+</section>
+
+<section class="depth">
+  <h2>In depth</h2>
+  <div class="grid">
+    <section>
+      <h3>It can seem to work</h3>
+      <p>
+        Push from a button of the same component and the new line shows, because the click makes
+        Angular read the template again. A <code>computed()</code> made from that list still has the
+        old result.
+      </p>
+    </section>
+    <section>
+      <h3><code>update</code> is no different</h3>
+      <p>
+        Push inside <code>update()</code> and return the same array, and the signal sees no change
+        either.
+      </p>
+    </section>
+    <section>
+      <h3>It does not look inside</h3>
+      <p>
+        A signal asks “is this the very same array?”, not “is it different inside?”. A new array
+        counts as a change even with the same items in it.
+      </p>
+    </section>
+    <section>
+      <h3>Objects work the same way</h3>
+      <p>
+        Change a property of an object in a signal and nothing is told. Give the signal a new
+        object:
+        <code>{{ "{ ...book, title: 'Emma' }" }}</code>.
+      </p>
+    </section>
+  </div>
+</section>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your project, keep the guests Ana and Ben in a signal. List them, count them with
+      <code>computed()</code>, and add a button, Invite Carla, that adds her to the list.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    The page lists Ana and Ben and says “Guests: 2”. Press Invite Carla: it lists three names and
+    says “Guests: 3”.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="solutionClass" mark="[...guests, 'Carla']" />
+    <app-code-sample [code]="solutionTemplate" />
+  </ng-container>
+</app-build-it>

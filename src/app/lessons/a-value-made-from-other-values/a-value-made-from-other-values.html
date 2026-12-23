@@ -1,0 +1,108 @@
+<app-experiment
+  question="The demo presses “One more ticket” once. What number does the “Plain field” line show?"
+  [choices]="[5, 10, 15]"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p class="intro">
+      A total is <b>made from</b> other values: the price and the number of tickets. This class
+      makes it twice: once in a plain field, and once with <code>computed()</code>, which takes a
+      function and gives back a signal that holds its result.
+    </p>
+    <app-code-sample [code]="ticketsCode" mark="computed(() => this.tickets() * this.price)" />
+  </div>
+
+  <div stage>
+    <figure class="window">
+      <figcaption>What Angular draws</figcaption>
+      <div class="page demo" #page [attr.inert]="shown() === null ? '' : null">
+        <app-tickets />
+      </div>
+    </figure>
+    <p class="note">When you run it, the demo presses the button.</p>
+  </div>
+
+  @if (shown(); as shown) {
+    <div class="answer rise">
+      <h2>
+        @if (predicted() === shown) {
+          Right: {{ shown }}.
+        } @else {
+          You said {{ predicted() }}. The line shows {{ shown }}.
+        }
+      </h2>
+      <p>
+        <code>plainTotal</code> was worked out once, when Angular made the object. Adding a ticket
+        does not run that line again. The click did make Angular read the field again, and it found
+        the same 10.
+      </p>
+      <p>
+        <code>total</code> says 15. While its function ran it read <code>tickets()</code>, so
+        Angular knows the total depends on it and works it out again when it changes. You never set
+        it.
+      </p>
+    </div>
+  }
+</app-experiment>
+
+<section class="code" aria-labelledby="code-title">
+  <h2 id="code-title">The code behind it</h2>
+  <p>
+    You read a computed value like any signal, with <code>()</code>. It has no <code>set</code> and
+    no <code>update</code>: to change it, change what it is made from. One computed value can be
+    made from another.
+  </p>
+  <app-code-sample [code]="receiptCode" mark="this.total()" />
+</section>
+
+<section class="depth">
+  <h2>In depth</h2>
+  <div class="grid">
+    <section>
+      <h3>It works only when asked</h3>
+      <p>
+        The function does not run until something reads the value. Then the result is kept: ten
+        readers get the same answer from one run, until something it read changes.
+      </p>
+    </section>
+    <section>
+      <h3>Make it from signals</h3>
+      <p>
+        <code>computed()</code> only notices signals. Read a plain field inside it, change that
+        field, and the old result stays.
+      </p>
+    </section>
+    <section>
+      <h3>Work it out, change nothing</h3>
+      <p>
+        Its function should only give back a value. Setting a signal inside it stops with error
+        <code>NG0600</code>.
+      </p>
+    </section>
+    <section>
+      <h3>Short sums can stay in the template</h3>
+      <p>
+        <code>{{ '{{ tickets() * price }}' }}</code> follows the signal too. Use
+        <code>computed()</code> when the value deserves a name or the class needs it.
+      </p>
+    </section>
+  </div>
+</section>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your project, make two signals, <code>width</code> starting at 2 and
+      <code>height</code> starting at 3, a computed <code>area</code>, and the buttons Wider and
+      Taller, which each add one.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    The page says “Area: 6”. Press Wider and it says 9; then press Taller and it says 12.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="solutionClass" mark="computed(() => this.width() * this.height())" />
+    <app-code-sample [code]="solutionTemplate" />
+  </ng-container>
+</app-build-it>

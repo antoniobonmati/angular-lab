@@ -51,9 +51,9 @@ The visitor knows basic HTML, CSS and JavaScript (S22) and nothing about Angular
 - [x] F1 Your first component (4 lessons): from an empty folder to a page made of components.
 - [x] F2 Templates (5): values, properties, events, conditions and lists.
 - [x] F3 TypeScript you need (3): only the types a component needs.
-- [ ] F4 First signals (3): why the screen follows a signal and not a plain field or a changed array.
-- [ ] F5 Components that talk (3): data down, events up.
-- [ ] F6 Your first service (2): one place for shared data; no word about several instances yet.
+- [x] F4 First signals (3): why the screen follows a signal and not a plain field or a changed array.
+- [x] F5 Components that talk (3): data down, events up.
+- [x] F6 Your first service (2): one place for shared data; no word about several instances yet.
 - [ ] F7 Your first pages (4): routes, links, a parameter, a page for wrong addresses.
 - [ ] F8 Your first form (3): a Signal Form with one rule and a submit.
 - [ ] F9 Your first data (3): loading, empty and failed. Uses the demo API built by Deep knowledge (D1).

@@ -1,0 +1,10 @@
+app-plain-count,
+app-signal-count {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+}
+
+app-signal-count {
+  margin-top: 16px;
+}

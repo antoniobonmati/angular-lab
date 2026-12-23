@@ -1,0 +1,123 @@
+<app-experiment
+  question="The two tags have no inputs and no outputs. The demo adds an apple and a pear in the shop. What number does the count show?"
+  [choices]="[0, 1, 2]"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p class="intro">
+      A service keeps the fruits of a basket. The shop adds to it, and another component shows how
+      many there are. Both ask for it with <code>inject(Basket)</code>.
+    </p>
+    <app-code-sample [code]="basketCode" mark="@Service()" />
+    <app-code-sample [code]="shopCode" mark="inject(Basket)" />
+    <app-code-sample [code]="countCode" mark="inject(Basket)" />
+  </div>
+
+  <div stage>
+    <figure class="window">
+      <figcaption>What Angular draws</figcaption>
+      <div class="page demo" #page [attr.inert]="shown() === null ? '' : null">
+        <app-basket-count />
+        <app-shop />
+      </div>
+    </figure>
+    <p class="note">When you run it, the demo presses both buttons of the shop.</p>
+  </div>
+
+  @if (shown() !== null) {
+    <div class="answer rise">
+      <h2>
+        @if (predicted() === shown()) {
+          Right: {{ shown() }}.
+        } @else {
+          You said {{ predicted() }}. It shows {{ shown() }}.
+        }
+      </h2>
+      <p>
+        Both components asked for <code>Basket</code> and got the same one. The shop changed the
+        signal in it; the count reads that signal, so Angular updated the count. Neither component
+        knows that the other exists.
+      </p>
+    </div>
+  }
+</app-experiment>
+
+<section class="code" aria-labelledby="code-title">
+  <h2 id="code-title">The code behind it</h2>
+  <p>
+    This is all the page writes. With inputs and outputs, the page would have to keep the fruits,
+    listen to the shop and pass the number to the count.
+  </p>
+  <app-code-sample [code]="pageCode" />
+</section>
+
+<section class="depth">
+  <h2>In depth</h2>
+  <div class="grid">
+    <section>
+      <h3>Let the service do the changing</h3>
+      <p>
+        The shop calls <code>add()</code>; it does not build the new array itself. How the basket
+        changes is written in one place.
+      </p>
+    </section>
+    <section>
+      <h3>Share what is worked out, too</h3>
+      <p>
+        <code>count</code> is a <code>computed()</code> in the service, so every component gets the
+        same answer and none of them counts on its own.
+      </p>
+    </section>
+    <section>
+      <h3>Inputs or a service?</h3>
+      <p>
+        Between a parent and its child, inputs and outputs are clear: the tag shows what goes in and
+        out. Use a service when parts that are far apart need the same data.
+      </p>
+    </section>
+    <section>
+      <h3>Any number of readers</h3>
+      <p>
+        Put a second <code>&lt;app-basket-count /&gt;</code> anywhere and it shows the same number.
+        Nothing else has to change.
+      </p>
+    </section>
+  </div>
+</section>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your project, make a <code>Favourites</code> service with a list of books. Write two
+      components by hand next to it: <code>add-book.ts</code> has a button “Add Dune”, and
+      <code>book-list.ts</code> lists the books. Show both in <code>app.html</code>, with no inputs
+      or outputs.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    The list says “No books yet.”. Press “Add Dune” and it shows Dune.
+  </ng-container>
+  <ng-container solution>
+    <div>
+      <h3>src/app/favourites.ts</h3>
+      <app-code-sample [code]="solutionService" mark="@Service()" />
+    </div>
+    <div>
+      <h3>src/app/add-book.ts</h3>
+      <app-code-sample [code]="solutionAdd" mark="inject(Favourites)" />
+    </div>
+    <div>
+      <h3>src/app/book-list.ts</h3>
+      <app-code-sample [code]="solutionList" mark="inject(Favourites)" />
+    </div>
+    <div>
+      <h3>src/app/app.ts</h3>
+      <app-code-sample [code]="solutionClass" />
+    </div>
+    <div>
+      <h3>src/app/app.html</h3>
+      <app-code-sample [code]="solutionTemplate" />
+    </div>
+  </ng-container>
+</app-build-it>

@@ -1,0 +1,5 @@
+app-shopping-page {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+}

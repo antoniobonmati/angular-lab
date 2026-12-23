@@ -1,0 +1,119 @@
+<app-experiment
+  question="The demo presses “Like Soup” once and “Like Salad” once. What number does the “Likes” line show?"
+  [choices]="[0, 1, 2]"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p class="intro">
+      A child does not change its parent’s data. It says that something happened, and the parent
+      decides what to do. <code>output()</code> gives the child something it can announce, and
+      <code>emit(…)</code> announces it, here with the dish’s name.
+    </p>
+    <app-code-sample [code]="dishCode" mark="liked.emit(name())" />
+    <p class="intro">
+      The parent listens with round brackets, as for a click. <code>$event</code> is the value the
+      child sent.
+    </p>
+    <app-code-sample [code]="menuCode" mark='(liked)="like($event)"' />
+  </div>
+
+  <div stage>
+    <figure class="window">
+      <figcaption>What Angular draws</figcaption>
+      <div class="page demo" #page [attr.inert]="shown() === null ? '' : null">
+        <app-menu />
+      </div>
+    </figure>
+    <p class="note">When you run it, the demo presses both buttons.</p>
+  </div>
+
+  @if (shown() !== null) {
+    <div class="answer rise">
+      <h2>
+        @if (predicted() === shown()) {
+          Right: {{ shown() }}.
+        } @else {
+          You said {{ predicted() }}. The menu counts {{ shown() }}.
+        }
+      </h2>
+      <p>
+        Both buttons ran <code>emit</code>. Only the Soup tag listens to <code>liked</code>, so only
+        that one reaches <code>like()</code>. What Salad announced went nowhere, and that is not an
+        error.
+      </p>
+    </div>
+  }
+</app-experiment>
+
+<section class="code" aria-labelledby="code-title">
+  <h2 id="code-title">The code behind it</h2>
+  <p>
+    Data goes down with <code>input()</code>; news comes up with <code>output()</code>.
+    <code>output&lt;string&gt;()</code> sends text. <code>output()</code>, with no type, can just
+    say that something happened.
+  </p>
+  <app-code-sample [code]="closeCode" mark="closed.emit()" />
+</section>
+
+<section class="depth">
+  <h2>In depth</h2>
+  <div class="grid">
+    <section>
+      <h3>Only the child’s own tag hears it</h3>
+      <p>
+        A click on a button also reaches the elements around it. An output does not: a
+        <code>(liked)</code> on a <code>div</code> around the tag hears nothing.
+      </p>
+    </section>
+    <section>
+      <h3>A misspelled listener is silent</h3>
+      <p>
+        <code>(likd)="like($event)"</code> builds with no error and never runs. If nothing happens,
+        check the spelling first.
+      </p>
+    </section>
+    <section>
+      <h3>Name what happened</h3>
+      <p>
+        <code>liked</code> or <code>closed</code>, not <code>addOneLike</code>. The child does not
+        know what its parent will do with the news.
+      </p>
+    </section>
+    <section>
+      <h3>One child, many parents</h3>
+      <p>
+        <code>Dish</code> knows nothing about counting. Another parent can use the same child and do
+        something else when it is liked.
+      </p>
+    </section>
+  </div>
+</section>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your project, run <code>ng generate component like-button</code>. Give it a button and an
+      output <code>liked</code>. Use it twice in <code>app.html</code> and count every like in one
+      signal in <code>App</code>.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    The page says “Likes: 0”. Press each Like button once: it says “Likes: 2”.
+  </ng-container>
+  <ng-container solution>
+    <div>
+      <h3>src/app/like-button/like-button.ts</h3>
+      <app-code-sample [code]="solutionChild" mark="liked.emit()" />
+    </div>
+    <div>
+      <h3>src/app/app.ts</h3>
+      <app-code-sample [code]="solutionClass" mark="imports: [LikeButton]," />
+    </div>
+    <div>
+      <h3>src/app/app.html</h3>
+      <app-code-sample [code]="solutionTemplate" mark='(liked)="add()"' />
+    </div>
+    <p>Here the child’s template is in its <code>.ts</code> file, so it needs no HTML file.</p>
+  </ng-container>
+</app-build-it>

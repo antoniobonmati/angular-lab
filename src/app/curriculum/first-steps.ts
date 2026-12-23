@@ -131,11 +131,29 @@ export const FIRST_STEPS: Level = {
           title: 'First signals',
           question: 'Why did the screen not change?',
           lessons: [
-            { slug: 'a-value-angular-can-watch', title: 'A value Angular can watch' },
-            { slug: 'a-value-made-from-other-values', title: 'A value made from other values' },
+            {
+              slug: 'a-value-angular-can-watch',
+              title: 'A value Angular can watch',
+              load: () =>
+                import('../lessons/a-value-angular-can-watch/a-value-angular-can-watch').then(
+                  (m) => m.AValueAngularCanWatch,
+                ),
+            },
+            {
+              slug: 'a-value-made-from-other-values',
+              title: 'A value made from other values',
+              load: () =>
+                import('../lessons/a-value-made-from-other-values/a-value-made-from-other-values').then(
+                  (m) => m.AValueMadeFromOtherValues,
+                ),
+            },
             {
               slug: 'why-changing-the-array-did-nothing',
               title: 'Why changing the array did nothing',
+              load: () =>
+                import('../lessons/why-changing-the-array-did-nothing/why-changing-the-array-did-nothing').then(
+                  (m) => m.WhyChangingTheArrayDidNothing,
+                ),
             },
           ],
         },
@@ -144,12 +162,30 @@ export const FIRST_STEPS: Level = {
           title: 'Components that talk',
           question: 'How does a child tell its parent?',
           lessons: [
-            { slug: 'give-a-child-some-data', title: 'Give a child some data' },
+            {
+              slug: 'give-a-child-some-data',
+              title: 'Give a child some data',
+              load: () =>
+                import('../lessons/give-a-child-some-data/give-a-child-some-data').then(
+                  (m) => m.GiveAChildSomeData,
+                ),
+            },
             {
               slug: 'tell-the-parent-something-happened',
               title: 'Tell the parent something happened',
+              load: () =>
+                import('../lessons/tell-the-parent-something-happened/tell-the-parent-something-happened').then(
+                  (m) => m.TellTheParentSomethingHappened,
+                ),
             },
-            { slug: 'split-a-page-that-grew-too-big', title: 'Split a page that grew too big' },
+            {
+              slug: 'split-a-page-that-grew-too-big',
+              title: 'Split a page that grew too big',
+              load: () =>
+                import('../lessons/split-a-page-that-grew-too-big/split-a-page-that-grew-too-big').then(
+                  (m) => m.SplitAPageThatGrewTooBig,
+                ),
+            },
           ],
         },
         {
@@ -157,8 +193,22 @@ export const FIRST_STEPS: Level = {
           title: 'Your first service',
           question: 'Where do I put data two components share?',
           lessons: [
-            { slug: 'move-the-data-into-a-service', title: 'Move the data into a service' },
-            { slug: 'two-components-one-service', title: 'Two components, one service' },
+            {
+              slug: 'move-the-data-into-a-service',
+              title: 'Move the data into a service',
+              load: () =>
+                import('../lessons/move-the-data-into-a-service/move-the-data-into-a-service').then(
+                  (m) => m.MoveTheDataIntoAService,
+                ),
+            },
+            {
+              slug: 'two-components-one-service',
+              title: 'Two components, one service',
+              load: () =>
+                import('../lessons/two-components-one-service/two-components-one-service').then(
+                  (m) => m.TwoComponentsOneService,
+                ),
+            },
           ],
         },
       ],
