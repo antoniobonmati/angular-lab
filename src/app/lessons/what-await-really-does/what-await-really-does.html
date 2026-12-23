@@ -1,0 +1,88 @@
+<app-experiment
+  question="Which position does “after await” take in the log?"
+  [choices]="[3, 4, 5]"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p class="intro">
+      <code>save()</code> is called without waiting for it. It has one <code>await</code>, and there
+      is <b>nothing to wait for</b>.
+    </p>
+    <app-code-sample
+      [code]="saveCode(timer())"
+      [mark]="timer() ? 'await new Promise((resolve) => setTimeout(resolve));' : 'await null;'"
+    />
+    <label class="switch blue">
+      <input #box type="checkbox" [checked]="timer()" (change)="setTimer(box.checked)" />
+      <span>Await a timer of 0 ms instead of <code>null</code></span>
+    </label>
+  </div>
+
+  <div stage>
+    <div class="demo">
+      <app-run-log [lines]="lines()" />
+    </div>
+    <p class="note">The log is the order the lines really ran in, in your browser.</p>
+  </div>
+
+  @if (result(); as result) {
+    <div class="answer rise">
+      <h2>
+        @if (result.guess === result.position) {
+          Right: {{ result.position }}.
+        } @else {
+          You said {{ result.guess }}. It was {{ result.position }}.
+        }
+      </h2>
+      @if (result.timer) {
+        <p>
+          The rest of <code>save()</code> is queued when the timer fires, one task later. By then
+          the script is over and <code>then</code> has run.
+        </p>
+      } @else {
+        <p>
+          <code>save()</code> ran until <code>await</code> and handed back a promise, so the caller
+          went on: “after” came first. The rest of <code>save()</code> waited as a microtask, ahead
+          of the <code>then()</code> queued later. Now turn the switch on.
+        </p>
+      }
+    </div>
+  }
+</app-experiment>
+
+<section class="code" aria-labelledby="code-title">
+  <h2 id="code-title">The code behind it</h2>
+  <p class="intro">The same function, written without <code>await</code>:</p>
+  <div class="pair">
+    <app-code-sample [code]="saveCode(false)" mark="await null;" />
+    <app-code-sample
+      code="function save(log) {
+  log('save starts');
+  return Promise.resolve(null).then(() => {
+    log('after await');
+  });
+}"
+      mark=".then(() => {"
+    />
+  </div>
+</section>
+
+<app-in-depth />
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own project, make a Save button whose saving takes one second (a timer can stand in
+      for the server). It reads “Saving…” meanwhile, and pressing it again does not save twice.
+      Count the saves.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    Double-click Save: it reads “Saving…” at once, and a second later you read “Saved 1 times”, not
+    2.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="buttonCode" mark="this.saving.set(true);" />
+  </ng-container>
+</app-build-it>

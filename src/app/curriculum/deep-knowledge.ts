@@ -266,7 +266,14 @@ export const DEEP_KNOWLEDGE: Level = {
                   (m) => m.EventLoopWhatRunsFirst,
                 ),
             },
-            { slug: 'what-await-really-does', title: 'What does await really do?' },
+            {
+              slug: 'what-await-really-does',
+              title: 'What does await really do?',
+              load: () =>
+                import('../lessons/what-await-really-does/what-await-really-does').then(
+                  (m) => m.WhatAwaitReallyDoes,
+                ),
+            },
             { slug: 'one-long-task-freezes', title: 'Why does one slow task freeze the page?' },
             { slug: 'what-every-request-carries', title: 'What every request carries' },
             {
