@@ -80,7 +80,14 @@ export const FIRST_STEPS: Level = {
                   (m) => m.ShowItOrHideIt,
                 ),
             },
-            { slug: 'repeat-it-for-every-item', title: 'Repeat it for every item' },
+            {
+              slug: 'repeat-it-for-every-item',
+              title: 'Repeat it for every item',
+              load: () =>
+                import('../lessons/repeat-it-for-every-item/repeat-it-for-every-item').then(
+                  (m) => m.RepeatItForEveryItem,
+                ),
+            },
           ],
         },
         {

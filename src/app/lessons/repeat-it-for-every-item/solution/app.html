@@ -1,0 +1,8 @@
+<ul>
+  @for (task of tasks(); track task.id) {
+    <li>{{ task.title }}</li>
+  } @empty {
+    <li>Nothing to do.</li>
+  }
+</ul>
+<button type="button" (click)="tasks.set([])">Clear</button>
