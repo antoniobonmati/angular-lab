@@ -231,7 +231,14 @@ export const CONSOLIDATION: Level = {
           title: 'Interfaces for everyone',
           question: 'Can you use it without a mouse?',
           lessons: [
-            { slug: 'use-it-without-a-mouse', title: 'Use it without a mouse' },
+            {
+              slug: 'use-it-without-a-mouse',
+              title: 'Use it without a mouse',
+              load: () =>
+                import('../lessons/use-it-without-a-mouse/use-it-without-a-mouse').then(
+                  (m) => m.UseItWithoutAMouse,
+                ),
+            },
             { slug: 'one-layout-every-screen', title: 'One layout, every screen' },
             { slug: 'animate-what-enters-and-leaves', title: 'Animate what enters and leaves' },
           ],
