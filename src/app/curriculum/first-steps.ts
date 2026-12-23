@@ -150,6 +150,10 @@ export const FIRST_STEPS: Level = {
             {
               slug: 'why-changing-the-array-did-nothing',
               title: 'Why changing the array did nothing',
+              load: () =>
+                import('../lessons/why-changing-the-array-did-nothing/why-changing-the-array-did-nothing').then(
+                  (m) => m.WhyChangingTheArrayDidNothing,
+                ),
             },
           ],
         },

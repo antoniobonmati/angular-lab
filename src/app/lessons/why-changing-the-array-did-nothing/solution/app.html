@@ -1,0 +1,7 @@
+<button type="button" (click)="invite()">Invite Carla</button>
+<ul>
+  @for (guest of guests(); track $index) {
+    <li>{{ guest }}</li>
+  }
+</ul>
+<p>Guests: {{ count() }}</p>
