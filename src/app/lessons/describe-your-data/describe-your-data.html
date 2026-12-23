@@ -1,0 +1,141 @@
+<app-experiment
+  question="Three ways to write the book. How many does the build refuse?"
+  [choices]="[1, 2, 3]"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p class="intro">
+      TypeScript is JavaScript with types added. A <b>type</b> says what kind of value something is:
+      <code>string</code> is text, <code>number</code> is a number. An <b>interface</b> names the
+      shape of an object: which <b>properties</b> it has, and the type of each.
+      <code>book: Book</code> says that the field <code>book</code> is a <code>Book</code>.
+    </p>
+    <app-code-sample [code]="shelfCode" mark="book: Book" />
+    <p class="intro">
+      The <b>build</b> turns your files into what the browser runs. <code>ng serve</code> does it
+      every time you save. Now imagine the book written in each of these ways:
+    </p>
+    <ol>
+      <li><code>&#123; title: 'Emma', pages: 'many' &#125;</code></li>
+      <li><code>&#123; title: 'Emma' &#125;</code></li>
+      <li><code>&#123; title: 'Emma', pages: -5 &#125;</code></li>
+    </ol>
+  </div>
+
+  <div stage>
+    @if (predicted() === null) {
+      <ol class="plan">
+        <li>The book with <code>'many'</code> pages</li>
+        <li>The book with no pages</li>
+        <li>The book with <code>-5</code> pages</li>
+      </ol>
+      <p class="note">Run it to see what the build says about each one.</p>
+    } @else {
+      <ol class="plan">
+        <li>
+          The build says: <code class="message">{{ wrongType }}</code>
+        </li>
+        <li>
+          The build says: <code class="message">{{ missing }}</code>
+        </li>
+        <li>It builds, and Angular draws: <app-shelf /></li>
+      </ol>
+      <p class="note">
+        The two messages come from the build, copied from a real run: your browser does not compile
+        TypeScript. The third book is running here.
+      </p>
+    }
+  </div>
+
+  @if (predicted(); as predicted) {
+    <div class="answer rise">
+      <h2>
+        @if (predicted === refused) {
+          Right: {{ refused }}.
+        } @else {
+          You said {{ predicted }}. The build refuses {{ refused }}.
+        }
+      </h2>
+      <p>
+        The build checks each value against the interface. “many” is text where a number belongs,
+        and the second book has no <code>pages</code>.
+      </p>
+      <p>
+        <code>-5</code> is a number, so the type is satisfied. A type checks the kind of value, not
+        whether it makes sense. That is why the page says -5 pages.
+      </p>
+    </div>
+  }
+</app-experiment>
+
+<section class="code" aria-labelledby="code-title">
+  <h2 id="code-title">The code behind it</h2>
+  <p>
+    <code>boolean</code> is <code>true</code> or <code>false</code>. <code>Book[]</code> means a
+    list of books. The interface only describes; each book is still a plain JavaScript object.
+  </p>
+  <app-code-sample [code]="libraryCode" mark="Book[]" />
+  <p>For the first two books in the question, the build says:</p>
+  <p>
+    <code>{{ wrongType }}</code>
+  </p>
+  <p>
+    <code>{{ missing }}</code>
+  </p>
+</section>
+
+<section class="depth">
+  <h2>In depth</h2>
+  <div class="grid">
+    <section>
+      <h3>You do not have to write every type</h3>
+      <p>
+        TypeScript works many of them out. After <code>let pages = 474;</code> it knows that
+        <code>pages</code> is a number, and refuses <code>pages = 'many';</code>.
+      </p>
+    </section>
+    <section>
+      <h3>Misspelled names are caught too</h3>
+      <p>
+        <code>book.titel</code> gives
+        <code>Property 'titel' does not exist on type 'Book'. Did you mean 'title'?</code> It does
+        so in a template as well.
+      </p>
+    </section>
+    <section>
+      <h3>Types are gone when the app runs</h3>
+      <p>
+        The build removes them. Data that arrives while the app runs, from a server for example, is
+        not checked against your interface.
+      </p>
+    </section>
+    <section>
+      <h3><code>any</code> switches the checks off</h3>
+      <p>
+        A value of type <code>any</code> accepts everything, typos included. Avoid it: you lose what
+        TypeScript is for.
+      </p>
+    </section>
+  </div>
+</section>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your project, write <code>interface Book</code> in <code>app.ts</code> with a
+      <code>title</code> and a number of <code>pages</code>, give <code>App</code> a field
+      <code>book</code> of that type, and show it. Then change <code>pages</code> to
+      <code>'many'</code> and save. When you have seen the error, put the number back.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    The page shows your book. With <code>'many'</code>, the terminal where
+    <code>ng serve</code> runs says <code>Type 'string' is not assignable to type 'number'</code>,
+    and the error goes away when the number is back.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="solutionClass" mark="book: Book" />
+    <app-code-sample [code]="solutionTemplate" />
+  </ng-container>
+</app-build-it>

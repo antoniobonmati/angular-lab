@@ -95,7 +95,14 @@ export const FIRST_STEPS: Level = {
           title: 'TypeScript you need',
           question: 'What can a type catch before you run?',
           lessons: [
-            { slug: 'describe-your-data', title: 'Describe your data' },
+            {
+              slug: 'describe-your-data',
+              title: 'Describe your data',
+              load: () =>
+                import('../lessons/describe-your-data/describe-your-data').then(
+                  (m) => m.DescribeYourData,
+                ),
+            },
             { slug: 'a-value-that-may-be-missing', title: 'A value that may be missing' },
             { slug: 'one-of-these-options', title: 'One of these options' },
           ],
