@@ -235,7 +235,14 @@ export const FIRST_STEPS: Level = {
               load: () =>
                 import('../lessons/link-or-button/link-or-button').then((m) => m.LinkOrButton),
             },
-            { slug: 'read-an-id-from-the-url', title: 'Read an id from the URL' },
+            {
+              slug: 'read-an-id-from-the-url',
+              title: 'Read an id from the URL',
+              load: () =>
+                import('../lessons/read-an-id-from-the-url/read-an-id-from-the-url').then(
+                  (m) => m.ReadAnIdFromTheUrl,
+                ),
+            },
             { slug: 'a-page-for-wrong-addresses', title: 'A page for wrong addresses' },
           ],
         },
