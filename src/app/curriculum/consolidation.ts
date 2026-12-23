@@ -321,7 +321,14 @@ export const CONSOLIDATION: Level = {
                   (m) => m.WhatMayImportWhat,
                 ),
             },
-            { slug: 'old-angular-new-angular', title: 'Old Angular, new Angular' },
+            {
+              slug: 'old-angular-new-angular',
+              title: 'Old Angular, new Angular',
+              load: () =>
+                import('../lessons/old-angular-new-angular/old-angular-new-angular').then(
+                  (m) => m.OldAngularNewAngular,
+                ),
+            },
             { slug: 'let-the-tools-catch-it', title: 'Let the tools catch it' },
             { slug: 'read-the-error-find-the-cause', title: 'Read the error, find the cause' },
             { slug: 'from-your-computer-to-the-web', title: 'From your computer to the web' },
