@@ -1,0 +1,92 @@
+<app-experiment
+  question="Three books are asked for, 100 ms apart. Which position, in the order they were asked, is on screen at the end?"
+  [choices]="[1, 2, 3]"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p class="intro">
+      First <b>Frankenstein</b> (the answer takes 900 ms), then <b>Dracula</b> (300 ms), then
+      <b>Emma</b> (600 ms). Each answer writes the book on screen: the code calls
+      <code>subscribe()</code>.
+    </p>
+    <label class="switch blue">
+      <input
+        #box
+        type="checkbox"
+        [checked]="useResource()"
+        (change)="setUseResource(box.checked)"
+      />
+      <span>Use <code>httpResource()</code> instead</span>
+    </label>
+  </div>
+
+  <div stage>
+    <div class="demo">
+      @for (current of [round()]; track current) {
+        @if (useResource()) {
+          <app-resource-shelf #shelf />
+        } @else {
+          <app-subscribe-shelf #shelf />
+        }
+      }
+    </div>
+    <p class="note">The requests are real. You can press the buttons yourself, in any order.</p>
+  </div>
+
+  @if (result(); as result) {
+    <div class="answer rise">
+      <h2>
+        @if (result.guess === result.position) {
+          Right: {{ result.position }}.
+        } @else {
+          You said {{ result.guess }}. It was {{ result.position }}.
+        }
+      </h2>
+      @if (result.resource) {
+        <p>
+          The resource has one request at a time. A new id cancels the one in progress before it
+          asks again, so only the answer for the last id can arrive.
+        </p>
+      } @else {
+        <p>
+          Nothing connects the three requests. Each one writes when it arrives, and the slowest one
+          arrives last: the screen shows the book you asked for first. Now turn the switch on.
+        </p>
+      }
+    </div>
+  }
+</app-experiment>
+
+<section class="code" aria-labelledby="code-title">
+  <h2 id="code-title">The code behind it</h2>
+  <div class="pair">
+    <div>
+      <h3>The race: the last answer wins</h3>
+      <app-code-sample [code]="subscribeCode" mark=".subscribe(" />
+    </div>
+    <div>
+      <h3>The fix: the last request wins</h3>
+      <app-code-sample [code]="resourceCode" mark="httpResource<Book>" />
+    </div>
+  </div>
+</section>
+
+<app-in-depth />
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own project, make two buttons, “Slow” and “Fast”. Each one asks a stand-in server:
+      Slow is answered after 2 seconds, Fast after 300 ms. Show the answer to the last button
+      pressed, with <code>resource()</code>, and count the requests you cancelled.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    Press Slow, then Fast within two seconds: you read “Fast answered.”, it stays, and “Cancelled”
+    says 1.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="raceCode" mark="abortSignal" />
+  </ng-container>
+</app-build-it>

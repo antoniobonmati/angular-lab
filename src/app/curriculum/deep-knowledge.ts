@@ -250,7 +250,14 @@ export const DEEP_KNOWLEDGE: Level = {
           title: 'Async data',
           question: 'Which response wins the race?',
           lessons: [
-            { slug: 'which-response-wins', title: 'Which response wins the race?' },
+            {
+              slug: 'which-response-wins',
+              title: 'Which response wins the race?',
+              load: () =>
+                import('../lessons/which-response-wins/which-response-wins').then(
+                  (m) => m.WhichResponseWins,
+                ),
+            },
             { slug: 'event-loop-what-runs-first', title: 'The event loop: what runs first?' },
             { slug: 'what-await-really-does', title: 'What does await really do?' },
             { slug: 'one-long-task-freezes', title: 'Why does one slow task freeze the page?' },
