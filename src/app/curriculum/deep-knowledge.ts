@@ -83,7 +83,14 @@ export const DEEP_KNOWLEDGE: Level = {
           title: 'Signal Forms',
           question: 'Where does a validation error live?',
           lessons: [
-            { slug: 'a-form-is-a-signal', title: 'A form is a signal' },
+            {
+              slug: 'a-form-is-a-signal',
+              title: 'A form is a signal',
+              load: () =>
+                import('../lessons/a-form-is-a-signal/a-form-is-a-signal').then(
+                  (m) => m.AFormIsASignal,
+                ),
+            },
             {
               slug: 'rules-across-fields',
               title: 'Rules that depend on another field',

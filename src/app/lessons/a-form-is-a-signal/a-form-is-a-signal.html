@@ -1,0 +1,87 @@
+<app-experiment
+  question="You type “Grace” and stay in the box. How many of the three lines below it say Grace?"
+  [choices]="[1, 2, 3]"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p class="intro">
+      Your component owns a signal, <code>model</code>, with the name Ada.
+      <code>form(model)</code> gives you a tree of fields over it, and <code>[formField]</code> ties
+      one to a box.
+    </p>
+    <label class="switch">
+      <input #box type="checkbox" [checked]="onBlur()" (change)="setOnBlur(box.checked)" />
+      <span>Add the rule <code>debounce(path.name, 'blur')</code></span>
+    </label>
+  </div>
+
+  <div stage>
+    <div class="demo" #demo [attr.inert]="result() ? null : ''">
+      @for (current of [round()]; track current) {
+        @if (onBlur()) {
+          <app-profile-on-blur />
+        } @else {
+          <app-profile-now />
+        }
+      }
+    </div>
+    <p class="note">
+      “Run it” types into the real box of a new form and does not leave it. Afterwards, type and
+      press Tab.
+    </p>
+  </div>
+
+  @if (result(); as result) {
+    <div class="answer">
+      <h2>
+        @if (result.guess === result.count) {
+          Right: {{ result.count }}.
+        } @else {
+          You said {{ result.guess }}. It is {{ result.count }}.
+        }
+      </h2>
+      @if (result.onBlur) {
+        <p>
+          Only <code>controlValue()</code>, what the box holds. The rule holds it back, so
+          <code>value()</code> and your model still say Ada. Click in the box, press Tab, and watch
+          the other two.
+        </p>
+      } @else {
+        <p>
+          <code>form()</code> keeps no copy. Your signal is the form’s data:
+          <code>profile.name().value()</code> reads and writes <code>model().name</code>. Now turn
+          the switch on.
+        </p>
+      }
+    </div>
+  }
+</app-experiment>
+
+<section class="code" aria-labelledby="code-title">
+  <h2 id="code-title">The code behind it</h2>
+  <div class="grid">
+    <app-code-sample [code]="formCode" mark="form(this.model)" />
+    <app-code-sample [code]="templateCode" mark='[formField]="profile.name"' />
+    <app-code-sample [code]="blurCode" mark="debounce(path.name, 'blur');" />
+  </div>
+</section>
+
+<app-in-depth />
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own project, build a signup form with a name and a “Send me news” checkbox. Show the
+      model as JSON below it, and add a Reset button.
+    </p>
+    <p>No value may be copied by hand from a box to your signal.</p>
+  </ng-container>
+  <ng-container done-when>
+    The JSON follows every key and every click, and Reset brings back the empty box, the clear
+    checkbox and the first JSON.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="signupCode" mark="form(this.model)" />
+  </ng-container>
+</app-build-it>
