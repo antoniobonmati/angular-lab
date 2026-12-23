@@ -98,6 +98,10 @@ export const DEEP_KNOWLEDGE: Level = {
             {
               slug: 'inject-a-non-class',
               title: 'Inject something that is not a class',
+              load: () =>
+                import('../lessons/inject-a-non-class/inject-a-non-class').then(
+                  (m) => m.InjectANonClass,
+                ),
             },
           ],
         },

@@ -1,0 +1,96 @@
+<app-experiment
+  question="How many of the three prices come out in USD?"
+  [choices]="[0, 1, 3]"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p class="intro">
+      <b>CURRENCY</b> is a string and <b>PRICE_FORMAT</b> is a function. Each has an
+      <b>InjectionToken</b> with a default. A shop card provides CURRENCY as <b>'USD'</b>, and three
+      price tags inside it inject PRICE_FORMAT.
+    </p>
+    <label class="switch blue">
+      <input
+        #format
+        type="checkbox"
+        [checked]="ownFormat()"
+        (change)="setOwnFormat(format.checked)"
+      />
+      The card also provides PRICE_FORMAT
+    </label>
+  </div>
+
+  <div stage>
+    @if (asked() !== null) {
+      @if (ownFormat()) {
+        <app-own-format-shop-card #demo />
+      } @else {
+        <app-shop-card #demo />
+      }
+    } @else {
+      <ul class="plan">
+        <li>Root: CURRENCY is 'EUR' unless someone says otherwise</li>
+        <li>The card: CURRENCY is 'USD'</li>
+        <li>Three price tags that inject PRICE_FORMAT</li>
+      </ul>
+    }
+  </div>
+
+  @if (asked() !== null && count() !== null) {
+    <div class="answer rise">
+      <h2>
+        @if (asked() === count()) {
+          Right: {{ count() }}.
+        } @else {
+          You said {{ asked() }}. It is {{ count() }}.
+        }
+      </h2>
+      @if (ownFormat()) {
+        <p>
+          Now the card makes its own format. Its factory runs in the card’s injector, so the
+          <code>inject(CURRENCY)</code> inside it starts at the card and finds 'USD'.
+        </p>
+      } @else {
+        <p>
+          A token’s own <code>factory</code> runs in root, whoever asks. Its
+          <code>inject(CURRENCY)</code> starts there, so it never sees the card.
+        </p>
+        <p>The card itself does get 'USD'. Now let the card provide the format too.</p>
+      }
+    </div>
+  }
+</app-experiment>
+
+<section class="code" aria-labelledby="code-title">
+  <h2 id="code-title">The code behind it</h2>
+  <div class="pair">
+    <app-code-sample [code]="tokensCode" mark="factory: priceFormat," />
+    <app-code-sample [code]="cardCode()" [mark]="cardMark()" />
+  </div>
+</section>
+
+<app-in-depth />
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own project, create a <code>LIST_CONFIG</code> token for an object with a
+      <code>url</code> and a <code>pageSize</code>, with a default of 20 per page. Show both in a
+      component, once on the page and once inside a side panel.
+    </p>
+    <ol>
+      <li>Make the panel show 5 per page.</li>
+      <li>Keep the URL coming from the default, without writing it again.</li>
+    </ol>
+  </ng-container>
+  <ng-container done-when>
+    The page says “20 per page from /api/books” and the panel says “5 per page from /api/books”.
+    Change the default URL and both lines change.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="configCode" />
+    <app-code-sample [code]="panelCode" [mark]="solutionLine" />
+    <app-code-sample [code]="pageCode" />
+  </ng-container>
+</app-build-it>
