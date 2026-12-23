@@ -1,0 +1,157 @@
+<app-experiment
+  question="The page lists all 4 books. Then the demo presses “Only Jane Austen”. No line of code says to load again. How many books does the page show a moment later?"
+  [choices]="[1, 4]"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p class="intro">
+      The address now ends with <code>q=</code> and an author: the practice server then sends only
+      the books that match. The function that builds the address reads <code>author</code>.
+    </p>
+    <label class="switch">
+      <input #field type="checkbox" [checked]="plain()" (change)="setPlain(field.checked)" />
+      Keep the author in a plain field
+    </label>
+    @if (plain()) {
+      <app-code-sample [code]="plainCode" mark="author = ''" />
+    } @else {
+      <app-code-sample [code]="signalCode" mark="author = signal('')" />
+    }
+  </div>
+
+  <div stage>
+    <figure class="window">
+      <figcaption>What Angular draws</figcaption>
+      <div class="page" #stage [attr.inert]="result() ? null : ''">
+        @if (round() === 0) {
+          <p class="waiting">
+            The list goes here. Run it: the demo draws it, waits for the books and presses the first
+            button.
+          </p>
+        } @else {
+          @for (number of [round()]; track number) {
+            @if (plain()) {
+              <app-books-by-plain-author />
+            } @else {
+              <app-books-by-author />
+            }
+          }
+        }
+      </div>
+    </figure>
+    @if (round() > 0 && !result()) {
+      <p class="note">The server is answering…</p>
+    }
+  </div>
+
+  @if (result(); as result) {
+    <div class="answer rise">
+      <h2>
+        @if (result.guess === result.count) {
+          Right: {{ result.count }}.
+        } @else {
+          You said {{ result.guess }}. It shows {{ result.count }}.
+        }
+      </h2>
+      @if (plain()) {
+        <p>
+          The field did change, but nothing watches a plain field. The address was built once, when
+          the list asked for the first time, and it stays.
+        </p>
+      } @else {
+        <p>
+          <code>httpResource</code> watches the signals that its function reads, as
+          <code>computed()</code> does. <code>author</code> changed, so it built the address again
+          and asked again. Press “All books” to go back.
+        </p>
+        <p>Now turn the switch on and predict again.</p>
+      }
+    </div>
+  }
+</app-experiment>
+
+<section class="code" aria-labelledby="code-title">
+  <h2 id="code-title">The code behind it</h2>
+  <p>
+    Put what changes in a signal, and read the signal in the address function. An input is a signal
+    too, so an id from the URL can choose what to load, as <code>id()</code> did in “Read an id from
+    the URL”.
+  </p>
+  <div class="grid">
+    <div>
+      <h3>One book, chosen by an input</h3>
+      <app-code-sample [code]="oneCode" mark="this.id()" />
+    </div>
+    <div>
+      <h3>Text the visitor typed</h3>
+      <app-code-sample [code]="paramsCode" mark="params" />
+    </div>
+  </div>
+</section>
+
+<section class="depth">
+  <h2>In depth</h2>
+  <div class="grid">
+    <section>
+      <h3>The old list goes</h3>
+      <p>
+        For a new address, <code>value()</code> is the default again until the answer comes, and
+        <code>isLoading()</code> is <code>true</code>. Show that you are loading, as in the lesson
+        before.
+      </p>
+    </section>
+    <section>
+      <h3>Ask for nothing yet</h3>
+      <p>
+        When the function returns <code>undefined</code>, no request is sent. That is useful while
+        you do not yet know what to ask for.
+      </p>
+    </section>
+    <section>
+      <h3>Let Angular write the query</h3>
+      <p>
+        A <code>&amp;</code> or <code>#</code> in typed text would break an address that you glue
+        together. Give it as <code>params</code> and Angular encodes it.
+      </p>
+    </section>
+    <section>
+      <h3>Same address, asked again</h3>
+      <p>
+        When nothing in the address changed and you want fresh data, call <code>reload()</code>.
+      </p>
+    </section>
+  </div>
+</section>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your project, make two files, <code>public/fiction.json</code> and
+      <code>public/poetry.json</code>, and two buttons that choose which one the page lists. Do not
+      call <code>reload()</code>.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    The page lists your fiction. Press Poetry: the poetry titles take its place, and the page did
+    not load again.
+  </ng-container>
+  <ng-container solution>
+    <div>
+      <h3>public/fiction.json</h3>
+      <app-code-sample [code]="solutionFiction" />
+    </div>
+    <div>
+      <h3>public/poetry.json</h3>
+      <app-code-sample [code]="solutionPoetry" />
+    </div>
+    <div>
+      <h3>src/app/app.ts</h3>
+      <app-code-sample [code]="solutionClass" mark="this.shelf()" />
+    </div>
+    <div>
+      <h3>src/app/app.html</h3>
+      <app-code-sample [code]="solutionTemplate" />
+    </div>
+  </ng-container>
+</app-build-it>

@@ -303,6 +303,10 @@ export const FIRST_STEPS: Level = {
             {
               slug: 'load-again-when-something-changes',
               title: 'Load again when something changes',
+              load: () =>
+                import('../lessons/load-again-when-something-changes/load-again-when-something-changes').then(
+                  (m) => m.LoadAgainWhenSomethingChanges,
+                ),
             },
           ],
         },
