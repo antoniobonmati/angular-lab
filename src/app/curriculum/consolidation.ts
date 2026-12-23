@@ -181,7 +181,14 @@ export const CONSOLIDATION: Level = {
               load: () =>
                 import('../lessons/map-filter-wait/map-filter-wait').then((m) => m.MapFilterWait),
             },
-            { slug: 'switch-merge-concat-or-exhaust', title: 'Switch, merge, concat or exhaust?' },
+            {
+              slug: 'switch-merge-concat-or-exhaust',
+              title: 'Switch, merge, concat or exhaust?',
+              load: () =>
+                import('../lessons/switch-merge-concat-or-exhaust/switch-merge-concat-or-exhaust').then(
+                  (m) => m.SwitchMergeConcatOrExhaust,
+                ),
+            },
             { slug: 'when-does-a-subscription-end', title: 'When does a subscription end?' },
           ],
         },
