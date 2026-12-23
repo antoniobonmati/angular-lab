@@ -86,6 +86,7 @@ export class GuideFocusAnnounceChanges {
 
   protected readonly listCode = computed(() => {
     const start = `delete(index: number) {
+  const task = this.tasks()[index];
   this.tasks.update((tasks) =>
     tasks.filter((_, at) => at !== index));
   this.status.set('Deleted ' + task);

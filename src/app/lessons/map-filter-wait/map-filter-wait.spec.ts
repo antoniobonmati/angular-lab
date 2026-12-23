@@ -179,4 +179,17 @@ describe('Map, filter, wait: the claims', () => {
 
     expect(model().search).toBe('emma');
   });
+
+  it('does not wait with debounce() once the field is left', () => {
+    const model = signal({ search: '' });
+    const fields = TestBed.runInInjectionContext(() =>
+      form(model, (path) => debounce(path.search, 300)),
+    );
+
+    fields.search().controlValue.set('emma');
+    expect(model().search).toBe('');
+    fields.search().markAsTouched();
+
+    expect(model().search).toBe('emma');
+  });
 });

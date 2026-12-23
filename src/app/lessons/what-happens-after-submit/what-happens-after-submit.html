@@ -100,8 +100,9 @@
       <h3>When the server says no</h3>
       <p>
         Return an error from the action and it joins the form’s <code>errors()</code>. The text the
-        person typed stays, and the error goes away when they change a value. A request that fails
-        throws, and <code>submit()</code> passes that on, so catch it.
+        person typed stays, and the error goes away when they change a value. Until then the form is
+        invalid, so pressing again sends nothing. A request that fails throws, and
+        <code>submit()</code> passes that on, so catch it.
       </p>
       <app-code-sample [code]="errorCode" mark="kind: 'server'" />
     </section>

@@ -75,6 +75,12 @@ describe('Lists of fields: the build-it solution', () => {
 
     await page.type('#amount-0', '0');
     expect(said('#amount-0')).toBe('Ask for at least 1.');
+    await page.type('#amount-0', '2');
+    expect(status()).toBe('Ready to buy.');
+    // An emptied box is null, which min() lets through: required() catches it.
+    await page.type('#amount-0', '');
+    expect(said('#amount-0')).toBe('Ask for at least 1.');
+    expect(status()).toBe('Fix 1 to go.');
 
     await page.click('.add');
     await page.click('.remove');

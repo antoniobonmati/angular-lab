@@ -47,7 +47,8 @@ import { CodeSample } from '../../lesson/code-sample';
         <h3>Only signals redraw after it</h3>
         <p>
           Angular without zones does not watch promises. A signal set after <code>await</code> is
-          rendered. A plain property changed there is not, until something else causes a render.
+          rendered. A plain property changed there is not, until something else marks this
+          component.
         </p>
       </section>
     </div>

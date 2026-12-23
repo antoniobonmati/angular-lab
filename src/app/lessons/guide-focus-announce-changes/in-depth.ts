@@ -31,8 +31,9 @@ import { CodeSample } from '../../lesson/code-sample';
         <p>
           Screen readers listen for changes in a live region that already exists. Keep the
           <code>role="status"</code> element in the template and change only its text: one inside an
-          <code>&#64;if</code> that appears with its message is often not read. Angular has no
-          announcer of its own; a signal in a live region is enough.
+          <code>&#64;if</code> that appears with its message is often not read.
+          <code>&#64;angular/core</code>
+          has no announcer; a signal in a live region is enough.
         </p>
       </section>
 

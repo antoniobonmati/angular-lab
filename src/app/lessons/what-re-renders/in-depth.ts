@@ -11,9 +11,9 @@ import { CodeSample } from '../../lesson/code-sample';
       <section>
         <h3>What tells Angular</h3>
         <p>
-          In your code it is one of these: a listener in a template, a signal a template read, an
-          input that received a new value, or <code>markForCheck()</code>, which the
-          <code>async</code> pipe calls for you.
+          In your code it is one of these: a listener in a template or in <code>host</code>, a
+          signal a template read, an input that received a new value, or
+          <code>markForCheck()</code>, which the <code>async</code> pipe calls for you.
         </p>
       </section>
 

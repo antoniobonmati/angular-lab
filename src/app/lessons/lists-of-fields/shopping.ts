@@ -42,6 +42,7 @@ export class Shopping {
     minLength(path.lines, 1, { message: 'Add at least one line.' });
     applyEach(path.lines, (line) => {
       required(line.item, { message: 'Name every item.' });
+      required(line.amount, { message: 'Ask for at least 1.' });
       min(line.amount, 1, { message: 'Ask for at least 1.' });
     });
   });

@@ -65,6 +65,10 @@ export class Panel {
   readonly title = input.required<string>();
   readonly body = contentChild(TemplateRef);
   readonly open = signal(false);
+
+  protected toggle(): void {
+    this.open.update((open) => !open);
+  }
 }`;
 
   protected readonly pageCode = computed(() =>

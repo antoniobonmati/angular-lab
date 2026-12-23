@@ -1,5 +1,6 @@
 // What the lesson says about await, checked against the installed version.
 import {
+  ChangeDetectorRef,
   Component,
   computed,
   effect,
@@ -7,6 +8,7 @@ import {
   Injector,
   runInInjectionContext,
   signal,
+  viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TestBed } from '@angular/core/testing';
@@ -99,6 +101,33 @@ describe('What does await really do?: claims', () => {
 
     await task();
     fixture.componentInstance.count.set(1);
+    await fixture.whenStable();
+    expect(page.textContent).toBe('new 1');
+  });
+
+  it('leaves a plain property unrendered when another component renders', async () => {
+    @Component({ selector: 'app-child', template: '{{ plain }}' })
+    class Child {
+      plain = 'old';
+      readonly view = inject(ChangeDetectorRef);
+    }
+    @Component({ imports: [Child], template: '<app-child /> {{ count() }}' })
+    class Parent {
+      readonly child = viewChild.required(Child);
+      readonly count = signal(0);
+    }
+    const fixture = TestBed.createComponent(Parent);
+    await fixture.whenStable();
+    const page: HTMLElement = fixture.nativeElement;
+    const child = fixture.componentInstance.child();
+
+    await task();
+    child.plain = 'new';
+    fixture.componentInstance.count.set(1);
+    await fixture.whenStable();
+    expect(page.textContent).toBe('old 1');
+
+    child.view.markForCheck();
     await fixture.whenStable();
     expect(page.textContent).toBe('new 1');
   });

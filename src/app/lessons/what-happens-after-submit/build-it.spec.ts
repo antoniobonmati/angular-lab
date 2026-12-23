@@ -78,10 +78,27 @@ describe('What happens after Submit?: the build-it solution', () => {
     await page.sign('error');
     await page.settle(1000);
 
-    expect(page.error()).toBe('The server could not save it. Try again.');
+    expect(page.error()).toBe('The server could not save it.');
     expect(page.input().value).toBe('error');
     expect(page.status()).toBe('');
     expect(TestBed.inject(Guests).names).toEqual([]);
+  });
+
+  it('sends nothing more after a refusal, until the text changes', async () => {
+    const page = await open();
+    const sent = vi.spyOn(TestBed.inject(Guests), 'sign');
+    await page.sign('error');
+    await page.settle(1000);
+
+    await page.press();
+    await page.settle(1000);
+    expect(sent).toHaveBeenCalledTimes(1);
+
+    await page.sign('Ada');
+    await page.settle(1000);
+    expect(sent).toHaveBeenCalledTimes(2);
+    expect(page.error()).toBe('');
+    expect(TestBed.inject(Guests).names).toEqual(['Ada']);
   });
 
   it('sends nothing for an empty name, and focuses the field', async () => {

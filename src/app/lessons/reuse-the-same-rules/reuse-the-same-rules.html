@@ -93,8 +93,8 @@
     <section>
       <h3>A rule of your own</h3>
       <p>
-        When no built-in rule fits, <code>validate()</code> returns an error, or
-        <code>null</code> when the value is fine. Its <code>kind</code> names the problem and its
+        When no built-in rule fits, give <code>validate()</code> a function that returns an error,
+        or <code>null</code> when the value is fine. Its <code>kind</code> names the problem and its
         <code>message</code> is what you show.
       </p>
       <app-code-sample [code]="ownRuleCode" mark="validate(" />

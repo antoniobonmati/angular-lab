@@ -104,8 +104,8 @@
     <section>
       <h3>If the box is a form field</h3>
       <p>
-        Signal Forms can do the waiting: with <code>debounce()</code> the model changes only after
-        the pause, and you need no stream for it.
+        Signal Forms can do the waiting: with <code>debounce()</code> the model changes after the
+        pause, or at once when the person leaves the field, and you need no stream for it.
       </p>
       <app-code-sample [code]="formCode" mark="debounce(" />
     </section>

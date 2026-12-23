@@ -49,7 +49,7 @@ import { CodeSample } from '../../lesson/code-sample';
           Import the one you use: <code>DatePipe</code>, <code>CurrencyPipe</code> and the others
           from <code>&#64;angular/common</code>. They format as <code>en-US</code> unless you set
           <code>LOCALE_ID</code>. Another locale also needs <code>registerLocaleData()</code>, or
-          they throw <code>NG0701</code>.
+          they fail with a message that says <code>NG0701</code>.
         </p>
       </section>
     </div>
