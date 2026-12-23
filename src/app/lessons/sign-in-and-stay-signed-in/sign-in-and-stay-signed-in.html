@@ -1,0 +1,163 @@
+<app-experiment
+  question="You sign in and see your private notes. Then you reload the page. How many times must you type the password again?"
+  [choices]="[0, 1]"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p class="intro">
+      The server checks a name and a password and answers with a <b>token</b>, a string that says
+      “this is them”. The app keeps it in a signal and sends it with every request.
+    </p>
+    <label class="switch">
+      <input #store type="checkbox" [checked]="keep()" (change)="setKeep(store.checked)" />
+      Keep the token in <code>localStorage</code>
+    </label>
+  </div>
+
+  <div stage>
+    @if (!running() && !result()) {
+      <ul class="plan">
+        <li>Sign in with a made-up account.</li>
+        <li>Open the private notes.</li>
+        <li>Reload.</li>
+      </ul>
+    }
+    <div class="demo" #demo [attr.inert]="result() ? null : ''"></div>
+    @if (result()) {
+      <p class="stored">
+        @if (stored(); as token) {
+          At the last reload, localStorage held <code>{{ token }}</code>
+        } @else {
+          At the last reload, localStorage held no token.
+        }
+      </p>
+      <button type="button" class="btn reload" (click)="reload()">Reload the demo</button>
+    }
+    <p class="note stage-status" role="status">
+      @if (running()) {
+        Signing in and reloading…
+      }
+    </p>
+    <p class="note">
+      A second Angular app with a made-up account and a made-up server. Reload starts that app anew.
+      The token is removed when you leave this page.
+    </p>
+  </div>
+
+  @if (result(); as result) {
+    <div class="answer">
+      <h2>
+        @if (result.guess === result.count) {
+          Right: {{ result.count }}.
+        } @else {
+          You said {{ result.guess }}. It is {{ result.count }}.
+        }
+      </h2>
+      @if (keep()) {
+        <p>
+          The new app read the token from <code>localStorage</code> before the guard asked for it,
+          so you stayed signed in. Any other script on the page can read it too.
+        </p>
+      } @else {
+        <p>
+          The token lived in memory. A reload starts with new objects, so it is gone, and the guard
+          sends you to sign in.
+        </p>
+        <p>Now turn the switch on and predict again.</p>
+      }
+    </div>
+  }
+</app-experiment>
+
+<section class="code" aria-labelledby="code-title">
+  <h2 id="code-title">The code behind it</h2>
+  <div class="grid">
+    <div>
+      <h3>The session keeps the token</h3>
+      <app-code-sample [code]="sessionCode" mark="localStorage.getItem('token')" />
+    </div>
+    <div>
+      <h3>An interceptor sends it</h3>
+      <app-code-sample [code]="interceptorCode" mark="Authorization" />
+    </div>
+    <div>
+      <h3>A guard keeps pages for signed-in visitors</h3>
+      <app-code-sample [code]="guardCode" mark="parseUrl('/sign-in')" />
+    </div>
+  </div>
+</section>
+
+<section class="depth">
+  <h2>In depth</h2>
+  <div class="columns">
+    <section>
+      <h3>A browser app protects nothing by itself</h3>
+      <p>
+        All your code is in the visitor’s browser, where it can be read and changed. A guard only
+        decides which page to draw. <b>The server must check every request</b> and hand out only
+        what this user may see. And never put a secret key in an Angular app.
+      </p>
+    </section>
+
+    <section>
+      <h3>The risk of storing a token</h3>
+      <p>
+        Every script on your page can read <code>localStorage</code>: yours, a bad dependency, or
+        one injected through a mistake. It can send the token away and use it elsewhere, for as long
+        as the token is valid.
+      </p>
+    </section>
+
+    <section>
+      <h3>Memory only is safer, not safe</h3>
+      <p>
+        Nothing is left to copy after the tab closes, and a reload signs you out. That is enough
+        where signing in again is fine. A bad script that is running can still make requests as you.
+      </p>
+    </section>
+
+    <section>
+      <h3>A cookie that JavaScript cannot read</h3>
+      <p>
+        With a server you control, let it set an <code>HttpOnly</code>, <code>Secure</code>,
+        <code>SameSite</code> cookie. The browser sends it, and no script can read it. The server
+        must then guard against requests forged by other sites: <code>HttpClient</code> copies an
+        <code>XSRF-TOKEN</code> cookie into an <code>X-XSRF-TOKEN</code> header on changes to your
+        own origin, and the server checks it.
+      </p>
+    </section>
+
+    <section>
+      <h3>Signing out, and expiry</h3>
+      <p>
+        Removing the token only makes this browser forget it. The server must end the session too,
+        and tokens should expire. When a request answers 401, sign out and show the sign-in page.
+      </p>
+    </section>
+
+    <section>
+      <h3>Storage can say no</h3>
+      <p>
+        A browser may block <code>localStorage</code>, and then reading it throws. Wrap it in
+        <code>try</code> so the app still works, without staying signed in.
+      </p>
+    </section>
+  </div>
+</section>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own project, make a secret page behind a sign-in with one made-up account, and stay
+      signed in after a reload. Never put a real password in your code.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    Opening <code>/secret</code> shows the sign-in page. Sign in and reload: you are still there.
+    Sign out and reload: you are asked to sign in.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="solutionCode" mark="localStorage.getItem(KEY)" />
+  </ng-container>
+</app-build-it>

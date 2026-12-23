@@ -163,6 +163,10 @@ export const CONSOLIDATION: Level = {
             {
               slug: 'sign-in-and-stay-signed-in',
               title: 'Sign in and stay signed in',
+              load: () =>
+                import('../lessons/sign-in-and-stay-signed-in/sign-in-and-stay-signed-in').then(
+                  (m) => m.SignInAndStaySignedIn,
+                ),
             },
             { slug: 'search-while-typing', title: 'Search while typing' },
             {
