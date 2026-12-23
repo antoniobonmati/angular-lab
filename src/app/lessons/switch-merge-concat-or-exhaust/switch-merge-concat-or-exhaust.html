@@ -1,0 +1,162 @@
+<app-experiment
+  question="You press Save 3 times, 0.4 seconds apart, and each request takes 0.6 seconds. How many answers arrive?"
+  [choices]="[1, 2, 3]"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p class="intro">
+      Each press of a button must become a request: a stream of presses, and a new stream for each.
+      An operator <b>flattens</b> them into one, and decides what happens when a press arrives while
+      a request is still open.
+    </p>
+    <fieldset>
+      <legend>Flatten with</legend>
+      @for (name of flattenings; track name) {
+        <label class="switch">
+          <input
+            type="radio"
+            name="flattening"
+            [value]="name"
+            [checked]="flattening() === name"
+            (change)="setFlattening(name)"
+          />
+          <code>{{ name }}</code>
+        </label>
+      }
+    </fieldset>
+  </div>
+
+  <div stage>
+    <div class="demo" #demo [attr.inert]="result() ? null : ''">
+      @for (current of [round()]; track current) {
+        <app-sender [flattening]="flattening()" />
+      }
+    </div>
+    <p class="note stage-status" role="status">
+      @if (running()) {
+        Requests are under way…
+      }
+    </p>
+    <p class="note">
+      Real RxJS operators, and a request that takes 0.6 seconds. “Run it” presses Save three times;
+      afterwards, press it as you like.
+    </p>
+  </div>
+
+  @if (result(); as result) {
+    <div class="answer">
+      <h2>
+        @if (result.guess === result.count) {
+          Right: {{ result.count }}.
+        } @else {
+          You said {{ result.guess }}. It is {{ result.count }}.
+        }
+      </h2>
+      @switch (flattening()) {
+        @case ('mergeMap') {
+          <p>
+            <code>mergeMap</code> started each request at once and let them run side by side.
+            Nothing waited, and nothing was dropped.
+          </p>
+        }
+        @case ('concatMap') {
+          <p>
+            <code>concatMap</code> kept a queue. Each request started when the one before had been
+            answered: all three, in order, and the last one later.
+          </p>
+        }
+        @case ('switchMap') {
+          <p>
+            <code>switchMap</code> cancelled the open request at each new press. Only the last press
+            was answered.
+          </p>
+        }
+        @case ('exhaustMap') {
+          <p>
+            <code>exhaustMap</code> ignored press 2, which came while a request was open. Press 3
+            came after the first answer, so it ran.
+          </p>
+        }
+      }
+      <p>Pick another operator and predict again.</p>
+    </div>
+  }
+</app-experiment>
+
+<section class="code" aria-labelledby="code-title">
+  <h2 id="code-title">The code behind it</h2>
+  <div class="pair">
+    <div>
+      <h3>The problem: a subscribe inside a subscribe</h3>
+      <app-code-sample [code]="nestedCode" mark="this.save(press).subscribe" />
+    </div>
+    <div>
+      <h3>The fix: say what a new press does</h3>
+      <app-code-sample [code]="flatCode" mark="switchMap(" />
+    </div>
+  </div>
+</section>
+
+<section class="depth">
+  <h2>In depth</h2>
+  <div class="columns">
+    <section>
+      <h3>Which one</h3>
+      <p>
+        A search as you type wants only the newest answer: <code>switchMap</code>. Saves that must
+        keep their order: <code>concatMap</code>. Uploads that do not depend on each other:
+        <code>mergeMap</code>. A sign-in button pressed twice: <code>exhaustMap</code>.
+      </p>
+    </section>
+
+    <section>
+      <h3>Cancelled is not undone</h3>
+      <p>
+        <code>switchMap</code> unsubscribes, and <code>HttpClient</code> then aborts its request.
+        The server may already have received it and saved. Do not use it for saving or deleting.
+      </p>
+    </section>
+
+    <section>
+      <h3>One error ends everything</h3>
+      <p>
+        An error that reaches the outer stream stops it, and later presses do nothing. Catch it on
+        the request, inside the operator.
+      </p>
+      <app-code-sample [code]="errorCode" mark="catchError" />
+    </section>
+
+    <section>
+      <h3>Queues and limits</h3>
+      <p>
+        The queue of <code>concatMap</code> grows while presses come faster than answers.
+        <code>mergeMap</code> takes a second argument: how many may run at once.
+      </p>
+      <app-code-sample [code]="limitCode" mark="2)," />
+    </section>
+
+    <section>
+      <h3>When you need none</h3>
+      <p>
+        One request for one moment is just a <code>subscribe()</code>. And a Signal Form already
+        ignores a second Submit while the first is running.
+      </p>
+    </section>
+  </div>
+</section>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own project, make a Save button whose request takes a second, so that impatient
+      presses do not save again.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    Three quick presses end in “Saved 1 time”. A press after that makes it 2.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="solutionCode" mark="exhaustMap(" />
+  </ng-container>
+</app-build-it>

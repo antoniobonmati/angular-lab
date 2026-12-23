@@ -1,0 +1,145 @@
+<app-experiment
+  question="You type “ada” in both forms and leave them. How many of the two refuse it?"
+  [choices]="[0, 1, 2]"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p class="intro">
+      An app asks for a username when you sign up and when you edit your profile. The minimum was 3
+      letters. Today it became <b>5</b>, and the developer changed the sign-up form.
+    </p>
+    <label class="switch">
+      <input #one type="checkbox" [checked]="shared()" (change)="setShared(one.checked)" />
+      Give both forms one set of rules
+    </label>
+  </div>
+
+  <div stage>
+    <div class="demo" #demo [attr.inert]="result() ? null : ''">
+      @for (current of [round()]; track current) {
+        @if (shared()) {
+          <app-sign-up-with-schema />
+          <app-profile-with-schema />
+        } @else {
+          <app-sign-up-with-copy />
+          <app-profile-with-copy />
+        }
+      }
+    </div>
+    <p class="note">Two real Signal Forms. “Run it” types “ada” in each and leaves the field.</p>
+  </div>
+
+  @if (result(); as result) {
+    <div class="answer">
+      <h2>
+        @if (result.guess === result.count) {
+          Right: {{ result.count }}.
+        } @else {
+          You said {{ result.guess }}. It is {{ result.count }}.
+        }
+      </h2>
+      @if (shared()) {
+        <p>
+          Both forms apply the same schema. The new minimum was written once, and there is no second
+          place to forget.
+        </p>
+      } @else {
+        <p>
+          The profile form has its own copy of the rules, so it still accepts 3 letters. A person
+          can sign up with 5 and then rename themselves to “ada”.
+        </p>
+        <p>Now turn the switch on and predict again.</p>
+      }
+    </div>
+  }
+</app-experiment>
+
+<section class="code" aria-labelledby="code-title">
+  <h2 id="code-title">The code behind it</h2>
+  <div class="pair">
+    <div>
+      <h3>The problem: two copies</h3>
+      <app-code-sample [code]="copyCode" mark="minLength(path.username, 3);" />
+    </div>
+    <div>
+      <h3>The fix: one schema</h3>
+      <app-code-sample [code]="schemaCode" mark="schema<string>" />
+    </div>
+  </div>
+</section>
+
+<section class="depth">
+  <h2>In depth</h2>
+  <div class="columns">
+    <section>
+      <h3>Rules without a form</h3>
+      <p>
+        <code>schema()</code> holds rules that belong to no form yet. <code>apply()</code> puts them
+        on a field. The rules are written against a path, so they do not care what the field is
+        called.
+      </p>
+    </section>
+
+    <section>
+      <h3>A field, or a whole form</h3>
+      <p>
+        A schema can also be the second argument of <code>form()</code>. One for an object, such as
+        an address, can be applied to every part of a form that holds one.
+      </p>
+      <app-code-sample [code]="wholeCode" mark="apply(" />
+    </section>
+
+    <section>
+      <h3>A rule of your own</h3>
+      <p>
+        When no built-in rule fits, <code>validate()</code> returns an error, or
+        <code>null</code> when the value is fine. Its <code>kind</code> names the problem and its
+        <code>message</code> is what you show.
+      </p>
+      <app-code-sample [code]="ownRuleCode" mark="validate(" />
+    </section>
+
+    <section>
+      <h3>Some rules reach the input</h3>
+      <p>
+        <code>maxLength()</code> also gives the input a <code>maxlength</code> attribute, so the
+        browser stops the typing. The person never gets to read your message, so say the limit near
+        the field.
+      </p>
+    </section>
+
+    <section>
+      <h3>When a copy is fine</h3>
+      <p>
+        One form needs no schema: write the rules inside <code>form()</code>. And two rules that
+        look alike today but would change for different reasons are two rules.
+      </p>
+    </section>
+
+    <section>
+      <h3>The server checks again</h3>
+      <p>
+        These rules help the person at the keyboard. They protect nothing: a request can be sent
+        without your page, so the server must apply its own.
+      </p>
+    </section>
+  </div>
+</section>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own project, write the rules for a username once and use them in a sign-up form and a
+      rename form.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    Typing “ab” in either form and leaving the field shows the same message, and the number 3 is
+    written in one place.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="rulesSolution" mark="schema<string>" />
+    <app-code-sample [code]="formsSolution" mark="apply(path.username, username)" />
+  </ng-container>
+</app-build-it>

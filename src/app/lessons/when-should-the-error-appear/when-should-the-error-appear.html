@@ -1,0 +1,155 @@
+<app-experiment
+  question="You open the form and type one letter in Name. How many error messages are on screen?"
+  [choices]="[0, 1, 3]"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p class="intro">
+      A sign-up form has a name, an email and a password, all empty, and each has a rule. An error
+      appears <b>as soon as its field is invalid</b>.
+    </p>
+    <label class="switch">
+      <input #wait type="checkbox" [checked]="patient()" (change)="setPatient(wait.checked)" />
+      Wait until the field is left
+    </label>
+  </div>
+
+  <div stage>
+    <div class="demo" #demo>
+      @for (current of [round()]; track current) {
+        @if (current) {
+          <app-sign-up [patient]="patient()" />
+        } @else {
+          <ol class="plan">
+            <li>Open the empty sign-up form</li>
+            <li>Type the letter “a” in Name</li>
+          </ol>
+        }
+      }
+    </div>
+    <p class="note">
+      A real Signal Form. After the run it is yours: type, press Tab, press Create account.
+    </p>
+  </div>
+
+  @if (result(); as result) {
+    <div class="answer">
+      <h2>
+        @if (result.guess === result.count) {
+          Right: {{ result.count }}.
+        } @else {
+          You said {{ result.guess }}. It is {{ result.count }}.
+        }
+      </h2>
+      @if (patient()) {
+        <p>
+          The rules are the same and all three fields are still invalid. The form waits to say so
+          until you have left a field, or pressed Create account.
+        </p>
+      } @else {
+        <p>
+          An empty form breaks its own rules before anybody has done anything. The person is told
+          off for a name they are still typing, and for two fields they have not reached.
+        </p>
+        <p>Now turn the switch on and predict again.</p>
+      }
+    </div>
+  }
+</app-experiment>
+
+<section class="code" aria-labelledby="code-title">
+  <h2 id="code-title">The code behind it</h2>
+  <div class="pair">
+    <div>
+      <h3>The problem: invalid is enough</h3>
+      <app-code-sample [code]="eagerCode" mark="signup.email().invalid()" />
+    </div>
+    <div>
+      <h3>The fix: touched and invalid</h3>
+      <app-code-sample [code]="patientCode" mark="field.touched() && field.invalid()" />
+    </div>
+  </div>
+  <div class="grid">
+    <div>
+      <h3>The form: a model, rules, and what Submit does</h3>
+      <app-code-sample [code]="formCode" mark="form(" />
+    </div>
+  </div>
+</section>
+
+<section class="depth">
+  <h2>In depth</h2>
+  <div class="columns">
+    <section>
+      <h3>Touched and dirty</h3>
+      <p>
+        <code>touched()</code> becomes true when the person leaves the field, or when the form is
+        submitted. <code>dirty()</code> becomes true when they change the value. Errors wait for
+        <code>touched()</code>: with <code>dirty()</code> they would still appear at the first
+        letter.
+      </p>
+    </section>
+
+    <section>
+      <h3>Join the message to its field</h3>
+      <p>
+        A <code>label</code> names the field. <code>aria-invalid</code> says it is wrong, and
+        <code>aria-describedby</code> points to the message, so a screen reader says it with the
+        field. Write the message in words; a red border alone says nothing.
+      </p>
+    </section>
+
+    <section>
+      <h3>On Submit, show everything</h3>
+      <p>
+        <code>submit()</code>, which <code>[formRoot]</code> calls for you, marks every field as
+        touched. All the messages appear. Then move the focus to the first wrong field, so the
+        person does not have to look for it.
+      </p>
+      <app-code-sample [code]="focusCode" mark="focusBoundControl()" />
+    </section>
+
+    <section>
+      <h3>Leave the button enabled</h3>
+      <p>
+        A button that stays disabled until the form is right cannot say what is wrong. Let it be
+        pressed, and answer with the messages.
+      </p>
+    </section>
+
+    <section>
+      <h3>When you need less</h3>
+      <p>
+        A search box with no rules and no Submit needs a signal and an <code>(input)</code>, not a
+        form. And whatever the form checks, the server must check again: anybody can send a request
+        without your page.
+      </p>
+    </section>
+
+    <section>
+      <h3>How settled this is</h3>
+      <p>
+        In Angular 22, <code>form()</code>, the rules, <code>submit()</code> and
+        <code>FormRoot</code> from <code>&#64;angular/forms/signals</code> are stable public API.
+        Its option for WebMCP tools is marked experimental; this lesson does not use it.
+      </p>
+    </section>
+  </div>
+</section>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own project, make a sign-up form with an email and a password. Show each error only
+      after the person leaves the field, or presses Sign up.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    Typing in the empty form shows no error. Tabbing past the email shows its message. Pressing Sign
+    up with both fields empty shows two messages and puts the cursor in the email.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="solutionCode" mark="field.touched() && field.invalid()" />
+  </ng-container>
+</app-build-it>

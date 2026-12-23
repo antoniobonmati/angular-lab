@@ -1,0 +1,143 @@
+<app-experiment
+  question="A courier sends 3 updates about your parcel. The page waits for them with a Promise. How many does it show?"
+  [choices]="[1, 2, 3]"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p class="intro">
+      An app follows a parcel. The news arrives bit by bit: <b>Packed</b>, <b>On the way</b>,
+      <b>Delivered</b>. The page waits for it the way it waits for a server’s answer, with a
+      Promise.
+    </p>
+    <label class="switch">
+      <input
+        #each
+        type="checkbox"
+        [checked]="subscribes()"
+        (change)="setSubscribes(each.checked)"
+      />
+      Subscribe to the stream
+    </label>
+  </div>
+
+  <div stage>
+    <div class="demo" #demo [attr.inert]="result() ? null : ''">
+      @for (current of [round()]; track current) {
+        <app-parcel />
+      }
+    </div>
+    <p class="note stage-status" role="status">
+      @if (running()) {
+        The courier is on the way…
+      }
+    </p>
+    <p class="note">
+      A real RxJS stream. The courier sends an update every 0.4 seconds, whoever is listening.
+    </p>
+  </div>
+
+  @if (result(); as result) {
+    <div class="answer">
+      <h2>
+        @if (result.guess === result.count) {
+          Right: {{ result.count }}.
+        } @else {
+          You said {{ result.guess }}. It is {{ result.count }}.
+        }
+      </h2>
+      @if (subscribes()) {
+        <p>
+          A subscription is called once for every value, until the stream says it is complete. All
+          three reached the screen.
+        </p>
+      } @else {
+        <p>
+          The courier sent all three. A Promise can only settle once, so it took the first update
+          and stopped listening.
+        </p>
+        <p>Now turn the switch on and predict again.</p>
+      }
+    </div>
+  }
+</app-experiment>
+
+<section class="code" aria-labelledby="code-title">
+  <h2 id="code-title">The code behind it</h2>
+  <div class="pair">
+    <div>
+      <h3>The problem: one answer</h3>
+      <app-code-sample [code]="promiseCode" mark="await firstValueFrom(courier)" />
+    </div>
+    <div>
+      <h3>The fix: listen to each</h3>
+      <app-code-sample [code]="subscribeCode" mark="courier.subscribe" />
+    </div>
+  </div>
+</section>
+
+<section class="depth">
+  <h2>In depth</h2>
+  <div class="columns">
+    <section>
+      <h3>Values, then an end</h3>
+      <p>
+        A stream, or <code>Observable</code>, sends any number of values. Then it may complete or
+        fail, once, and after that it is silent. You can listen for all three.
+      </p>
+      <app-code-sample [code]="endCode" mark="complete:" />
+    </section>
+
+    <section>
+      <h3>Nothing until you subscribe</h3>
+      <p>
+        The request of <code>HttpClient</code> is a stream of one value. It is sent when you
+        subscribe, and sent again for each subscriber. A <code>Subject</code>, such as the courier,
+        is different: you push values into it, and whoever listens at that moment hears them.
+      </p>
+      <app-code-sample [code]="lazyCode" mark="Nothing has been sent yet." />
+    </section>
+
+    <section>
+      <h3>A stream or a signal?</h3>
+      <p>
+        A signal always has a value you can read, and only the latest one: change it twice before
+        anybody looks and the first is never seen. A stream has no current value and hands over
+        every one. State belongs in a signal; things that happen, one after another, are a stream.
+      </p>
+    </section>
+
+    <section>
+      <h3>When a Promise is enough</h3>
+      <p>
+        For exactly one answer, a Promise or <code>firstValueFrom()</code> reads well, and
+        <code>httpResource</code> gives a request to you as signals. Reach for a stream when there
+        is more than one value, or when you want to cancel.
+      </p>
+    </section>
+
+    <section>
+      <h3>A stream keeps calling</h3>
+      <p>
+        A stream that never ends goes on calling your function after you have lost interest. Ending
+        a subscription is its own lesson in this topic.
+      </p>
+    </section>
+  </div>
+</section>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own project, show the progress of a made-up upload that reports 25, 50, 75 and 100 per
+      cent from a stream.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    Press the button: the number goes 25, 50, 75, 100, half a second apart, and then the page says
+    it is done.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="solutionCode" mark="interval(500)" />
+  </ng-container>
+</app-build-it>

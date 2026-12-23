@@ -69,10 +69,38 @@ export const CONSOLIDATION: Level = {
           title: 'Forms people finish',
           question: 'When should the error appear?',
           lessons: [
-            { slug: 'when-should-the-error-appear', title: 'When should the error appear?' },
-            { slug: 'reuse-the-same-rules', title: 'Reuse the same rules' },
-            { slug: 'what-happens-after-submit', title: 'What happens after Submit?' },
-            { slug: 'a-form-in-several-steps', title: 'A form in several steps' },
+            {
+              slug: 'when-should-the-error-appear',
+              title: 'When should the error appear?',
+              load: () =>
+                import('../lessons/when-should-the-error-appear/when-should-the-error-appear').then(
+                  (m) => m.WhenShouldTheErrorAppear,
+                ),
+            },
+            {
+              slug: 'reuse-the-same-rules',
+              title: 'Reuse the same rules',
+              load: () =>
+                import('../lessons/reuse-the-same-rules/reuse-the-same-rules').then(
+                  (m) => m.ReuseTheSameRules,
+                ),
+            },
+            {
+              slug: 'what-happens-after-submit',
+              title: 'What happens after Submit?',
+              load: () =>
+                import('../lessons/what-happens-after-submit/what-happens-after-submit').then(
+                  (m) => m.WhatHappensAfterSubmit,
+                ),
+            },
+            {
+              slug: 'a-form-in-several-steps',
+              title: 'A form in several steps',
+              load: () =>
+                import('../lessons/a-form-in-several-steps/a-form-in-several-steps').then(
+                  (m) => m.AFormInSeveralSteps,
+                ),
+            },
           ],
         },
       ],
@@ -141,10 +169,34 @@ export const CONSOLIDATION: Level = {
           title: 'RxJS you need',
           question: 'Signal or observable?',
           lessons: [
-            { slug: 'what-is-a-stream', title: 'What is a stream?' },
-            { slug: 'map-filter-wait', title: 'Map, filter, wait' },
-            { slug: 'switch-merge-concat-or-exhaust', title: 'Switch, merge, concat or exhaust?' },
-            { slug: 'when-does-a-subscription-end', title: 'When does a subscription end?' },
+            {
+              slug: 'what-is-a-stream',
+              title: 'What is a stream?',
+              load: () =>
+                import('../lessons/what-is-a-stream/what-is-a-stream').then((m) => m.WhatIsAStream),
+            },
+            {
+              slug: 'map-filter-wait',
+              title: 'Map, filter, wait',
+              load: () =>
+                import('../lessons/map-filter-wait/map-filter-wait').then((m) => m.MapFilterWait),
+            },
+            {
+              slug: 'switch-merge-concat-or-exhaust',
+              title: 'Switch, merge, concat or exhaust?',
+              load: () =>
+                import('../lessons/switch-merge-concat-or-exhaust/switch-merge-concat-or-exhaust').then(
+                  (m) => m.SwitchMergeConcatOrExhaust,
+                ),
+            },
+            {
+              slug: 'when-does-a-subscription-end',
+              title: 'When does a subscription end?',
+              load: () =>
+                import('../lessons/when-does-a-subscription-end/when-does-a-subscription-end').then(
+                  (m) => m.WhenDoesASubscriptionEnd,
+                ),
+            },
           ],
         },
       ],
