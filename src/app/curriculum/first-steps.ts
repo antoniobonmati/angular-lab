@@ -66,7 +66,12 @@ export const FIRST_STEPS: Level = {
                   (m) => m.AttributeOrProperty,
                 ),
             },
-            { slug: 'react-to-a-click', title: 'React to a click' },
+            {
+              slug: 'react-to-a-click',
+              title: 'React to a click',
+              load: () =>
+                import('../lessons/react-to-a-click/react-to-a-click').then((m) => m.ReactToAClick),
+            },
             { slug: 'show-it-or-hide-it', title: 'Show it or hide it' },
             { slug: 'repeat-it-for-every-item', title: 'Repeat it for every item' },
           ],

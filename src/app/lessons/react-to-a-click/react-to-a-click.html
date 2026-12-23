@@ -1,0 +1,118 @@
+<app-experiment
+  question="The button is drawn, then pressed twice. How many times has add() run?"
+  [choices]="[1, 2, 3]"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p class="intro">
+      A click is an <b>event</b>. In a template you write the event’s name in round brackets, and in
+      the quotes the code that goes with it. A function inside a class is called a <b>method</b>:
+      here, <code>add</code>.
+    </p>
+    <p class="intro">
+      <code>count</code> is a <b>signal</b>: a box for a value that Angular watches.
+      <code>signal(0)</code> starts it at 0, <code>count()</code> reads it, and
+      <code>count.set(…)</code> puts a new value in it. A later topic explains signals.
+    </p>
+    <app-code-sample [code]="counterCode" mark='(click)="add()"' />
+  </div>
+
+  <div stage>
+    <figure class="window">
+      <figcaption>What Angular draws</figcaption>
+      <div class="page" #page>
+        @if (predicted() === null) {
+          <p class="waiting">
+            <code>&lt;app-counter /&gt;</code> goes here. Run it: the demo draws it and presses its
+            button twice.
+          </p>
+        } @else {
+          <app-counter />
+        }
+      </div>
+    </figure>
+    @if (ran() !== null) {
+      <p class="note">The demo pressed the button twice. Now press it yourself.</p>
+    }
+  </div>
+
+  @if (ran(); as ran) {
+    <div class="answer rise">
+      <h2>
+        @if (predicted() === ran) {
+          Right: {{ ran }}.
+        } @else {
+          You said {{ predicted() }}. It ran {{ ran }} times.
+        }
+      </h2>
+      <p>
+        Drawing the button did not call <code>add()</code>. Angular keeps the code in the quotes and
+        runs it each time the button is clicked. Each run puts a new number in <code>count</code>,
+        and the page follows.
+      </p>
+    </div>
+  }
+</app-experiment>
+
+<section class="code" aria-labelledby="code-title">
+  <h2 id="code-title">The code behind it</h2>
+  <p>
+    <code>(click)="add()"</code> means: when this element is clicked, run <code>add()</code>. The
+    other events of the browser work the same way. <code>(keydown.enter)</code> is Angular’s short
+    way to ask for one key only.
+  </p>
+  <app-code-sample [code]="eventsCode" mark="(keydown.enter)" />
+</section>
+
+<section class="depth">
+  <h2>In depth</h2>
+  <div class="grid">
+    <section>
+      <h3>Do not forget the parentheses</h3>
+      <p>
+        <code>(click)="add"</code> only names the method and never calls it. The build does not
+        complain, and the button does nothing.
+      </p>
+    </section>
+    <section>
+      <h3>Why a signal and not a plain field?</h3>
+      <p>
+        The screen has to be told that a value changed, and a signal tells it. A plain field can
+        change while the screen stays behind. Use a signal for what changes; a later topic shows
+        why.
+      </p>
+    </section>
+    <section>
+      <h3>Use a real button</h3>
+      <p>
+        A <code>&lt;button&gt;</code> can be reached with Tab and pressed with Enter or Space, and
+        it then sends a click. A <code>&lt;div&gt;</code> with <code>(click)</code> leaves keyboard
+        users out.
+      </p>
+    </section>
+    <section>
+      <h3>Short code can stay in the template</h3>
+      <p>
+        <code>(click)="count.set(0)"</code> needs no method. When it grows past one short line, give
+        it a method with a name.
+      </p>
+    </section>
+  </div>
+</section>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your project, make a like counter: a signal <code>likes</code> that starts at 0, a Like
+      button that adds one, a Reset button that puts it back to 0, and a line with the number.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    Pressing Like three times shows “Likes: 3”, and Reset shows “Likes: 0” again.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="solutionClass" />
+    <app-code-sample [code]="solutionTemplate" />
+  </ng-container>
+</app-build-it>
