@@ -1,0 +1,5 @@
+<p>{{ book().subtitle ?? 'No subtitle' }}</p>
+<p>{{ book().subtitle?.toUpperCase() }}</p>
+@if (book().subtitle; as subtitle) {
+  <p>{{ subtitle.toUpperCase() }}</p>
+}

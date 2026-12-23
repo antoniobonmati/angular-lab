@@ -53,11 +53,41 @@ export const FIRST_STEPS: Level = {
           title: 'Templates',
           question: 'How does a value reach the page?',
           lessons: [
-            { slug: 'show-a-value', title: 'Show a value' },
-            { slug: 'attribute-or-property', title: 'Attribute or property?' },
-            { slug: 'react-to-a-click', title: 'React to a click' },
-            { slug: 'show-it-or-hide-it', title: 'Show it or hide it' },
-            { slug: 'repeat-it-for-every-item', title: 'Repeat it for every item' },
+            {
+              slug: 'show-a-value',
+              title: 'Show a value',
+              load: () => import('../lessons/show-a-value/show-a-value').then((m) => m.ShowAValue),
+            },
+            {
+              slug: 'attribute-or-property',
+              title: 'Attribute or property?',
+              load: () =>
+                import('../lessons/attribute-or-property/attribute-or-property').then(
+                  (m) => m.AttributeOrProperty,
+                ),
+            },
+            {
+              slug: 'react-to-a-click',
+              title: 'React to a click',
+              load: () =>
+                import('../lessons/react-to-a-click/react-to-a-click').then((m) => m.ReactToAClick),
+            },
+            {
+              slug: 'show-it-or-hide-it',
+              title: 'Show it or hide it',
+              load: () =>
+                import('../lessons/show-it-or-hide-it/show-it-or-hide-it').then(
+                  (m) => m.ShowItOrHideIt,
+                ),
+            },
+            {
+              slug: 'repeat-it-for-every-item',
+              title: 'Repeat it for every item',
+              load: () =>
+                import('../lessons/repeat-it-for-every-item/repeat-it-for-every-item').then(
+                  (m) => m.RepeatItForEveryItem,
+                ),
+            },
           ],
         },
         {
@@ -65,9 +95,30 @@ export const FIRST_STEPS: Level = {
           title: 'TypeScript you need',
           question: 'What can a type catch before you run?',
           lessons: [
-            { slug: 'describe-your-data', title: 'Describe your data' },
-            { slug: 'a-value-that-may-be-missing', title: 'A value that may be missing' },
-            { slug: 'one-of-these-options', title: 'One of these options' },
+            {
+              slug: 'describe-your-data',
+              title: 'Describe your data',
+              load: () =>
+                import('../lessons/describe-your-data/describe-your-data').then(
+                  (m) => m.DescribeYourData,
+                ),
+            },
+            {
+              slug: 'a-value-that-may-be-missing',
+              title: 'A value that may be missing',
+              load: () =>
+                import('../lessons/a-value-that-may-be-missing/a-value-that-may-be-missing').then(
+                  (m) => m.AValueThatMayBeMissing,
+                ),
+            },
+            {
+              slug: 'one-of-these-options',
+              title: 'One of these options',
+              load: () =>
+                import('../lessons/one-of-these-options/one-of-these-options').then(
+                  (m) => m.OneOfTheseOptions,
+                ),
+            },
           ],
         },
       ],

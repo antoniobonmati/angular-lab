@@ -1,0 +1,10 @@
+<button type="button" (click)="size.set('small')">Small</button>
+<button type="button" (click)="size.set('large')">Large</button>
+@switch (size()) {
+  @case ('small') {
+    <p>2 euros</p>
+  }
+  @case ('large') {
+    <p>3 euros</p>
+  }
+}

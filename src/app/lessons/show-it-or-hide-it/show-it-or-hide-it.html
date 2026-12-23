@@ -1,0 +1,114 @@
+<app-experiment
+  question="You see one line. How many <p> elements are in the page?"
+  [choices]="[1, 2, 3]"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p class="intro">
+      Two lines here are only for members. One uses <code>[hidden]</code>, a property every element
+      has: <code>true</code> hides it. The other sits inside <code>&#64;if</code>, Angular’s way to
+      write <code>if</code> in a template.
+    </p>
+    <app-code-sample [code]="accountCode" />
+    <p class="intro">
+      <code>member</code> is a signal, as in the last lesson, and it starts as <code>false</code>.
+      <code>!</code> means “not”, as in JavaScript.
+    </p>
+  </div>
+
+  <div stage>
+    <figure class="window">
+      <figcaption>What Angular draws</figcaption>
+      <div class="page" #page>
+        @if (predicted() === null) {
+          <p class="waiting">
+            <code>&lt;app-account /&gt;</code> goes here. Run it to see what Angular draws.
+          </p>
+        } @else {
+          <app-account />
+        }
+      </div>
+    </figure>
+    @if (atFirst() !== null) {
+      <p class="note">
+        <code>&lt;p&gt;</code> elements in the page now: <b>{{ now() }}</b>. Press “Join or leave”
+        and watch.
+      </p>
+    }
+  </div>
+
+  @if (atFirst(); as atFirst) {
+    <div class="answer rise">
+      <h2>
+        @if (predicted() === atFirst) {
+          Right: {{ atFirst }}.
+        } @else {
+          You said {{ predicted() }}. There are {{ atFirst }}.
+        }
+      </h2>
+      <p>
+        The welcome line and the delivery line are both there; <code>[hidden]</code> only keeps the
+        second one out of sight.
+      </p>
+      <p>
+        The points line does not exist yet. <code>&#64;if</code> creates what is inside its braces
+        when the condition is true, and removes it when the condition turns false.
+      </p>
+    </div>
+  }
+</app-experiment>
+
+<section class="code" aria-labelledby="code-title">
+  <h2 id="code-title">The code behind it</h2>
+  <p>
+    <code>&#64;if</code> can have more branches: <code>&#64;else if</code> for another condition and
+    <code>&#64;else</code> for all other cases. Angular draws one branch only.
+  </p>
+  <app-code-sample [code]="branchesCode" />
+</section>
+
+<section class="depth">
+  <h2>In depth</h2>
+  <div class="grid">
+    <section>
+      <h3>What is removed is forgotten</h3>
+      <p>
+        A component inside <code>&#64;if</code> is thrown away when the condition turns false. The
+        next time, a new one starts from the beginning: a counter starts at 0 again.
+      </p>
+    </section>
+    <section>
+      <h3>When <code>[hidden]</code> is the better choice</h3>
+      <p>
+        A hidden element stays, with everything inside it. Use it when something is shown and hidden
+        often and must keep what it holds, such as text the visitor typed.
+      </p>
+    </section>
+    <section>
+      <h3>Neither one keeps a secret</h3>
+      <p>
+        The words of both lines are in the JavaScript your visitors download, shown or not. Never
+        put a password or a private key in a template.
+      </p>
+    </section>
+  </div>
+</section>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your project, add a signal <code>loggedIn</code> that starts as <code>false</code>, and a
+      button that flips it. Show “Welcome back!” when it is true and “Please sign in.” when it is
+      not.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    The page shows “Please sign in.”. Press the button and it shows “Welcome back!”. Press again and
+    the first sentence is back.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="solutionClass" />
+    <app-code-sample [code]="solutionTemplate" />
+  </ng-container>
+</app-build-it>

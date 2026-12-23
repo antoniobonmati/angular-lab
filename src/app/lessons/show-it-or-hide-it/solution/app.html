@@ -1,0 +1,6 @@
+@if (loggedIn()) {
+  <p>Welcome back!</p>
+} @else {
+  <p>Please sign in.</p>
+}
+<button type="button" (click)="loggedIn.set(!loggedIn())">Sign in or out</button>

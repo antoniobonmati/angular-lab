@@ -1,0 +1,6 @@
+/* Angular drops the spaces between the tags, so the buttons need a gap. */
+app-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}

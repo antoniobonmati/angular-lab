@@ -1,0 +1,108 @@
+<app-experiment
+  question="A mango goes to the top. How many <li> elements does Angular create for it?"
+  [choices]="[1, 3, 4]"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p class="intro">
+      <code>&#64;for</code> repeats a piece of template for every item of a list.
+      <code>track fruit.id</code> tells Angular how to know an item again: by its <code>id</code>, a
+      number that is different for each fruit and never changes.
+    </p>
+    <app-code-sample [code]="fruitsCode" mark="track fruit.id" />
+    <p class="intro">
+      <code>addMango</code> gives the signal <code>fruits</code> a new list: the mango first, then
+      (<code>...</code>) all the fruits it already had.
+    </p>
+  </div>
+
+  <div stage>
+    <figure class="window">
+      <figcaption>What Angular draws</figcaption>
+      <div class="page" #page>
+        <app-fruits />
+      </div>
+    </figure>
+    <p class="note">When you run it, the demo calls <code>addMango()</code>.</p>
+  </div>
+
+  @if (created(); as created) {
+    <div class="answer rise">
+      <h2>
+        @if (predicted() === created) {
+          Right: {{ created }}.
+        } @else {
+          You said {{ predicted() }}. Angular creates {{ created }}.
+        }
+      </h2>
+      <p>
+        The list has four lines now, and three of them are the same elements as before. Angular knew
+        Apple, Banana and Cherry again by their <code>id</code>, kept their
+        <code>&lt;li&gt;</code> elements, and made one for the mango.
+      </p>
+    </div>
+  }
+</app-experiment>
+
+<section class="code" aria-labelledby="code-title">
+  <h2 id="code-title">The code behind it</h2>
+  <p>
+    <code>&#64;empty</code> says what to show when the list has nothing in it. Inside
+    <code>&#64;for</code>, <code>$index</code> is the position of the item, starting at 0.
+  </p>
+  <app-code-sample [code]="numberedCode" mark="$index + 1" />
+</section>
+
+<section class="depth">
+  <h2>In depth</h2>
+  <div class="grid">
+    <section>
+      <h3><code>track</code> is required</h3>
+      <p>
+        Leave it out and the build stops with
+        <code>&#64;for loop must have a "track" expression</code>.
+      </p>
+    </section>
+    <section>
+      <h3>Why not track the position?</h3>
+      <p>
+        With <code>track $index</code>, items are known by their place. Add one at the top and the
+        first <code>&lt;li&gt;</code> now shows the new text: what is inside an element can end up
+        next to the wrong item.
+      </p>
+    </section>
+    <section>
+      <h3>Keys must be different</h3>
+      <p>
+        Two items with the same <code>id</code> confuse the list. While you develop, Angular can
+        warn about it in the browser’s console: <code>duplicated keys</code>.
+      </p>
+    </section>
+    <section>
+      <h3>Give the signal a new list</h3>
+      <p>
+        <code>push</code> changes the old list without telling the signal, so the page may not
+        follow. Use <code>set</code> with a new list, as <code>addMango</code> does. A later topic
+        shows why.
+      </p>
+    </section>
+  </div>
+</section>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your project, add a signal <code>tasks</code> holding two tasks, each with an
+      <code>id</code> and a <code>title</code>. List their titles, show “Nothing to do.” when the
+      list is empty, and add a Clear button that empties it.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    The page lists your two tasks. Press Clear and the list shows only “Nothing to do.”.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="solutionClass" />
+    <app-code-sample [code]="solutionTemplate" mark="track task.id" />
+  </ng-container>
+</app-build-it>

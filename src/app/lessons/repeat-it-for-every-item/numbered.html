@@ -1,0 +1,5 @@
+<ul>
+  @for (fruit of fruits(); track fruit.id) {
+    <li>{{ $index + 1 }}. {{ fruit.name }}</li>
+  }
+</ul>

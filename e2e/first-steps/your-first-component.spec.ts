@@ -1,4 +1,5 @@
-import { expect, Page, test } from '@playwright/test';
+import { expect, test } from '@playwright/test';
+import { checkLessons } from './lesson-checks';
 
 /** The lessons of "Your first component", each with the right prediction. */
 const lessons = [
@@ -8,58 +9,10 @@ const lessons = [
   { slug: 'styles-that-stay-home', title: 'Styles that stay home', answer: 1 },
 ];
 
-const url = (slug: string) => `/learn/first-component/${slug}`;
-
-const overflow = (page: Page) =>
-  page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-
-for (const { slug, title, answer } of lessons) {
-  test(`${title}: answered by keyboard, no overflow, no console errors`, async ({ page }) => {
-    const errors: string[] = [];
-    page.on('console', (message) => {
-      if (message.type() === 'error' || message.type() === 'warning') errors.push(message.text());
-    });
-    page.on('pageerror', (error) => errors.push(error.message));
-
-    await page.goto(url(slug), { waitUntil: 'networkidle' });
-    await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible();
-    const run = page.getByRole('button', { name: 'Run it' });
-    await expect(run).toBeDisabled();
-    expect(await overflow(page)).toBeLessThanOrEqual(0);
-
-    await page.getByRole('radio', { name: String(answer) }).press('Space');
-    await expect(run).toBeEnabled();
-    await page.keyboard.press('Tab');
-    await expect(run).toBeFocused();
-    await page.keyboard.press('Enter');
-    await expect(page.locator('.why[aria-live="polite"] h2')).toHaveText(`Right: ${answer}.`);
-    await expect(
-      page.getByRole('navigation', { name: 'Lessons in Your first component' }).getByText('Done'),
-    ).toBeVisible();
-
-    await page.getByText('Show a solution').press('Enter');
-    await expect(page.locator('app-build-it .solution')).toBeVisible();
-    expect(await overflow(page)).toBeLessThanOrEqual(0);
-    expect(errors).toEqual([]);
-  });
-
-  test.describe(() => {
-    test.use({ javaScriptEnabled: false });
-
-    test(`${title}: readable without JavaScript`, async ({ page }) => {
-      await page.goto(url(slug));
-
-      await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible();
-      await expect(page.locator('app-experiment legend')).toBeVisible();
-      await expect(page.getByRole('heading', { name: 'In depth' })).toBeVisible();
-      await page.getByText('Show a solution').click();
-      await expect(page.locator('app-build-it app-code-sample').first()).toBeVisible();
-    });
-  });
-}
+checkLessons('first-component', 'Your first component', lessons);
 
 test('only the card’s paragraph turns yellow in a real browser', async ({ page }) => {
-  await page.goto(url('styles-that-stay-home'), { waitUntil: 'networkidle' });
+  await page.goto('/learn/first-component/styles-that-stay-home', { waitUntil: 'networkidle' });
   await page.getByRole('radio', { name: '1' }).check();
   await page.getByRole('button', { name: 'Run it' }).click();
 

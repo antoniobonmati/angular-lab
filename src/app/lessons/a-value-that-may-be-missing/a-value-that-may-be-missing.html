@@ -1,0 +1,119 @@
+<app-experiment
+  question="The book has no subtitle. What comes after “Subtitle:” on the page?"
+  [choices]="[1, 2, 3]"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p class="intro">
+      The <code>?</code> in <code>subtitle?: string</code> means a <code>Book</code> may have no
+      subtitle. Reading a property that an object does not have gives <code>undefined</code>, as in
+      JavaScript.
+    </p>
+    <app-code-sample [code]="cardCode" mark="subtitle?: string;" />
+    <ol>
+      <li>The word <code>undefined</code>.</li>
+      <li>Nothing.</li>
+      <li>There is no page: the build refuses the template.</li>
+    </ol>
+  </div>
+
+  <div stage>
+    <figure class="window">
+      <figcaption>What Angular draws</figcaption>
+      <div class="page" #page>
+        @if (predicted() === null) {
+          <p class="waiting">
+            <code>&lt;app-book-card /&gt;</code> goes here. Run it to see what Angular draws.
+          </p>
+        } @else {
+          <app-book-card />
+        }
+      </div>
+    </figure>
+  </div>
+
+  @if (shown(); as shown) {
+    <div class="answer rise">
+      <h2>
+        @if (predicted() === shown) {
+          Right: {{ shown }}.
+        } @else {
+          You said {{ predicted() }}. The answer is {{ shown }}.
+        }
+      </h2>
+      <p>
+        Between <code ngNonBindable>{{ }}</code>, Angular shows <code>undefined</code> as nothing.
+      </p>
+      <p>
+        <em>Showing</em> a missing value is fine. <em>Using</em> it is not. Add this line to the
+        class:
+      </p>
+      <app-code-sample [code]="loudCode" />
+      <p>and the build stops. It says:</p>
+      <p>
+        <code class="message">{{ message }}</code>
+      </p>
+    </div>
+  }
+</app-experiment>
+
+<section class="code" aria-labelledby="code-title">
+  <h2 id="code-title">The code behind it</h2>
+  <p>
+    Say what to do when the value is missing. <code>??</code> gives the value on its right when the
+    one on its left is missing. <code>?.</code> goes on only when there is something there.
+    <code>&#64;if</code> draws its content only then; <code>as subtitle</code> gives the value a
+    name inside the braces, and there the build knows it exists.
+  </p>
+  <p>Here <code>book</code> is a signal that holds a <code>Book</code>:</p>
+  <app-code-sample [code]="handledCode" mark="??" />
+  <p>The build refuses to use the subtitle without any of these:</p>
+  <p>
+    <code>{{ message }}</code>
+  </p>
+</section>
+
+<section class="depth">
+  <h2>In depth</h2>
+  <div class="grid">
+    <section>
+      <h3><code>find</code> may find nothing</h3>
+      <p>
+        <code>books.find(…)</code> gives <code>undefined</code> when no book matches. The build
+        knows, and asks you to check before you use the result.
+      </p>
+    </section>
+    <section>
+      <h3><code>null</code> is the other one</h3>
+      <p>
+        JavaScript’s other empty value. <code>??</code> and <code>?.</code> treat both the same, and
+        <code ngNonBindable>{{ }}</code> shows both as nothing.
+      </p>
+    </section>
+    <section>
+      <h3>Do not silence it with <code>!</code></h3>
+      <p>
+        <code>found!.title</code> tells TypeScript “trust me, it is there”. The message goes away,
+        and if you were wrong your app fails while it runs.
+      </p>
+    </section>
+  </div>
+</section>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your project, write a <code>Book</code> interface with a <code>title</code> and an optional
+      <code>author</code>. Make a list of two books, one with an author and one without, and show
+      each. Write “Unknown author” when there is none.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    Both titles show: the first with your author, the second with “Unknown author”.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="solutionClass" mark="author?: string;" />
+    <app-code-sample [code]="solutionTemplate" mark="??" />
+  </ng-container>
+</app-build-it>

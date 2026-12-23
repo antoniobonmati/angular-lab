@@ -1,0 +1,110 @@
+<app-experiment
+  question="What does the page show after “Hello, ”?"
+  [choices]="[1, 2, 3]"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p class="intro">
+      You know that <code ngNonBindable>{{ name }}</code> puts a field on the page. Here the field
+      holds a piece of HTML, written as text. <code>&lt;b&gt;</code> is HTML’s tag for bold.
+    </p>
+    <app-code-sample [code]="greetingCode" mark="'<b>Ada</b>'" />
+    <ol>
+      <li><b>Ada</b>, in bold letters.</li>
+      <li><code>&lt;b&gt;Ada&lt;/b&gt;</code>, with every bracket and letter.</li>
+      <li>Nothing. Angular takes it out.</li>
+    </ol>
+  </div>
+
+  <div stage>
+    <figure class="window">
+      <figcaption>What Angular draws</figcaption>
+      <div class="page" #page>
+        @if (predicted() === null) {
+          <p class="waiting">
+            <code>&lt;app-greeting /&gt;</code> goes here. Run it to see what Angular draws.
+          </p>
+        } @else {
+          <app-greeting />
+        }
+      </div>
+    </figure>
+  </div>
+
+  @if (shown(); as shown) {
+    <div class="answer rise">
+      <h2>
+        @if (predicted() === shown) {
+          Right: {{ shown }}.
+        } @else {
+          You said {{ predicted() }}. The answer is {{ shown }}.
+        }
+      </h2>
+      <p>
+        Angular puts a value on the page as <b>text</b>. It is never read as HTML, so the tags show
+        as they are. In plain JavaScript, this is setting <code>textContent</code>, not
+        <code>innerHTML</code>.
+      </p>
+    </div>
+  }
+</app-experiment>
+
+<section class="code" aria-labelledby="code-title">
+  <h2 id="code-title">The code behind it</h2>
+  <p>
+    Writing a value between <code ngNonBindable>{{ }}</code> is called <b>interpolation</b>. The
+    braces take more than a field’s name: any small piece of JavaScript that gives a value. Angular
+    works it out and shows the result.
+  </p>
+  <p>With <code>name = 'Ada'</code>, <code>price = 4</code> and <code>quantity = 3</code>:</p>
+  <app-code-sample [code]="expressionsCode" />
+  <p>This shows “ADA”, “Total: 12” and “apples”.</p>
+</section>
+
+<section class="depth">
+  <h2>In depth</h2>
+  <div class="grid">
+    <section>
+      <h3>Why text is the safe choice</h3>
+      <p>
+        If a visitor types a name with HTML in it, your page shows the letters. The HTML does not
+        become part of your page, so it cannot run code there.
+      </p>
+    </section>
+    <section>
+      <h3>Only the class is in reach</h3>
+      <p>
+        Names between the braces are looked up in your class. <code>Math</code> is not there, so
+        <code ngNonBindable>{{ Math.round(price) }}</code> stops the build with
+        <code>Property 'Math' does not exist on type</code> and the class’s name.
+      </p>
+    </section>
+    <section>
+      <h3>Not every bit of JavaScript</h3>
+      <p>
+        You cannot declare a variable with <code>let</code> or make an object with
+        <code>new</code> there; the build stops. Keep the braces short, and put long work in the
+        class.
+      </p>
+    </section>
+  </div>
+</section>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your project, give the <code>App</code> class two fields, <code>price</code> with 4 and
+      <code>quantity</code> with 3. In <code>app.html</code>, write one line: how many apples, and
+      what they cost. Let Angular do the multiplication.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    The page says “3 apples cost 12”. Change <code>quantity</code> to 5 in <code>app.ts</code>,
+    save, and it says “5 apples cost 20”.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="solutionClass" />
+    <app-code-sample [code]="solutionTemplate" mark="price * quantity" />
+  </ng-container>
+</app-build-it>
