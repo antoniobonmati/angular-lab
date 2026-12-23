@@ -1,0 +1,92 @@
+<app-experiment
+  question="How many of the two loaders run before you are sent to sign in?"
+  [choices]="[0, 1, 2]"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p class="intro">
+      <b>admin</b> loads its child routes with <b>loadChildren</b>, and its page with
+      <b>loadComponent</b>. A <b>canActivate</b> guard sends signed-out visitors to sign in. You are
+      signed out.
+    </p>
+    <label class="switch blue">
+      <input
+        #match
+        type="checkbox"
+        [checked]="useCanMatch()"
+        (change)="setUseCanMatch(match.checked)"
+      />
+      Use canMatch instead of canActivate
+    </label>
+  </div>
+
+  <div stage>
+    @if (!running()) {
+      <ul class="plan">
+        <li>Home</li>
+        <li>Open <code>/admin</code>, signed out</li>
+      </ul>
+    }
+    <div #stage></div>
+    <p class="note centered">
+      A real Router of its own. Its addresses stay in the demo: your address bar does not change.
+    </p>
+  </div>
+
+  @if (result(); as result) {
+    <div class="answer rise">
+      <h2>
+        @if (result.guess === result.count) {
+          Right: {{ result.count }}.
+        } @else {
+          You said {{ result.guess }}. {{ result.count }}
+          {{ result.count === 1 ? 'loader' : 'loaders' }} ran.
+        }
+      </h2>
+      @if (result.useCanMatch) {
+        <p>
+          <code>canMatch</code> is asked while the router looks for a route. It redirected before
+          the router looked inside admin, so nothing of admin was fetched.
+        </p>
+      } @else {
+        <p>
+          To know which child route matches, the router must load the child routes. It does that
+          first, and only then asks <code>canActivate</code>. The page itself loads after the
+          guards, so it never did.
+        </p>
+      }
+      <p>Now sign in on the demo page and watch the list.</p>
+    </div>
+  }
+</app-experiment>
+
+<section class="code" aria-labelledby="code-title">
+  <h2 id="code-title">The code behind it</h2>
+  <div class="pair">
+    <app-code-sample [code]="routesCode()" [mark]="guardLine()" />
+    <app-code-sample [code]="childCode" />
+  </div>
+</section>
+
+<app-in-depth />
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own project, make an <code>edit</code> page with an input and a Save button, and a
+      link back home.
+    </p>
+    <ol>
+      <li>Stop the visitor leaving while there is typed text that is not saved.</li>
+      <li>Let them leave without a question once it is saved.</li>
+    </ol>
+  </ng-container>
+  <ng-container done-when>
+    With unsaved text, the link asks “Leave without saving?”, and Cancel keeps you on the page with
+    your address unchanged. After Save it leaves without asking.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="editCode" [mark]="solutionLine" />
+  </ng-container>
+</app-build-it>

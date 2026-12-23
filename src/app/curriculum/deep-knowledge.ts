@@ -172,7 +172,12 @@ export const DEEP_KNOWLEDGE: Level = {
               title: 'Load a route only when needed',
               load: () => import('../lessons/lazy-routes/lazy-routes').then((m) => m.LazyRoutes),
             },
-            { slug: 'guard-a-visit', title: 'Stop or redirect a visit' },
+            {
+              slug: 'guard-a-visit',
+              title: 'Stop or redirect a visit',
+              load: () =>
+                import('../lessons/guard-a-visit/guard-a-visit').then((m) => m.GuardAVisit),
+            },
             { slug: 'animate-between-pages', title: 'Animate between pages' },
           ],
         },
