@@ -1,0 +1,80 @@
+<app-experiment
+  question="You change only the email. How many errors does the whole form have then?"
+  [choices]="[0, 1, 2]"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p class="intro">
+      An order form has an email, a box to repeat it, and an address. The two emails match. The
+      address is <b>required</b> and empty, and it is <b>disabled</b> until “Send it by post” is
+      ticked.
+    </p>
+    <label class="switch blue">
+      <input #box type="checkbox" [checked]="post()" (change)="setPost(box.checked)" />
+      <span>Tick “Send it by post” first</span>
+    </label>
+  </div>
+
+  <div stage>
+    <div class="demo" #demo [attr.inert]="result() ? null : ''">
+      @for (current of [round()]; track current) {
+        <app-order-form />
+      }
+    </div>
+    <p class="note">
+      “Run it” types a new email in a new form and marks every field as visited, as sending would.
+    </p>
+  </div>
+
+  @if (result(); as result) {
+    <div class="answer">
+      <h2>
+        @if (result.guess === result.count) {
+          Right: {{ result.count }}.
+        } @else {
+          You said {{ result.guess }}. It is {{ result.count }}.
+        }
+      </h2>
+      <p>
+        The repeat box was not touched, yet it is wrong now: its rule read the email, so it ran
+        again. The error belongs to the field the rule is written on.
+      </p>
+      @if (result.post) {
+        <p>The address is enabled, so its <code>required</code> rule counts too.</p>
+      } @else {
+        <p>
+          The address is empty and required, and has no error: a disabled field is not validated.
+          Now turn the switch on.
+        </p>
+      }
+    </div>
+  }
+</app-experiment>
+
+<section class="code" aria-labelledby="code-title">
+  <h2 id="code-title">The code behind it</h2>
+  <div class="grid">
+    <app-code-sample [code]="schemaCode" mark="valueOf(path.email)" />
+    <app-code-sample [code]="errorCode" />
+  </div>
+</section>
+
+<app-in-depth />
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own project, make a form with an email, a box to repeat it and a “Register” button.
+      Sending with a mistake must show the message under the box and move the cursor to the first
+      wrong one.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    With both boxes empty, “Register” puts the cursor in Email. With only Email filled, it puts it
+    in the repeat box. With both equal you read “Registered.” and the page does not reload.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="registerCode" mark="focusBoundControl()" />
+  </ng-container>
+</app-build-it>

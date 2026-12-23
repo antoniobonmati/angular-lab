@@ -1,0 +1,87 @@
+<app-experiment
+  question="The field is disabled and shows 2 stars. You press the 4th. How many stars are lit?"
+  [choices]="[0, 2, 4]"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p class="intro">
+      A star rating of your own works with <code>[formField]</code> because it has a
+      <code>value = model()</code>. Voting is closed: the form’s rules say the field is
+      <b>disabled</b>.
+    </p>
+    <label class="switch blue">
+      <input #box type="checkbox" [checked]="full()" (change)="setFull(box.checked)" />
+      <span>The control also declares a <code>disabled</code> input</span>
+    </label>
+  </div>
+
+  <div stage>
+    <div class="demo" #demo [attr.inert]="result() ? null : ''">
+      @for (current of [round()]; track current) {
+        @if (full()) {
+          <app-poll />
+        } @else {
+          <app-poll-value-only />
+        }
+      }
+    </div>
+    <p class="note">
+      “Run it” presses the fourth star of a new control. The stars are radio buttons: the arrow keys
+      work.
+    </p>
+  </div>
+
+  @if (result(); as result) {
+    <div class="answer">
+      <h2>
+        @if (result.guess === result.lit) {
+          Right: {{ result.lit }}.
+        } @else {
+          You said {{ result.guess }}. It is {{ result.lit }}.
+        }
+      </h2>
+      @if (result.full) {
+        <p>
+          <code>[formField]</code> found an input called <code>disabled</code> and filled it. The
+          control turned its radios off, and pressing one did nothing.
+        </p>
+      } @else {
+        <p>
+          The field is disabled, but the control was never told, and what it writes to
+          <code>value</code> still reaches your model. The form does not block it. Turn the switch
+          on.
+        </p>
+      }
+    </div>
+  }
+</app-experiment>
+
+<section class="code" aria-labelledby="code-title">
+  <h2 id="code-title">The code behind it</h2>
+  <div class="grid">
+    <app-code-sample [code]="valueOnlyCode" mark="readonly value = model(0);" />
+    <app-code-sample [code]="fullCode" mark="readonly disabled = input(false);" />
+    <app-code-sample [code]="useCode" />
+  </div>
+</section>
+
+<app-in-depth />
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own project, build a quantity stepper with a minus and a plus button that works with
+      <code>[formField]</code>. The limits, 1 and 5, and a “Sold out” checkbox that switches it off
+      belong to the form’s rules, not to the stepper.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    “+” stops at 5 and “−” stops at 1. Ticking “Sold out” turns both buttons off. The stepper’s code
+    names neither 1 nor 5.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="stepperCode" mark="readonly value = model(0);" />
+    <app-code-sample [code]="orderCode" />
+  </ng-container>
+</app-build-it>

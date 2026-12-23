@@ -60,7 +60,7 @@ export function checkLessons(topic: string, lessons: readonly LessonCheck[]): vo
           await page.goto(url);
 
           await expect(page.getByRole('heading', { level: 1 })).toHaveText(title);
-          await expect(page.getByRole('group', { name: /How many/ })).toBeVisible();
+          await expect(page.getByRole('group', { name: /How many|Which position/ })).toBeVisible();
           await expect(page.getByRole('heading', { name: 'The code behind it' })).toBeVisible();
           await expect(page.getByRole('heading', { name: 'In depth' })).toBeVisible();
           await expect(page.getByRole('heading', { name: 'Now build it' })).toBeVisible();

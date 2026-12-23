@@ -1,0 +1,28 @@
+.rows {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 120px), 1fr));
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.rows li {
+  display: grid;
+  padding: 10px 12px;
+  border: 2px dashed var(--line);
+  border-radius: 12px;
+}
+
+.rows li.ran {
+  border-style: solid;
+  border-color: var(--one);
+}
+
+.rows span {
+  color: var(--soft);
+  font-size: 0.85rem;
+}
+
+.rows .ran span {
+  color: var(--one);
+  font-weight: 700;
+}

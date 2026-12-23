@@ -1,0 +1,90 @@
+<app-experiment
+  question="You press the button in the Shelf, and its handler is empty. How many templates run?"
+  [choices]="[1, 3, 4]"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p class="intro">
+      A <b>Shop</b> holds an <b>Aisle</b> and a <b>Till</b>. The Aisle holds a <b>Shelf</b>, with a
+      number of jars from a signal and a button that does nothing. Four components, four templates.
+    </p>
+    <label class="switch blue">
+      <input #box type="checkbox" [checked]="fromCode()" (change)="setFromCode(box.checked)" />
+      <span>No click: code changes the number of jars, as a timer would</span>
+    </label>
+  </div>
+
+  <div stage>
+    <div class="demo" #demo [attr.inert]="result() ? null : ''">
+      <app-shop />
+    </div>
+    @if (result(); as result) {
+      <ul class="rows">
+        @for (name of templates; track name) {
+          <li [attr.data-template]="name" [class.ran]="result.ran.includes(name)">
+            <b>{{ name }}</b>&ngsp;
+            <span>{{ result.ran.includes(name) ? 'ran' : 'did not run' }}</span>
+          </li>
+        }
+      </ul>
+    } @else {
+      <p class="note">Each template notes when it runs. “Run it” clears the notes first.</p>
+    }
+  </div>
+
+  @if (result(); as result) {
+    <div class="answer">
+      <h2>
+        @if (result.guess === result.ran.length) {
+          Right: {{ result.ran.length }}.
+        } @else {
+          You said {{ result.guess }}. It was {{ result.ran.length }}.
+        }
+      </h2>
+      @if (result.fromCode) {
+        <p>
+          The Shelf’s template read <code>jars</code>, so the signal knows exactly who to tell.
+          Angular walks down to the Shelf without running the templates it passes.
+        </p>
+      } @else {
+        <p>
+          A listener in a template marks its component <b>and every component above it</b>, before
+          your method runs. It does not ask what the method will change. The Till is not on that
+          path.
+        </p>
+        <p>Turn the switch on and predict again.</p>
+      }
+    </div>
+  }
+</app-experiment>
+
+<section class="code" aria-labelledby="code-title">
+  <h2 id="code-title">The code behind it</h2>
+  <div class="grid">
+    <app-code-sample [code]="shelfCode" mark='(click)="nothing()"' />
+    <app-code-sample [code]="treeCode" />
+  </div>
+</section>
+
+<app-in-depth />
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own project, keep a score object in a signal in a parent, and pass it to a child card
+      that shows the points. Add a button to the parent.
+    </p>
+    <ol>
+      <li>
+        Write <code>addPoint()</code> as <code>this.score().points++</code> and press the button.
+        The card does not move, although your click rendered the parent.
+      </li>
+      <li>Now fix <code>addPoint()</code>.</li>
+    </ol>
+  </ng-container>
+  <ng-container done-when> The card shows one point more after every press. </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="scoreboardCode" mark="({ ...score, points: score.points + 1 })" />
+  </ng-container>
+</app-build-it>

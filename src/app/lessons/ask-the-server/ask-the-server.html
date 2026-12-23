@@ -1,0 +1,84 @@
+<app-experiment
+  question="You type “Dracula”, one letter every 100 ms. How many requests go to the server?"
+  [choices]="[1, 5, 7]"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p class="intro">
+      A new book needs a title that is not on the shelf yet. The field is <b>required</b>, needs
+      <b>3 letters</b>, and then asks the server with <code>validateHttp()</code>. The server takes
+      200 ms to answer.
+    </p>
+    <label class="switch blue">
+      <input #box type="checkbox" [checked]="debounced()" (change)="setDebounced(box.checked)" />
+      <span>Add <code>debounce: 300</code> to <code>validateHttp()</code></span>
+    </label>
+  </div>
+
+  <div stage>
+    <div class="demo" #demo>
+      @for (current of [round()]; track current) {
+        @if (debounced()) {
+          <app-title-debounced #form />
+        } @else {
+          <app-title-now #form />
+        }
+      }
+    </div>
+    <p class="note">
+      The list shows every request the form really sent. You can type in the box yourself.
+    </p>
+  </div>
+
+  @if (result(); as result) {
+    <div class="answer">
+      <h2>
+        @if (result.guess === result.count) {
+          Right: {{ result.count }}.
+        } @else {
+          You said {{ result.guess }}. It was {{ result.count }}.
+        }
+      </h2>
+      @if (result.debounced) {
+        <p>
+          Every letter restarted the 300 ms wait. The request left once, when the typing stopped.
+          The model still changed on every letter: only the request waited.
+        </p>
+      } @else {
+        <p>
+          None for “D” and “Dr”: the server is asked only when the other rules pass. Then one for
+          each letter. Four were already old when the next letter came, and were cancelled; only the
+          last answer counted. Now turn the switch on.
+        </p>
+      }
+    </div>
+  }
+</app-experiment>
+
+<section class="code" aria-labelledby="code-title">
+  <h2 id="code-title">The code behind it</h2>
+  <div class="grid">
+    <app-code-sample [code]="schemaCode" mark="validateHttp<string, Book[]>" />
+    <app-code-sample [code]="debounceCode" mark="debounce: 300," />
+  </div>
+</section>
+
+<app-in-depth />
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own project, make a username field where “admin” and “ada” are taken. The check takes
+      500 ms: use <code>validateAsync()</code> with a <code>resource()</code> that waits.
+    </p>
+    <p>Show what is happening, and let “Save” be pressed only when the name is free.</p>
+  </ng-container>
+  <ng-container done-when>
+    Type “ada”: you read “Checking…”, then “That name is taken.”, and Save stays off. Type “grace”:
+    it says the name is free and Save turns on.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="usernameCode" mark="validateAsync(path.username, {" />
+  </ng-container>
+</app-build-it>

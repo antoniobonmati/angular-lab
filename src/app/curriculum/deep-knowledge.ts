@@ -17,17 +17,41 @@ export const DEEP_KNOWLEDGE: Level = {
             {
               slug: 'when-computed-runs-again',
               title: 'When does a computed run again?',
+              load: () =>
+                import('../lessons/when-computed-runs-again/when-computed-runs-again').then(
+                  (m) => m.WhenComputedRunsAgain,
+                ),
             },
             {
               slug: 'choice-that-resets',
               title: 'A choice that resets when its list changes',
+              load: () =>
+                import('../lessons/choice-that-resets/choice-that-resets').then(
+                  (m) => m.ChoiceThatResets,
+                ),
             },
             {
               slug: 'when-an-effect-is-wrong',
               title: 'When an effect is the wrong tool',
+              load: () =>
+                import('../lessons/when-an-effect-is-wrong/when-an-effect-is-wrong').then(
+                  (m) => m.WhenAnEffectIsWrong,
+                ),
             },
-            { slug: 'what-re-renders', title: 'What makes a component re-render?' },
-            { slug: 'where-does-this-state-live', title: 'Where does this state live?' },
+            {
+              slug: 'what-re-renders',
+              title: 'What makes a component re-render?',
+              load: () =>
+                import('../lessons/what-re-renders/what-re-renders').then((m) => m.WhatReRenders),
+            },
+            {
+              slug: 'where-does-this-state-live',
+              title: 'Where does this state live?',
+              load: () =>
+                import('../lessons/where-does-this-state-live/where-does-this-state-live').then(
+                  (m) => m.WhereDoesThisStateLive,
+                ),
+            },
           ],
         },
         {
@@ -59,14 +83,42 @@ export const DEEP_KNOWLEDGE: Level = {
           title: 'Signal Forms',
           question: 'Where does a validation error live?',
           lessons: [
-            { slug: 'a-form-is-a-signal', title: 'A form is a signal' },
+            {
+              slug: 'a-form-is-a-signal',
+              title: 'A form is a signal',
+              load: () =>
+                import('../lessons/a-form-is-a-signal/a-form-is-a-signal').then(
+                  (m) => m.AFormIsASignal,
+                ),
+            },
             {
               slug: 'rules-across-fields',
               title: 'Rules that depend on another field',
+              load: () =>
+                import('../lessons/rules-across-fields/rules-across-fields').then(
+                  (m) => m.RulesAcrossFields,
+                ),
             },
-            { slug: 'ask-the-server', title: 'Ask the server if a name is free' },
-            { slug: 'lists-of-fields', title: 'Lists of fields' },
-            { slug: 'your-own-control', title: 'Build your own control' },
+            {
+              slug: 'ask-the-server',
+              title: 'Ask the server if a name is free',
+              load: () =>
+                import('../lessons/ask-the-server/ask-the-server').then((m) => m.AskTheServer),
+            },
+            {
+              slug: 'lists-of-fields',
+              title: 'Lists of fields',
+              load: () =>
+                import('../lessons/lists-of-fields/lists-of-fields').then((m) => m.ListsOfFields),
+            },
+            {
+              slug: 'your-own-control',
+              title: 'Build your own control',
+              load: () =>
+                import('../lessons/your-own-control/your-own-control').then(
+                  (m) => m.YourOwnControl,
+                ),
+            },
           ],
         },
       ],

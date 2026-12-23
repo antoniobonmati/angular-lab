@@ -1,0 +1,9 @@
+.demo {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+}
+
+app-draft-page {
+  justify-self: stretch;
+}

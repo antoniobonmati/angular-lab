@@ -1,0 +1,84 @@
+<app-experiment
+  question="You leave box 2 empty, then remove guest 1. How many error messages are on screen?"
+  [choices]="[0, 1, 2]"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p class="intro">
+      A party has three guests: Ada, an empty name, and Linus. A name is <b>required</b>, and its
+      message shows once you have left the box. Then Ada is removed from the list.
+    </p>
+    <label class="switch">
+      <input #box type="checkbox" [checked]="strings()" (change)="setStrings(box.checked)" />
+      <span>Keep the guests as plain strings, not as objects</span>
+    </label>
+  </div>
+
+  <div stage>
+    <div class="demo" #demo [attr.inert]="result() ? null : ''">
+      @for (current of [round()]; track current) {
+        @if (strings()) {
+          <app-guests-strings />
+        } @else {
+          <app-guests-objects />
+        }
+      }
+    </div>
+    <p class="note">
+      “Run it” leaves box 2 of a new list and presses the first Remove. Afterwards, try it yourself.
+    </p>
+  </div>
+
+  @if (result(); as result) {
+    <div class="answer">
+      <h2>
+        @if (result.guess === result.count) {
+          Right: {{ result.count }}.
+        } @else {
+          You said {{ result.guess }}. It is {{ result.count }}.
+        }
+      </h2>
+      @if (result.strings) {
+        <p>
+          The empty box is there, and its message is gone. A string cannot be told apart from
+          another, so a field belongs to a position. “Visited” stayed at position 2, where Linus is
+          now.
+        </p>
+      } @else {
+        <p>
+          The message moved up with its box. The form marks each object in an array with a hidden
+          key, so a field follows its object, whatever its position. Now turn the switch on.
+        </p>
+      }
+    </div>
+  }
+</app-experiment>
+
+<section class="code" aria-labelledby="code-title">
+  <h2 id="code-title">The code behind it</h2>
+  <div class="grid">
+    <app-code-sample [code]="listCode" mark="applyEach(path.guests" />
+    <app-code-sample [code]="templateCode" mark="track guest" />
+  </div>
+</section>
+
+<app-in-depth />
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own project, make a shopping list: each line has an item and an amount, with buttons
+      to add and remove lines. Every item needs a name, every amount is 1 or more, and the list
+      needs at least one line. Show each message under its box and link the two.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    A new line says “Name every item.” under its box until you write one, and an amount of 0 says
+    “Ask for at least 1.” With no lines you read “Add at least one line.” After “Remove” the cursor
+    is in the next line, or on “Add a line”.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="shoppingCode" mark="applyEach(path.lines" />
+  </ng-container>
+</app-build-it>

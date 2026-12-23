@@ -1,0 +1,90 @@
+<app-experiment
+  question="You pick Express, the third option. The same list is loaded again. Which position is picked?"
+  [choices]="[1, 2, 3]"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p class="intro">
+      A shop lists three ways to deliver: Post, Courier, Express. The choice is a
+      <code>linkedSignal()</code>: the visitor can change it, and it follows the list. The list then
+      arrives again from the server, as new objects.
+    </p>
+    <label class="switch">
+      <input #box type="checkbox" [checked]="keep()" (change)="setKeep(box.checked)" />
+      <span>Look at the previous choice before choosing again</span>
+    </label>
+  </div>
+
+  <div stage>
+    <div class="demo" #demo [attr.inert]="result() ? null : ''">
+      @for (current of [round()]; track current) {
+        @if (keep()) {
+          <app-picker-kept />
+        } @else {
+          <app-picker-first />
+        }
+      }
+    </div>
+    <p class="note">
+      “Run it” picks Express and presses “Load the list again” on a new picker. Afterwards, try it
+      yourself.
+    </p>
+  </div>
+
+  @if (result(); as result) {
+    <div class="answer">
+      <h2>
+        @if (result.guess === result.position) {
+          Right: {{ result.position }}.
+        } @else {
+          You said {{ result.guess }}. It is {{ result.position }}.
+        }
+      </h2>
+      @if (result.keep) {
+        <p>
+          The computation got <code>previous</code>, the last value and the last source. It found
+          the option with the same <code>id</code> in the new list. Now load the list without
+          Express.
+        </p>
+      } @else {
+        <p>
+          A new list is a change of the source, so the computation ran again, and it says “the first
+          one”. It does not matter that the names are the same. Now turn the switch on.
+        </p>
+      }
+    </div>
+  }
+</app-experiment>
+
+<section class="code" aria-labelledby="code-title">
+  <h2 id="code-title">The code behind it</h2>
+  <div class="pair">
+    <div>
+      <h3>Start over with every list</h3>
+      <app-code-sample [code]="firstCode" mark="linkedSignal(() => this.options()[0])" />
+    </div>
+    <div>
+      <h3>Keep the choice when you can</h3>
+      <app-code-sample [code]="keptCode" mark="previous?.value.id" />
+    </div>
+  </div>
+</section>
+
+<app-in-depth />
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own project, show the sizes of a shirt as buttons, with a “Next shirt” button that
+      swaps between S, M, L and M, L, XL. Keep the picked size when the next shirt has it.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    Pick L and press “Next shirt”: L is still picked. Pick XL and press it again: S is picked,
+    because that shirt has no XL.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="shirtCode" mark="readonly chosen = linkedSignal" />
+  </ng-container>
+</app-build-it>

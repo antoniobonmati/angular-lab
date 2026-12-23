@@ -1,0 +1,21 @@
+:host {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+p {
+  flex: 1 1 100%;
+  font-variant-numeric: tabular-nums;
+}
+
+.total {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.runs {
+  padding: 12px 14px;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+}

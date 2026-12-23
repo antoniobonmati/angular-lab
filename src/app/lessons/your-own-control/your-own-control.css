@@ -1,0 +1,4 @@
+/* Wider columns for the code. */
+.code .grid {
+  --column: 500px;
+}
