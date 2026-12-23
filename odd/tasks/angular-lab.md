@@ -55,7 +55,7 @@ In the order they are done; IDs are stable.
 - [ ] T27 (S22, S26-S28) Write First steps. Own agent: `odd/tasks/first-steps.md`.
 - [ ] T28 (S25-S28) Write Consolidation. Own agent: `odd/tasks/consolidation.md`.
 - [ ] T29 (S2-S6, S8, S9, S26-S28) Write Deep knowledge. Own agent: `odd/tasks/deep-knowledge.md`.
-- [ ] T30 (S30) Progress summary on home, level progress bars, a topic opens at the first lesson not done. Route: gentle-ai-worker (context backstop). Commit: `feat: show what to do next`.
+- [x] T30 (S30) Progress summary on home, level progress bars, a topic opens at the first lesson not done. Route: gentle-ai-worker (context backstop). Commit: `feat: show what to do next`.
 - [ ] T31 (S31) Shared pieces and addresses for the final project pages. Same worker, after T30. Commit: `feat: give the final projects a page`.
 - [ ] T14 (S6) Deploy. Needs the owner's Vercel account and explicit permission to publish.
 

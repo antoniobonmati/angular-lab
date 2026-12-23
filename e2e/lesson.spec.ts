@@ -194,6 +194,60 @@ test('progress shows on the home page and the lesson after a reload', async ({ p
   ).toBeVisible();
 });
 
+test('home counts a done lesson and continues with the next one', async ({ page }) => {
+  const all = LEVELS.flatMap(topicsOf).flatMap((topic) =>
+    topic.lessons.map(({ slug, title, load }) => ({
+      url: `/learn/${topic.slug}/${slug}`,
+      title,
+      load,
+    })),
+  );
+  // The next written lesson after the one done, or else the first written one.
+  const at = all.findIndex(({ url }) => url === lesson);
+  const next = [...all.slice(at + 1), ...all.slice(0, at)].find(({ load }) => load)!;
+  const count = `1 of ${all.length} lessons done`;
+  const yours = page.getByRole('region', { name: 'Your progress' });
+  const levels = page.getByRole('region', { name: 'Levels' });
+  const goOn = yours.getByRole('link', { name: `Continue: ${next.title}` });
+
+  await page.goto('/', { waitUntil: 'networkidle' });
+  await expect(yours).toHaveCount(0);
+  await expect(levels.getByRole('progressbar')).toHaveCount(0);
+
+  await page.goto(lesson, { waitUntil: 'networkidle' });
+  await page.getByRole('radio', { name: '1' }).check();
+  await run(page).click();
+  await page.getByRole('link', { name: 'Angular Lab' }).click();
+
+  for (const visit of ['first', 'after a reload']) {
+    if (visit === 'after a reload') await page.reload();
+    await expect(yours.getByText(count), visit).toBeVisible();
+    await expect(
+      levels.getByRole('progressbar', { name: 'Deep knowledge progress' }),
+    ).toBeVisible();
+    await expect(levels.getByRole('progressbar')).toHaveCount(1);
+    await expect(goOn, visit).toHaveAttribute('href', next.url);
+  }
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    ),
+  ).toBeLessThanOrEqual(0);
+
+  await goOn.press('Enter');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(next.title);
+  await expect(page).toHaveURL(next.url);
+
+  // The topic of the done lesson now opens at its first lesson not done.
+  const notDone = providers.lessons.find(({ load, slug }) => load && !lesson.endsWith(`/${slug}`))!;
+  await page.goto('/learn/deep-knowledge', { waitUntil: 'networkidle' });
+  await page
+    .getByRole('region', { name: 'Topics' })
+    .getByRole('link', { name: 'Providers' })
+    .click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(notDone.title);
+});
+
 test('the lesson list links only the written lessons', async ({ page }) => {
   await page.goto(lesson);
   const lessons = page.getByRole('navigation', { name: 'Lessons in Providers' });
@@ -237,6 +291,14 @@ test.describe('without JavaScript', () => {
     await expect(page.getByRole('heading', { name: 'In depth' })).toBeVisible();
     await expect(page.getByText('A service class is a recipe')).toBeVisible();
     await expect(page.getByText('export class CartStore').first()).toBeVisible();
+  });
+
+  test('home shows no progress summary', async ({ page }) => {
+    await page.goto('/');
+
+    await expect(page.getByRole('region', { name: 'Levels' })).toBeVisible();
+    await expect(page.getByText('Your progress', { exact: true })).toHaveCount(0);
+    await expect(page.getByRole('progressbar')).toHaveCount(0);
   });
 
   test('the solution opens and closes without JavaScript', async ({ page }) => {

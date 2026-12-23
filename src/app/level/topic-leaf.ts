@@ -1,16 +1,17 @@
-import { Component, computed, inject, input } from '@angular/core';
+import { booleanAttribute, Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Topic } from '../curriculum';
 import { Progress } from '../progress';
+import { countDone, openingLesson } from '../syllabus-progress';
 
 @Component({
   selector: 'app-topic-leaf',
   imports: [RouterLink],
   // The one topic you can open is the starting point.
-  host: { '[class.start]': 'first()' },
+  host: { '[class.start]': 'opens()' },
   template: `
     <strong>
-      @if (first(); as lesson) {
+      @if (opens(); as lesson) {
         <a [routerLink]="['/learn', topic().slug, lesson.slug]">{{ topic().title }}</a>
       } @else {
         {{ topic().title }}
@@ -18,10 +19,12 @@ import { Progress } from '../progress';
     </strong>
     <span>{{ topic().question }}</span>
     <em>
-      @if (first()) {
-        {{ done() }} of {{ topic().lessons.length }} lessons done
-      } @else {
+      @if (!opens()) {
         Coming soon
+      } @else if (project()) {
+        Ready to build
+      } @else {
+        {{ done() }} of {{ topic().lessons.length }} lessons done
       }
     </em>
   `,
@@ -93,9 +96,9 @@ export class TopicLeaf {
   private readonly progress = inject(Progress);
 
   readonly topic = input.required<Topic>();
+  /** The final project is not a lesson, so its card counts none. */
+  readonly project = input(false, { transform: booleanAttribute });
 
-  protected readonly first = computed(() => this.topic().lessons.find((lesson) => lesson.load));
-  protected readonly done = computed(
-    () => this.topic().lessons.filter((lesson) => this.progress.isDone(lesson.slug)).length,
-  );
+  protected readonly opens = computed(() => openingLesson(this.topic(), this.progress.isDone));
+  protected readonly done = computed(() => countDone(this.topic().lessons, this.progress.isDone));
 }
