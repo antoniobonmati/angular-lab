@@ -193,7 +193,14 @@ export const FIRST_STEPS: Level = {
           title: 'Your first service',
           question: 'Where do I put data two components share?',
           lessons: [
-            { slug: 'move-the-data-into-a-service', title: 'Move the data into a service' },
+            {
+              slug: 'move-the-data-into-a-service',
+              title: 'Move the data into a service',
+              load: () =>
+                import('../lessons/move-the-data-into-a-service/move-the-data-into-a-service').then(
+                  (m) => m.MoveTheDataIntoAService,
+                ),
+            },
             { slug: 'two-components-one-service', title: 'Two components, one service' },
           ],
         },

@@ -1,0 +1,10 @@
+app-guests-in-component,
+app-guests-from-service {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+}
+
+.demo > .btn {
+  margin-bottom: 12px;
+}

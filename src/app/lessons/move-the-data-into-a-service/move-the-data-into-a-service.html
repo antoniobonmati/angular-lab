@@ -1,0 +1,157 @@
+<app-experiment
+  question="The list has two guests. The demo adds one, closes the list and opens it again. How many guests does it show?"
+  [choices]="[1, 2, 3]"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p class="intro">
+      The names are in a signal of the component that shows them. “Close the list” is an
+      <code>&#64;if</code>: it takes the component off the page.
+    </p>
+    <label class="switch">
+      <input #move type="checkbox" [checked]="inService()" (change)="setInService(move.checked)" />
+      Keep the list in a service
+    </label>
+    @if (inService()) {
+      <p class="intro">
+        A <b>service</b> is a class for data and code that should not belong to one component.
+        <code>&#64;Service()</code> marks it. <code>inject(GuestList)</code> asks Angular for it:
+        you do not write <code>new</code>.
+      </p>
+      <app-code-sample [code]="userCode" mark="inject(GuestList)" />
+    } @else {
+      <app-code-sample [code]="componentCode" mark="signal(['Ana', 'Ben'])" />
+    }
+  </div>
+
+  <div stage>
+    <figure class="window">
+      <figcaption>What Angular draws</figcaption>
+      <div class="page demo" #demo [attr.inert]="result() ? null : ''">
+        <button type="button" class="btn" (click)="open.set(!open())">
+          {{ open() ? 'Close the list' : 'Open the list' }}
+        </button>
+        @if (open()) {
+          @if (inService()) {
+            <app-guests-from-service />
+          } @else {
+            <app-guests-in-component />
+          }
+        }
+      </div>
+    </figure>
+    <p class="note">When you run it, the demo presses the three buttons in turn.</p>
+  </div>
+
+  @if (result(); as result) {
+    <div class="answer rise">
+      <h2>
+        @if (result.guess === result.count) {
+          Right: {{ result.count }}.
+        } @else {
+          You said {{ result.guess }}. It shows {{ result.count }}.
+        }
+      </h2>
+      @if (inService()) {
+        <p>
+          The list is in <code>GuestList</code> now. Closing threw away the component, not the
+          service. The new component asked for <code>GuestList</code> and got the same list, with
+          the new guest in it.
+        </p>
+      } @else {
+        <p>
+          The new guest was in the component’s own signal. Closing took the component off the page,
+          and its data went with it. Opening made a new one, which starts with Ana and Ben.
+        </p>
+        <p>Now turn the switch on and predict again.</p>
+      }
+    </div>
+  }
+</app-experiment>
+
+<section class="code" aria-labelledby="code-title">
+  <h2 id="code-title">The code behind it</h2>
+  <p>
+    To move the data: make the service, move the signal and the methods that change it into it, and
+    <code>inject</code> it where the component needs them. In your project,
+    <code>{{ generateCode }}</code> writes the empty class for you.
+  </p>
+  <div class="grid">
+    <div>
+      <h3>guest-list.ts, the service</h3>
+      <app-code-sample [code]="serviceCode" mark="@Service()" />
+    </div>
+    <div>
+      <h3>The component that uses it</h3>
+      <app-code-sample [code]="userCode" mark="inject(GuestList)" />
+    </div>
+  </div>
+</section>
+
+<section class="depth">
+  <h2>In depth</h2>
+  <div class="grid">
+    <section>
+      <h3>Ask while the class is being made</h3>
+      <p>
+        <code>inject()</code> works in a field, as here, or in the constructor. Call it inside a
+        method that runs later and it stops with error <code>NG0203</code>.
+      </p>
+    </section>
+    <section>
+      <h3>Do not forget <code>&#64;Service()</code></h3>
+      <p>
+        Without it Angular does not know it can make the class for you, and
+        <code>inject()</code> stops with error <code>NG0201</code>.
+      </p>
+    </section>
+    <section>
+      <h3>Made when first needed</h3>
+      <p>
+        Angular makes the service the first time something asks for it. It lives in memory: reload
+        the page and it starts over.
+      </p>
+    </section>
+    <section>
+      <h3>Not everything belongs in a service</h3>
+      <p>
+        Whether the list is open matters only to this part of the page, so it can stay in the
+        component. Move what must survive or be shared.
+      </p>
+    </section>
+  </div>
+</section>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your project, run <code>ng generate service score</code> and give it a number of points.
+      Show the points and a Point button in a new component, <code>Scoreboard</code>, written by
+      hand in <code>src/app/scoreboard.ts</code>, and add a button in <code>App</code> that hides
+      and shows it with <code>&#64;if</code>.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    Press Point twice, then “Hide or show” twice. The scoreboard comes back and still says “Points:
+    2”.
+  </ng-container>
+  <ng-container solution>
+    <div>
+      <h3>src/app/score.ts</h3>
+      <app-code-sample [code]="solutionService" mark="@Service()" />
+    </div>
+    <div>
+      <h3>src/app/scoreboard.ts</h3>
+      <app-code-sample [code]="solutionChild" mark="inject(Score)" />
+    </div>
+    <div>
+      <h3>src/app/app.ts</h3>
+      <app-code-sample [code]="solutionClass" />
+    </div>
+    <div>
+      <h3>src/app/app.html</h3>
+      <app-code-sample [code]="solutionTemplate" />
+    </div>
+  </ng-container>
+</app-build-it>
