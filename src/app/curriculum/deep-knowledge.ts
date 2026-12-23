@@ -79,7 +79,14 @@ export const DEEP_KNOWLEDGE: Level = {
           title: 'Dependency injection',
           question: 'Which injector answers first?',
           lessons: [
-            { slug: 'two-injector-trees', title: 'Two injector trees, one lookup' },
+            {
+              slug: 'two-injector-trees',
+              title: 'Two injector trees, one lookup',
+              load: () =>
+                import('../lessons/two-injector-trees/two-injector-trees').then(
+                  (m) => m.TwoInjectorTrees,
+                ),
+            },
             {
               slug: 'where-the-search-stops',
               title: 'Where the search starts and stops',
