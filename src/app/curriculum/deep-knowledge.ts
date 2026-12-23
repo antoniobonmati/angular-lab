@@ -79,14 +79,29 @@ export const DEEP_KNOWLEDGE: Level = {
           title: 'Dependency injection',
           question: 'Which injector answers first?',
           lessons: [
-            { slug: 'two-injector-trees', title: 'Two injector trees, one lookup' },
+            {
+              slug: 'two-injector-trees',
+              title: 'Two injector trees, one lookup',
+              load: () =>
+                import('../lessons/two-injector-trees/two-injector-trees').then(
+                  (m) => m.TwoInjectorTrees,
+                ),
+            },
             {
               slug: 'where-the-search-stops',
               title: 'Where the search starts and stops',
+              load: () =>
+                import('../lessons/where-the-search-stops/where-the-search-stops').then(
+                  (m) => m.WhereTheSearchStops,
+                ),
             },
             {
               slug: 'inject-a-non-class',
               title: 'Inject something that is not a class',
+              load: () =>
+                import('../lessons/inject-a-non-class/inject-a-non-class').then(
+                  (m) => m.InjectANonClass,
+                ),
             },
           ],
         },
@@ -138,14 +153,39 @@ export const DEEP_KNOWLEDGE: Level = {
           title: 'Routing',
           question: 'Why did my component not reload?',
           lessons: [
-            { slug: 'share-a-store', title: 'Share a store across child routes' },
+            {
+              slug: 'share-a-store',
+              title: 'Share a store across child routes',
+              load: () =>
+                import('../lessons/share-a-store/share-a-store').then((m) => m.ShareAStore),
+            },
             {
               slug: 'same-component-new-parameter',
               title: 'Same component, new parameter',
+              load: () =>
+                import('../lessons/same-component-new-parameter/same-component-new-parameter').then(
+                  (m) => m.SameComponentNewParameter,
+                ),
             },
-            { slug: 'lazy-routes', title: 'Load a route only when needed' },
-            { slug: 'guard-a-visit', title: 'Stop or redirect a visit' },
-            { slug: 'animate-between-pages', title: 'Animate between pages' },
+            {
+              slug: 'lazy-routes',
+              title: 'Load a route only when needed',
+              load: () => import('../lessons/lazy-routes/lazy-routes').then((m) => m.LazyRoutes),
+            },
+            {
+              slug: 'guard-a-visit',
+              title: 'Stop or redirect a visit',
+              load: () =>
+                import('../lessons/guard-a-visit/guard-a-visit').then((m) => m.GuardAVisit),
+            },
+            {
+              slug: 'animate-between-pages',
+              title: 'Animate between pages',
+              load: () =>
+                import('../lessons/animate-between-pages/animate-between-pages').then(
+                  (m) => m.AnimateBetweenPages,
+                ),
+            },
           ],
         },
       ],

@@ -1,0 +1,101 @@
+<app-experiment
+  question="How many of the four calls get the value?"
+  [choices]="[1, 2, 3, 4]"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p class="intro">
+      A card provides <b>DENSITY</b>. A directive on an input, written in the card’s template, asks
+      for it four times, always with <b>optional: true</b>.
+    </p>
+    <label class="switch blue">
+      <input
+        #view
+        type="checkbox"
+        [checked]="viewProviders()"
+        (change)="setViewProviders(view.checked)"
+      />
+      The card uses viewProviders, not providers
+    </label>
+  </div>
+
+  <div stage>
+    @if (asked() !== null) {
+      @if (viewProviders()) {
+        <app-private-form-card #demo />
+      } @else {
+        <app-form-card #demo />
+      }
+    } @else {
+      <ul class="plan">
+        <li><code>inject(DENSITY)</code></li>
+        <li><code>self: true</code></li>
+        <li><code>skipSelf: true</code></li>
+        <li><code>host: true</code></li>
+      </ul>
+    }
+  </div>
+
+  @if (asked(); as asked) {
+    @if (count(); as count) {
+      <div class="answer rise">
+        <h2>
+          @if (asked === count) {
+            Right: {{ count }}.
+          } @else {
+            You said {{ asked }}. They found {{ count }}.
+          }
+        </h2>
+        <p>
+          <code>self</code> looks only at the input’s own element, which provides nothing.
+          <code>skipSelf</code> starts one element higher and reaches the card.
+        </p>
+        @if (viewProviders()) {
+          <p>
+            <code>host</code> ends at the component whose template has the input. There it reads
+            <code>viewProviders</code>, so now it finds the value.
+          </p>
+        } @else {
+          <p>
+            <code>host</code> ends at the component whose template has the input, which is the card.
+            But there it reads only <code>viewProviders</code>: the card’s
+            <code>providers</code> are invisible to it.
+          </p>
+        }
+      </div>
+    }
+  }
+</app-experiment>
+
+<section class="code" aria-labelledby="code-title">
+  <h2 id="code-title">The code behind it</h2>
+  <div class="pair">
+    <app-code-sample [code]="cardCode()" [mark]="providersLine()" />
+    <app-code-sample [code]="probeCode" />
+  </div>
+</section>
+
+<app-in-depth />
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own project, create an <code>appHint</code> directive that sets a button’s
+      <code>title</code> to “small hint” or “normal hint”. It takes its size only from the component
+      whose template the button is written in.
+    </p>
+    <ol>
+      <li>Give a toolbar component the size “small”, and put a button with a hint inside it.</li>
+      <li>Put a second button with a hint on the page, next to the toolbar.</li>
+    </ol>
+  </ng-container>
+  <ng-container done-when>
+    Pointing at Save shows “small hint” and pointing at Help shows “normal hint”, with no error.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="hintCode" [mark]="solutionLine" />
+    <app-code-sample [code]="toolbarCode" />
+    <app-code-sample [code]="pageCode" />
+  </ng-container>
+</app-build-it>

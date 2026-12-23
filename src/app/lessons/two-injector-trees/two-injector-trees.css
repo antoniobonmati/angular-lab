@@ -1,0 +1,22 @@
+.trees {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+  align-items: start;
+  gap: 18px;
+}
+
+.trees h2 {
+  margin-bottom: 10px;
+  font-size: 1rem;
+}
+
+.trees ul {
+  display: grid;
+  gap: 10px;
+}
+
+.trees li {
+  padding: 12px 14px;
+  border: 2px solid var(--line);
+  border-radius: 14px;
+}

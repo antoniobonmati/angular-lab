@@ -166,11 +166,15 @@ test('progress shows on the home page and the lesson after a reload', async ({ p
   await page.goto('/');
   const levels = page.getByRole('region', { name: 'Levels' });
   const topics = page.getByRole('region', { name: 'Topics' });
+  // Other topics can have as many lessons, so their cards read the same.
+  const providersCard = topics.locator('app-topic-leaf').filter({ hasText: 'Providers' });
   await expect(
     levels.getByText(`0 of ${lessonsOf(deepKnowledge).length} lessons done`),
   ).toBeVisible();
   await levels.getByRole('link', { name: 'Deep knowledge' }).click();
-  await expect(topics.getByText(`0 of ${providers.lessons.length} lessons done`)).toBeVisible();
+  await expect(
+    providersCard.getByText(`0 of ${providers.lessons.length} lessons done`),
+  ).toBeVisible();
   await topics.getByRole('link', { name: 'Providers' }).click();
 
   await page.getByRole('radio', { name: '1' }).check();
@@ -181,7 +185,9 @@ test('progress shows on the home page and the lesson after a reload', async ({ p
   await page.reload();
   await expect(lessons.getByText('Done', { exact: true })).toBeVisible();
   await page.getByRole('main').getByRole('link', { name: 'Deep knowledge' }).click();
-  await expect(topics.getByText(`1 of ${providers.lessons.length} lessons done`)).toBeVisible();
+  await expect(
+    providersCard.getByText(`1 of ${providers.lessons.length} lessons done`),
+  ).toBeVisible();
   await page.goto('/');
   await expect(
     levels.getByText(`1 of ${lessonsOf(deepKnowledge).length} lessons done`),

@@ -1,0 +1,106 @@
+<app-experiment
+  question="How many of the three settings does the badge get from the injector passed in?"
+  [choices]="[1, 2, 3]"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p class="intro">
+      A card creates a badge in code and hands it an injector. That injector provides
+      <b>SIZE</b>, <b>TONE</b> and <b>MOTION</b>. The card’s own <b>providers</b> have SIZE and
+      TONE.
+    </p>
+    <label class="switch blue">
+      <input
+        #ask
+        type="checkbox"
+        [checked]="askEnvironment()"
+        (change)="setAskEnvironment(ask.checked)"
+      />
+      The badge asks its EnvironmentInjector, not inject()
+    </label>
+  </div>
+
+  <div stage>
+    <div class="trees">
+      <section aria-labelledby="element-tree">
+        <h2 id="element-tree">Element tree</h2>
+        <app-demo-card />
+      </section>
+      <section aria-labelledby="environment-tree">
+        <h2 id="environment-tree">Environment tree</h2>
+        <ul>
+          <li>
+            <b>The injector passed in</b>
+            <p>size: large, tone: loud, motion: bouncy</p>
+          </li>
+          <li>
+            <b>The app’s root</b>
+            <p>none of the three</p>
+          </li>
+        </ul>
+      </section>
+    </div>
+  </div>
+
+  @if (result(); as result) {
+    <div class="answer rise">
+      <h2>
+        @if (result.guess === result.count) {
+          Right: {{ result.count }}.
+        } @else {
+          You said {{ result.guess }}. It got {{ result.count }}.
+        }
+      </h2>
+      @if (result.askedEnvironment) {
+        <p>
+          <code>EnvironmentInjector.get()</code> starts in the environment tree, so the card is
+          never asked. The same badge, in the same place, got other values.
+        </p>
+      } @else {
+        <p>
+          <code>inject()</code> walks the element tree first, to the top. Only a token nobody there
+          has goes on to the environment injector, here MOTION.
+        </p>
+        <p>Passing an injector did not put it in front of the card.</p>
+      }
+    </div>
+  }
+</app-experiment>
+
+<section class="code" aria-labelledby="code-title">
+  <h2 id="code-title">The code behind it</h2>
+  <div class="pair">
+    <app-code-sample [code]="openCode" mark="{ environmentInjector: injector }" />
+    <app-code-sample [code]="badgeCode()" [mark]="badgeMark()" />
+  </div>
+</section>
+
+<app-in-depth />
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own project, create a <code>THEME</code> token, a <code>Toast</code> component that
+      shows it, and a panel that provides <code>'calm'</code> and creates toasts with a button.
+    </p>
+    <ol>
+      <li>
+        Create a toast with an <code>environmentInjector</code> that provides <code>'alert'</code>.
+        Look at what it says.
+      </li>
+      <li>Then change the call so that the toast really says “alert”.</li>
+    </ol>
+  </ng-container>
+  <ng-container done-when>
+    The toast says “Theme: calm” after step 1, and “Theme: alert” after step 2.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="toastCode" />
+    <app-code-sample [code]="panelCode" [mark]="solutionLine" />
+    <p>
+      The <code>injector</code> option replaces the element side of the lookup. Its
+      <code>parent</code> keeps everything else the panel can see.
+    </p>
+  </ng-container>
+</app-build-it>

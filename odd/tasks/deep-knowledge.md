@@ -52,8 +52,8 @@ The visitor ships Angular apps and wants to know why it behaves as it does. One 
 
 - [x] D1 Demo API, shared by the three levels. Its own commit and review.
 - [x] D2 Providers: the 4 lessons after the guide.
-- [ ] D3 Dependency injection (3).
-- [ ] D4 Routing (5), including stores shared through a parent route.
+- [x] D3 Dependency injection (3).
+- [x] D4 Routing (5), including stores shared through a parent route.
 - [ ] D5 Signals (5).
 - [ ] D6 Components (8).
 - [ ] D7 Async data (7), including the three event loop lessons.
