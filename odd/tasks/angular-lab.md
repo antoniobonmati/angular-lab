@@ -34,6 +34,12 @@ Branches: `feat/design` → `feat/foundation` → `feat/first-lesson` → `feat/
 - S27 (four lessons, approved with S26): "Create and run your first app", first in First steps, Your first component; "Sign in and stay signed in", after "Create, edit, delete" in Consolidation, Working with a server; "Find what is slow first", first in Deep knowledge, Performance; "Open a dialog from code", last in Deep knowledge, Components.
 - S28 (three agents): "make 3 task so i can launch different agents one for each level". Each level has its own task file, branch, worktree and test port, and writing a lesson in one level changes no file that another level has to change.
 - S29 (guide task for S26, in "One service, how many instances?"): a `NotesStore` service with a list of notes and a `Notes` component, shown twice on one page. First both show the same notes; then one line gives each its own.
+- S30 (progress summary, approved by the owner): 'home shows "N of TOTAL lessons done" and "Continue: next lesson", and a topic opens at the first lesson not done. No backend.' "Uses the progress already saved in the browser. New visitors see no change." It matches Spring Lab: next is the first written lesson not done after the latest done one in syllabus order, else the first from the start, else "You have done every lesson written so far."; a level with a done lesson shows a named native `<progress>`; saved slugs that are not in the registry do not count.
+- S31 (final project pages, chosen by the owner: "Live app, steps and solutions"): "1. The finished app, running 2. What it must do 3. Six to nine steps, one or more per topic: what to build, You are done when…, Show a solution 4. Ideas to go further". Technical decisions: a project is the one entry with `load` in its level's `finalProject.lessons`, at `/learn/:topic/:lesson`; it is not a lesson, so it is in no lesson count and changes no saved progress; each solution's code is proven by a test and works in a new Angular project without a server.
+- S32 (final project scopes, approved by the owner). "All use the practice server in the browser, with no accounts."
+  - First steps, Reading list: "list of books, loading / empty / failed; a page for each book, a not-found page; add a book with a form, mark it as read; one service, small components".
+  - Consolidation, Team task board: "columns, filters kept in the URL; create, edit, delete, shown before the server answers; search while typing, unsaved-changes question; works by keyboard and on a phone, with tests".
+  - Deep knowledge, Conference planner: "talks by day, loaded only when needed; a planner store shared by child routes; organiser area behind a guard; talk editor: speakers list, title check, own control; dialog from code, measured speed, route tests".
 
 ## Tasks
 
@@ -49,6 +55,8 @@ In the order they are done; IDs are stable.
 - [ ] T27 (S22, S26-S28) Write First steps. Own agent: `odd/tasks/first-steps.md`.
 - [ ] T28 (S25-S28) Write Consolidation. Own agent: `odd/tasks/consolidation.md`.
 - [ ] T29 (S2-S6, S8, S9, S26-S28) Write Deep knowledge. Own agent: `odd/tasks/deep-knowledge.md`.
+- [ ] T30 (S30) Progress summary on home, level progress bars, a topic opens at the first lesson not done. Route: gentle-ai-worker (context backstop). Commit: `feat: show what to do next`.
+- [ ] T31 (S31) Shared pieces and addresses for the final project pages. Same worker, after T30. Commit: `feat: give the final projects a page`.
 - [ ] T14 (S6) Deploy. Needs the owner's Vercel account and explicit permission to publish.
 
 T4-T13 and T17-T24 moved into the three level files.
@@ -90,3 +98,4 @@ T4-T13 and T17-T24 moved into the three level files.
 - L33: Round 2 done and merged locally: F2, F3, C4, D3 and D4, 20 lessons; 34 lessons are written. Checked on Node 24.22.3 with the three levels together: ESLint clean, 411 unit tests, 204 Playwright tests. C3 waited for `@angular/forms` (L32). Routing demos run a real Router in a second small app inside the page, with addresses in memory; two levels each wrote that helper, so it becomes one shared piece before F7 needs it.
 - L34: Round 3 for First steps (F4-F6) and Consolidation (C3, C5) done and merged locally, 16 lessons, with one shared demo router in `src/app/lesson/demo-router/`. Deep knowledge has the most left, so it is written in two worktrees: D5, D8, D6 and D9 in `feat/deep-knowledge`; D7 and D10 in `feat/deep-knowledge-2`.
 - L35: Rounds 3 and 4 done and merged locally: D5 and D8, then F7-F9, C6, C7, C9, D6, D7 and D10. 98 of 112 lessons are written; left are C8, D9 and the three final projects. Checked on Node 24.22.3 with everything together: ESLint and Prettier clean, 1,178 unit tests, 508 Playwright tests; every new lesson seen at 390 and 1440 px, each theme at one width. The claims test for `validateHttp()`'s `debounce` now records the requests sent: Angular never delays the first value. Not checked: screen readers, Safari, Firefox, real phones, and the "Now build it" solutions in a freshly generated project.
+- L36 (owner answers, by choosing the option): final project pages "Live app, steps and solutions (Recommended)"; their scope "Yes, these three (Recommended)"; the progress summary proposed by the Spring Lab session "Yes, add it (Recommended)". They became S30-S32.

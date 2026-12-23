@@ -60,7 +60,7 @@ The visitor ships Angular apps and wants to know why it behaves as it does. One 
 - [x] D8 Signal Forms (5).
 - [ ] D9 Performance (7): measure first.
 - [x] D10 Testing (2).
-- [ ] D11 Final project: one app that needs all nine topics. Propose its scope to the owner first.
+- [ ] D11 Final project: Conference planner (S31, S32). Scope approved by the owner.
 
 ## Log
 

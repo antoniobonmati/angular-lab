@@ -58,7 +58,7 @@ The visitor finished First steps, or can already build a page, a form and a list
 - [x] C7 First tests (4): a component, a service, a fake server, one journey.
 - [ ] C8 Best practices (7): folders, names, imports between features, old and new Angular, tools, errors, deploy.
 - [x] C9 Working with a server (4). Written after the rest because it uses the demo API built by Deep knowledge (D1).
-- [ ] C10 Final project: a team task board that needs all nine topics. Propose its scope to the owner first.
+- [ ] C10 Final project: Team task board (S31, S32). Scope approved by the owner.
 
 ## Log
 

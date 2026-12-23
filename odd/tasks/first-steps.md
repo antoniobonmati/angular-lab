@@ -57,7 +57,7 @@ The visitor knows basic HTML, CSS and JavaScript (S22) and nothing about Angular
 - [x] F7 Your first pages (4): routes, links, a parameter, a page for wrong addresses.
 - [x] F8 Your first form (3): a Signal Form with one rule and a submit.
 - [x] F9 Your first data (3): loading, empty and failed. Uses the demo API built by Deep knowledge (D1).
-- [ ] F10 Final project: a reading list that needs all nine topics. Propose its scope to the owner first.
+- [ ] F10 Final project: Reading list (S31, S32). Scope approved by the owner.
 
 ## Log
 
