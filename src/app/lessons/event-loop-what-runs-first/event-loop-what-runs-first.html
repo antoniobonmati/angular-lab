@@ -1,0 +1,97 @@
+<app-experiment
+  question="Which position does “after A” take in the log?"
+  [choices]="[3, 4, 5]"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p class="intro">
+      Plain JavaScript, no Angular. Two timers are set, both for <b>0 ms</b>. Timer A queues one
+      more step with <code>then()</code>.
+    </p>
+    <app-code-sample
+      [code]="timeoutInside() ? timeoutCode : thenCode"
+      [mark]="
+        timeoutInside()
+          ? 'setTimeout(() => log(\'after A\'));'
+          : 'Promise.resolve().then(() => log(\'after A\'));'
+      "
+    />
+    <label class="switch blue">
+      <input
+        #box
+        type="checkbox"
+        [checked]="timeoutInside()"
+        (change)="setTimeoutInside(box.checked)"
+      />
+      <span>Inside timer A, use <code>setTimeout</code> instead of <code>then</code></span>
+    </label>
+  </div>
+
+  <div stage>
+    <div class="demo">
+      <app-run-log [lines]="lines()" />
+    </div>
+    <p class="note">
+      The code runs at full speed. The log is then replayed, slower, in the order it was recorded.
+      With reduced motion it appears at once.
+    </p>
+  </div>
+
+  @if (result(); as result) {
+    <div class="answer rise">
+      <h2>
+        @if (result.guess === result.position) {
+          Right: {{ result.position }}.
+        } @else {
+          You said {{ result.guess }}. It was {{ result.position }}.
+        }
+      </h2>
+      @if (result.timeoutInside) {
+        <p>
+          Now “after A” is a task of its own, and it joins the line behind timer B, which was set
+          first.
+        </p>
+      } @else {
+        <p>
+          A task runs to its end. Then the loop runs every <b>microtask</b> that is waiting, and
+          only then takes the next task. So what timer A queued with <code>then()</code> runs before
+          timer B, although timer B was ready first. Now turn the switch on.
+        </p>
+      }
+    </div>
+  }
+</app-experiment>
+
+<section class="code" aria-labelledby="code-title">
+  <h2 id="code-title">The code behind it</h2>
+  <p class="intro">One turn of the loop, as a rule of thumb. The browser does this for you.</p>
+  <div class="grid">
+    <app-code-sample
+      code="1. Take one task: the script, a timer, a click, a message.
+2. Run it to its end.
+3. Run every microtask, also those added meanwhile.
+4. If it is time, render the page.
+5. Start again."
+      mark="every microtask"
+    />
+  </div>
+</section>
+
+<app-in-depth />
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own project, make a button that adds 1 to a signal shown on the page. In the same
+      click, read the text on the page three times: at once, in a <code>queueMicrotask()</code>, and
+      in <code>afterNextRender()</code>. List what you found.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    Press Add once: the list says “in the click: 0”, “in a microtask: 0” and “after the render: 1”.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="orderCode" mark="afterNextRender(() => this.read" />
+  </ng-container>
+</app-build-it>

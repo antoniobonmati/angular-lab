@@ -258,7 +258,14 @@ export const DEEP_KNOWLEDGE: Level = {
                   (m) => m.WhichResponseWins,
                 ),
             },
-            { slug: 'event-loop-what-runs-first', title: 'The event loop: what runs first?' },
+            {
+              slug: 'event-loop-what-runs-first',
+              title: 'The event loop: what runs first?',
+              load: () =>
+                import('../lessons/event-loop-what-runs-first/event-loop-what-runs-first').then(
+                  (m) => m.EventLoopWhatRunsFirst,
+                ),
+            },
             { slug: 'what-await-really-does', title: 'What does await really do?' },
             { slug: 'one-long-task-freezes', title: 'Why does one slow task freeze the page?' },
             { slug: 'what-every-request-carries', title: 'What every request carries' },
