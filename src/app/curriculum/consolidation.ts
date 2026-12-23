@@ -270,7 +270,12 @@ export const CONSOLIDATION: Level = {
                   (m) => m.TestWhatTheVisitorSees,
                 ),
             },
-            { slug: 'test-a-service', title: 'Test a service' },
+            {
+              slug: 'test-a-service',
+              title: 'Test a service',
+              load: () =>
+                import('../lessons/test-a-service/test-a-service').then((m) => m.TestAService),
+            },
             { slug: 'fake-the-server', title: 'Fake the server' },
             { slug: 'test-one-whole-journey', title: 'Test one whole journey' },
           ],
