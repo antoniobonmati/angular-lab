@@ -1,0 +1,18 @@
+ul {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+li {
+  padding: 10px 14px;
+  border: 2px solid var(--three);
+  border-radius: 12px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+li.fails {
+  border-color: var(--two);
+  color: var(--two);
+}

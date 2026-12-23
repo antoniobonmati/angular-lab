@@ -1,0 +1,96 @@
+<app-experiment
+  question="canActivate was deleted from the admin route. How many of the two checks still pass?"
+  [choices]="[0, 1, 2]"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p class="intro">
+      One check calls the guard <code>signedInOnly</code> by itself. The other visits
+      <code>/admin</code> with the router. Both expect a signed-out visitor to be sent to
+      <code>/sign-in</code>.
+    </p>
+    <app-code-sample [code]="routesCode()" mark="canActivate: [signedInOnly]," />
+    <label class="switch blue">
+      <input #box type="checkbox" [checked]="guarded()" (change)="setGuarded(box.checked)" />
+      <span>Put <code>canActivate</code> back on the route</span>
+    </label>
+  </div>
+
+  <div stage>
+    @if (!running()) {
+      <ul class="plan">
+        <li>Call the guard alone</li>
+        <li>Visit <code>/admin</code>, signed out</li>
+      </ul>
+    }
+    <div class="demo">
+      <div #stage></div>
+      <ul aria-label="The two checks" aria-live="polite">
+        @for (check of checks(); track check.what) {
+          <li [class.fails]="!check.passes">
+            {{ check.what }}: {{ check.passes ? 'passes' : 'fails, it ends on ' + check.instead }}
+          </li>
+        }
+      </ul>
+    </div>
+    <p class="note">
+      A real Router runs these checks here. The tests themselves run in a terminal, not in your
+      browser.
+    </p>
+  </div>
+
+  @if (result(); as result) {
+    <div class="answer rise">
+      <h2>
+        @if (result.guess === result.count) {
+          Right: {{ result.count }}.
+        } @else {
+          You said {{ result.guess }}. It was {{ result.count }}.
+        }
+      </h2>
+      @if (result.guarded) {
+        <p>
+          With the line in place both agree. Only the visit would have told you when it was gone.
+        </p>
+      } @else {
+        <p>
+          The guard still works: nothing calls it. A test of the guard alone never reads your
+          routes. Test the visit, and the wiring is tested with it. Now turn the switch on.
+        </p>
+      }
+    </div>
+  }
+</app-experiment>
+
+<section class="code" aria-labelledby="code-title">
+  <h2 id="code-title">The code behind it</h2>
+  <p class="intro">
+    <code>admin.spec.ts</code>, a test of this site that runs in a terminal, and what it printed.
+  </p>
+  <div class="grid">
+    <app-code-sample class="spec" [code]="specCode" mark="RouterTestingHarness.create()" />
+  </div>
+  <div class="grid">
+    <app-code-sample class="output" [code]="outputCode" mark="Tests  3 passed (3)" />
+  </div>
+</section>
+
+<app-in-depth />
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own project, add a route <code>account/:id</code> that only opens for your own id (use
+      7), and sends anything else home. Test both visits with <code>RouterTestingHarness</code>.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    <code>ng test</code> passes both tests. Remove <code>canActivate</code> from the route and the
+    second one fails: it expected “/” and got “/account/8”.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="accountCode" mark="canActivate: [ownerOnly]" />
+    <app-code-sample [code]="accountSpecCode" mark="RouterTestingHarness.create(url)" />
+  </ng-container>
+</app-build-it>
