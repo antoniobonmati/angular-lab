@@ -62,6 +62,10 @@ export const DEEP_KNOWLEDGE: Level = {
             {
               slug: 'inputs-outputs-two-way',
               title: 'Inputs, outputs and two-way values',
+              load: () =>
+                import('../lessons/inputs-outputs-two-way/inputs-outputs-two-way').then(
+                  (m) => m.InputsOutputsTwoWay,
+                ),
             },
             { slug: 'content-projection', title: 'Let the parent fill the gaps' },
             {

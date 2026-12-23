@@ -1,0 +1,29 @@
+.rows {
+  display: grid;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.rows li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+  padding: 10px 12px;
+  border: 2px dashed var(--line);
+  border-radius: 12px;
+}
+
+.rows li.fired {
+  border-style: solid;
+  border-color: var(--one);
+}
+
+.rows span {
+  color: var(--soft);
+}
+
+.rows .fired span {
+  color: var(--one);
+  font-weight: 700;
+}

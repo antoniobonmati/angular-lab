@@ -1,0 +1,16 @@
+:host {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  padding: 12px;
+  border: 2px solid var(--line);
+  border-radius: 14px;
+}
+
+p {
+  font-weight: 600;
+}
+
+app-pager {
+  justify-self: stretch;
+}
