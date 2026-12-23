@@ -69,7 +69,14 @@ export const CONSOLIDATION: Level = {
           title: 'Forms people finish',
           question: 'When should the error appear?',
           lessons: [
-            { slug: 'when-should-the-error-appear', title: 'When should the error appear?' },
+            {
+              slug: 'when-should-the-error-appear',
+              title: 'When should the error appear?',
+              load: () =>
+                import('../lessons/when-should-the-error-appear/when-should-the-error-appear').then(
+                  (m) => m.WhenShouldTheErrorAppear,
+                ),
+            },
             { slug: 'reuse-the-same-rules', title: 'Reuse the same rules' },
             { slug: 'what-happens-after-submit', title: 'What happens after Submit?' },
             { slug: 'a-form-in-several-steps', title: 'A form in several steps' },

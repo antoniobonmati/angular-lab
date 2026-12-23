@@ -1,0 +1,49 @@
+/* The forms of the "Forms people finish" demos. */
+:host,
+form {
+  display: grid;
+  gap: 12px;
+}
+
+.field {
+  display: grid;
+  gap: 4px;
+}
+
+label {
+  font-weight: 600;
+}
+
+input {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 2px solid var(--control);
+  border-radius: 10px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+}
+
+input[aria-invalid='true'] {
+  border-color: var(--two);
+}
+
+.error {
+  color: var(--two);
+  font-weight: 600;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.btn {
+  justify-self: start;
+}
+
+h2 {
+  font-size: 1.1rem;
+}
