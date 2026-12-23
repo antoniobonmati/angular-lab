@@ -1,0 +1,147 @@
+<app-experiment
+  question="You have to change how a book leaves the cart, so you search the file names for “cart”. How many files do you find?"
+  [choices]="[0, 1, 3]"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p class="intro">
+      A small shop’s files are called <code>data.ts</code>, <code>manager.ts</code>,
+      <code>list</code> and <code>page</code>. The person who wrote them knew what each one was.
+    </p>
+    <label class="switch">
+      <input #named type="checkbox" [checked]="clear()" (change)="setClear(named.checked)" />
+      Name each file for its job
+    </label>
+  </div>
+
+  <div stage>
+    <h2 class="path">src/app/</h2>
+    <ul class="files">
+      @for (file of files(); track file) {
+        <li [class.found]="result() && found().includes(file)">
+          <code>{{ file }}</code>
+          @if (result() && found().includes(file)) {
+            <span>found</span>
+          }
+        </li>
+      }
+    </ul>
+    <p class="note">
+      These are the file names of a small project made with <code>ng generate</code>, without tests
+      and style files. The page looks for “cart” in them, as <code>find -name '*cart*'</code> does.
+    </p>
+  </div>
+
+  @if (result(); as result) {
+    <div class="answer">
+      <h2>
+        @if (result.guess === result.count) {
+          Right: {{ result.count }}.
+        } @else {
+          You said {{ result.guess }}. It is {{ result.count }}.
+        }
+      </h2>
+      @if (clear()) {
+        <p>
+          <code>cart-store.ts</code> holds the cart, and <code>cart-page</code> shows it. You know
+          which to open before opening any.
+        </p>
+      } @else {
+        <p>
+          Nothing is called after the cart. <code>data</code>, <code>manager</code> and
+          <code>page</code> could each be it, so you open them one by one.
+        </p>
+        <p>Now turn the switch on and predict again.</p>
+      }
+    </div>
+  }
+</app-experiment>
+
+<section class="code" aria-labelledby="code-title">
+  <h2 id="code-title">The code behind it</h2>
+  <div class="pair">
+    <div>
+      <h3>The problem: names that hide</h3>
+      <app-code-sample [code]="vagueCode" mark="this.data.handle(x)" />
+      <app-code-sample [code]="vagueSearch" />
+    </div>
+    <div>
+      <h3>The fix: names that tell</h3>
+      <app-code-sample [code]="clearCode" mark="this.cart.remove(bookId)" />
+      <app-code-sample [code]="clearSearch" mark="cart-store.ts" />
+    </div>
+  </div>
+  <div class="grid">
+    <div>
+      <h3>What the CLI makes of the name you type</h3>
+      <app-code-sample [code]="cliNames" mark="cart-store" />
+    </div>
+  </div>
+</section>
+
+<section class="depth">
+  <h2>In depth</h2>
+  <div class="columns">
+    <section>
+      <h3>Say what it is for</h3>
+      <p>
+        <code>data</code>, <code>manager</code>, <code>helper</code> and <code>utils</code> fit
+        anything, so anything ends up in them. <code>cart-store</code> says which data it keeps, and
+        makes it odd to put a price format there.
+      </p>
+    </section>
+
+    <section>
+      <h3>The CLI adds no word to most names</h3>
+      <p>
+        In this version a component and a service called <code>cart</code> are both
+        <code>cart.ts</code> with a class <code>Cart</code>. So type the job into the name:
+        <code>cart-store</code>, <code>cart-page</code>, <code>books-api</code>. Guards, pipes,
+        resolvers and interceptors keep a word, as <code>money-pipe.ts</code>.
+      </p>
+    </section>
+
+    <section>
+      <h3>If you like <code>cart.service.ts</code></h3>
+      <p>
+        That is the CLI’s older style, and a team’s choice. <code>--type=service</code> gives it to
+        one file, and <code>ng new --file-name-style-guide=2016</code> to a new project. The suffix
+        shows the kind at a glance; it is also longer. Keep the style a project already has.
+      </p>
+    </section>
+
+    <section>
+      <h3>Name a method for what it does</h3>
+      <p>
+        <code>onClick()</code> says when it runs, which the template already says.
+        <code>remove()</code> says what happens, and still fits when a key calls it too.
+      </p>
+    </section>
+
+    <section>
+      <h3>When a short name is enough</h3>
+      <p>
+        In <code>books.filter((b) =&gt; b.read)</code>, <code>b</code> lives for one line and is
+        clear. The further a name is used from where it is made, the more it has to say.
+      </p>
+    </section>
+  </div>
+</section>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own project, make the cart’s state so that a stranger could find it: a service from
+      <code>ng generate service cart-store</code>, with a method that removes a book.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    Searching your files for “cart” finds it, and <code>ng test</code> passes with a test that
+    removes a book.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="solutionCode" mark="remove(bookId: string)" />
+    <app-code-sample [code]="solutionTest" mark="cart.remove('emma')" />
+  </ng-container>
+</app-build-it>

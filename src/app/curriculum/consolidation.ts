@@ -305,7 +305,14 @@ export const CONSOLIDATION: Level = {
                   (m) => m.WhereDoesThisFileGo,
                 ),
             },
-            { slug: 'names-that-explain', title: 'Names that explain themselves' },
+            {
+              slug: 'names-that-explain',
+              title: 'Names that explain themselves',
+              load: () =>
+                import('../lessons/names-that-explain/names-that-explain').then(
+                  (m) => m.NamesThatExplain,
+                ),
+            },
             { slug: 'what-may-import-what', title: 'What may import what?' },
             { slug: 'old-angular-new-angular', title: 'Old Angular, new Angular' },
             { slug: 'let-the-tools-catch-it', title: 'Let the tools catch it' },
