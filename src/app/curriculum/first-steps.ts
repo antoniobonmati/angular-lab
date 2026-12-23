@@ -173,6 +173,10 @@ export const FIRST_STEPS: Level = {
             {
               slug: 'tell-the-parent-something-happened',
               title: 'Tell the parent something happened',
+              load: () =>
+                import('../lessons/tell-the-parent-something-happened/tell-the-parent-something-happened').then(
+                  (m) => m.TellTheParentSomethingHappened,
+                ),
             },
             { slug: 'split-a-page-that-grew-too-big', title: 'Split a page that grew too big' },
           ],
