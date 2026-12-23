@@ -93,7 +93,14 @@ export const CONSOLIDATION: Level = {
                   (m) => m.KeepFiltersInTheUrl,
                 ),
             },
-            { slug: 'a-layout-that-stays', title: 'A layout that stays' },
+            {
+              slug: 'a-layout-that-stays',
+              title: 'A layout that stays',
+              load: () =>
+                import('../lessons/a-layout-that-stays/a-layout-that-stays').then(
+                  (m) => m.ALayoutThatStays,
+                ),
+            },
             { slug: 'load-before-the-page-opens', title: 'Load before the page opens' },
             { slug: 'leave-without-losing-changes', title: 'Leave without losing changes' },
           ],
