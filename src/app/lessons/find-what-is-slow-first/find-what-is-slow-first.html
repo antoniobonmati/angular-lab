@@ -1,0 +1,115 @@
+<app-experiment
+  question="You select the next book. How many of the three functions run again?"
+  [choices]="[0, 1, 3]"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p class="intro">
+      A list of <b>200 books</b> has three functions behind it. <b>sortBooks()</b> puts them in
+      order inside a <code>computed()</code>. <b>sumPrices()</b> adds all the prices, in another.
+      <b>priceLabel()</b> is a method the template calls to write one price.
+    </p>
+    <p class="intro">Selecting a book changes no book and no price.</p>
+    <label class="switch blue">
+      <input #box type="checkbox" [checked]="prepared()" (change)="setPrepared(box.checked)" />
+      <span>Fix it: build the price labels inside the computed list</span>
+    </label>
+  </div>
+
+  <div stage>
+    <div class="demo" #demo [attr.inert]="result() ? null : ''">
+      <app-price-list [prepared]="prepared()" />
+    </div>
+    @if (result(); as result) {
+      <ul class="measured" aria-label="Measured for that selection">
+        @for (row of result.rows; track row.name) {
+          <li [attr.data-function]="row.name" [class.ran]="row.books">
+            <b>{{ row.name }}()</b>&ngsp;
+            @if (row.books > 1) {
+              <span>ran for {{ row.books }} books, {{ row.ms }} ms</span>
+            } @else if (row.books) {
+              <span>ran, {{ row.ms }} ms</span>
+            } @else {
+              <span>did not run</span>
+            }
+          </li>
+        }
+      </ul>
+      <p class="note">
+        Measured in your browser for that one selection. Your times differ from other machines; the
+        counts do not.
+      </p>
+    } @else {
+      <p class="note">
+        Each function notes when it runs and how long it takes. “Run it” clears the notes, then
+        selects a book.
+      </p>
+    }
+  </div>
+
+  @if (result(); as result) {
+    <div class="answer rise">
+      <h2>
+        @if (result.guess === result.count) {
+          Right: {{ result.count }}.
+        } @else {
+          You said {{ result.guess }}. It was {{ result.count }}.
+        }
+      </h2>
+      @if (result.prepared) {
+        <p>
+          The labels are built with the list, once. A selection only reads them. That is the whole
+          loop: measure, change the one thing the measurement names, measure again.
+        </p>
+      } @else {
+        <p>
+          Only <code>priceLabel()</code>, but for all 200 books, for a click that changed no price.
+          A method in a template runs every time the template does. The sort, which looks costly,
+          did not run at all: a <code>computed()</code> runs again only when a signal it read has
+          changed.
+        </p>
+        <p>Now turn the switch on and predict again.</p>
+      }
+    </div>
+  }
+</app-experiment>
+
+<section class="code" aria-labelledby="code-title">
+  <h2 id="code-title">The code behind it</h2>
+  <div class="pair">
+    <div>
+      <h3>What the measurement names</h3>
+      <app-code-sample [code]="templateCode" mark="{{ '{{ priceLabel(book) }}' }}" />
+    </div>
+    <div>
+      <h3>The fix</h3>
+      <app-code-sample [code]="computedCode" mark="computed(" />
+    </div>
+  </div>
+</section>
+
+<app-in-depth />
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own project, show a list of three drinks, each written by a function that calls
+      <code>console.count('label')</code>, and a button that selects the next drink.
+    </p>
+    <ol>
+      <li>
+        Call the function from the template first. Press the button and watch the console: the count
+        climbs although no drink changed.
+      </li>
+      <li>Now move the call into a <code>computed()</code>.</li>
+    </ol>
+  </ng-container>
+  <ng-container done-when>
+    The console counts <code>label</code> while the list first appears, and not again when you press
+    the button.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="labelledListCode" mark="computed(() => this.drinks().map(label))" />
+  </ng-container>
+</app-build-it>

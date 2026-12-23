@@ -363,6 +363,10 @@ export const DEEP_KNOWLEDGE: Level = {
             {
               slug: 'find-what-is-slow-first',
               title: 'Find what is slow first',
+              load: () =>
+                import('../lessons/find-what-is-slow-first/find-what-is-slow-first').then(
+                  (m) => m.FindWhatIsSlowFirst,
+                ),
             },
             { slug: 'load-when-seen', title: 'Load it when it is seen' },
             {
