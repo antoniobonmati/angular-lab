@@ -382,7 +382,14 @@ export const DEEP_KNOWLEDGE: Level = {
                   (m) => m.ShowImagesWithoutSlowingThePage,
                 ),
             },
-            { slug: 'html-before-javascript', title: 'HTML before JavaScript' },
+            {
+              slug: 'html-before-javascript',
+              title: 'HTML before JavaScript',
+              load: () =>
+                import('../lessons/html-before-javascript/html-before-javascript').then(
+                  (m) => m.HtmlBeforeJavascript,
+                ),
+            },
             {
               slug: 'the-page-is-html-then-it-wakes-up',
               title: 'The page is HTML, then it wakes up',
