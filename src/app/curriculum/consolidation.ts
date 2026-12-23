@@ -345,7 +345,14 @@ export const CONSOLIDATION: Level = {
                   (m) => m.ReadTheErrorFindTheCause,
                 ),
             },
-            { slug: 'from-your-computer-to-the-web', title: 'From your computer to the web' },
+            {
+              slug: 'from-your-computer-to-the-web',
+              title: 'From your computer to the web',
+              load: () =>
+                import('../lessons/from-your-computer-to-the-web/from-your-computer-to-the-web').then(
+                  (m) => m.FromYourComputerToTheWeb,
+                ),
+            },
           ],
         },
       ],
