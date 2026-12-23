@@ -292,7 +292,14 @@ export const FIRST_STEPS: Level = {
               title: 'Load a list',
               load: () => import('../lessons/load-a-list/load-a-list').then((m) => m.LoadAList),
             },
-            { slug: 'loading-empty-and-failed', title: 'Loading, empty and failed' },
+            {
+              slug: 'loading-empty-and-failed',
+              title: 'Loading, empty and failed',
+              load: () =>
+                import('../lessons/loading-empty-and-failed/loading-empty-and-failed').then(
+                  (m) => m.LoadingEmptyAndFailed,
+                ),
+            },
             {
               slug: 'load-again-when-something-changes',
               title: 'Load again when something changes',

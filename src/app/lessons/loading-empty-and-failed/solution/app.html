@@ -1,0 +1,18 @@
+<h1>My books</h1>
+<p role="status">
+  @if (books.isLoading()) {
+    Loading…
+  } @else if (books.error()) {
+    Could not load the books.
+  } @else if (books.value().length === 0) {
+    No books yet.
+  }
+</p>
+<ul>
+  @if (books.hasValue()) {
+    @for (book of books.value(); track book.id) {
+      <li>{{ book.title }}</li>
+    }
+  }
+</ul>
+<button type="button" (click)="books.reload()">Load again</button>

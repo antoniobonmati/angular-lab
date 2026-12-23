@@ -1,0 +1,189 @@
+<app-experiment
+  question="The server has 4 books and takes a second to answer. While it is still working, what does the page say? Answer 1, 2 or 3."
+  [choices]="[1, 2, 3]"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p class="intro">
+      A list comes from a server. Here are three things its page could say while it waits:
+    </p>
+    <ol>
+      <li>“Loading…”</li>
+      <li>“No books yet.”</li>
+      <li>Nothing at all.</li>
+    </ol>
+    <label class="switch">
+      <input #states type="checkbox" [checked]="handled()" (change)="setHandled(states.checked)" />
+      Handle loading and failure
+    </label>
+    @if (handled()) {
+      <p class="intro">
+        A resource also knows how its request is going: <code>isLoading()</code> is
+        <code>true</code> while it waits, and <code>error()</code> holds what went wrong. The
+        address is an input here, so that this page can ask your server for different answers.
+      </p>
+      <app-code-sample [code]="statesCode" mark="books.isLoading()" />
+    } @else {
+      <p class="intro">
+        <code>&#64;empty</code> is what <code>&#64;for</code> shows when the list has nothing in it.
+      </p>
+      <app-code-sample [code]="simpleCode" mark="@empty" />
+    }
+  </div>
+
+  <div stage>
+    <figure class="window">
+      <figcaption>What Angular draws</figcaption>
+      <div class="page" #stage>
+        @if (round() === 0) {
+          <p class="waiting">
+            The list goes here. Run it: the demo draws it and reads it before the answer comes.
+          </p>
+        } @else {
+          @for (number of [round()]; track number) {
+            @if (handled()) {
+              <app-books-with-states [url]="url()" />
+            } @else {
+              <app-simple-books />
+            }
+          }
+        }
+      </div>
+    </figure>
+    @if (result() && handled()) {
+      <div class="server" role="group" aria-label="What the server answers">
+        <button
+          type="button"
+          class="btn"
+          [attr.aria-pressed]="server() === 'books'"
+          (click)="server.set('books')"
+        >
+          Ask for books
+        </button>
+        <button
+          type="button"
+          class="btn"
+          [attr.aria-pressed]="server() === 'none'"
+          (click)="server.set('none')"
+        >
+          Ask for none
+        </button>
+        <button
+          type="button"
+          class="btn"
+          [attr.aria-pressed]="server() === 'fail'"
+          (click)="server.set('fail')"
+        >
+          Make it fail
+        </button>
+      </div>
+    }
+    @if (round() > 0 && !result()) {
+      <p class="note">The server is answering…</p>
+    }
+  </div>
+
+  @if (result(); as result) {
+    <div class="answer rise">
+      <h2>
+        @if (result.guess === result.answer) {
+          Right: {{ result.answer }}.
+        } @else {
+          You said {{ result.guess }}. The answer is {{ result.answer }}.
+        }
+      </h2>
+      @if (handled()) {
+        <p>
+          “Loading…”, because the template asks <code>isLoading()</code> first. Now try the three
+          buttons under the page: each state has its own words.
+        </p>
+      } @else {
+        <p>
+          It says “No books yet.”, and that is not true: the books are on their way. Until the
+          answer comes, <code>value()</code> is the empty default, and
+          <code>&#64;empty</code> cannot tell the difference.
+        </p>
+        <p>Now turn the switch on and predict again.</p>
+      }
+    </div>
+  }
+</app-experiment>
+
+<section class="code" aria-labelledby="code-title">
+  <h2 id="code-title">The code behind it</h2>
+  <p>
+    Ask in this order: still loading? Then failed? Only then is an empty list really empty.
+    <code>reload()</code> sends the same request again, so the visitor can try once more after a
+    failure.
+  </p>
+  <div class="grid">
+    <div>
+      <h3>The order of the checks</h3>
+      <app-code-sample [code]="orderCode" mark="books.error()" />
+    </div>
+    <div>
+      <h3>Try again</h3>
+      <app-code-sample [code]="retryCode" mark="books.reload()" />
+    </div>
+  </div>
+</section>
+
+<section class="depth">
+  <h2>In depth</h2>
+  <div class="grid">
+    <section>
+      <h3><code>value()</code> can throw</h3>
+      <p>
+        After a failed request, reading <code>value()</code> is an error that stops your template.
+        Check <code>error()</code> first, or ask <code>hasValue()</code>, which is then
+        <code>false</code>.
+      </p>
+    </section>
+    <section>
+      <h3>What went wrong</h3>
+      <p>
+        <code>books.error()</code> holds the error, and <code>books.statusCode()</code> the server’s
+        number for it. The practice server answers 500, which means it failed.
+      </p>
+    </section>
+    <section>
+      <h3><code>reload()</code> keeps the list</h3>
+      <p>
+        While it asks again, <code>value()</code> still holds the last list. This page chooses to
+        show “Loading…” above it.
+      </p>
+    </section>
+    <section>
+      <h3>Say it out loud</h3>
+      <p>
+        <code>role="status"</code> makes a screen reader read the words when they change. The line
+        is always there; only its words change.
+      </p>
+    </section>
+  </div>
+</section>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      Take the book list from “Load a list”, with its <code>public/books.json</code>. Give it words
+      for loading, for no books and for a failure, and a “Load again” button.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    With <code>[]</code> in <code>books.json</code> the page says “No books yet.”. Change the
+    address in the code to <code>nobooks.json</code>: it says “Could not load the books.”. To see
+    “Loading…”, pick a slow network in your browser’s developer tools and reload.
+  </ng-container>
+  <ng-container solution>
+    <div>
+      <h3>src/app/app.ts</h3>
+      <app-code-sample [code]="solutionClass" />
+    </div>
+    <div>
+      <h3>src/app/app.html</h3>
+      <app-code-sample [code]="solutionTemplate" mark="books.isLoading()" />
+    </div>
+  </ng-container>
+</app-build-it>
