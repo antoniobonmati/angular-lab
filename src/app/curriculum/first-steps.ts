@@ -258,7 +258,14 @@ export const FIRST_STEPS: Level = {
           title: 'Your first form',
           question: 'Who knows what the visitor typed?',
           lessons: [
-            { slug: 'connect-a-text-field', title: 'Connect a text field' },
+            {
+              slug: 'connect-a-text-field',
+              title: 'Connect a text field',
+              load: () =>
+                import('../lessons/connect-a-text-field/connect-a-text-field').then(
+                  (m) => m.ConnectATextField,
+                ),
+            },
             { slug: 'say-what-is-wrong', title: 'Say what is wrong' },
             { slug: 'send-the-form', title: 'Send the form' },
           ],

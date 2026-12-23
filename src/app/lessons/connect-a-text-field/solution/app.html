@@ -1,0 +1,4 @@
+<label for="city">City</label>
+<input id="city" autocomplete="off" [formField]="address.city" />
+<p>You live in {{ address.city().value() }}</p>
+<button type="button" (click)="address.city().value.set('')">Clear</button>
