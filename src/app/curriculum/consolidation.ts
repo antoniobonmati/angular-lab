@@ -169,7 +169,12 @@ export const CONSOLIDATION: Level = {
           title: 'RxJS you need',
           question: 'Signal or observable?',
           lessons: [
-            { slug: 'what-is-a-stream', title: 'What is a stream?' },
+            {
+              slug: 'what-is-a-stream',
+              title: 'What is a stream?',
+              load: () =>
+                import('../lessons/what-is-a-stream/what-is-a-stream').then((m) => m.WhatIsAStream),
+            },
             { slug: 'map-filter-wait', title: 'Map, filter, wait' },
             { slug: 'switch-merge-concat-or-exhaust', title: 'Switch, merge, concat or exhaust?' },
             { slug: 'when-does-a-subscription-end', title: 'When does a subscription end?' },

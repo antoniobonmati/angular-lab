@@ -1,0 +1,29 @@
+/* The demos of the "RxJS you need" lessons. */
+:host {
+  display: grid;
+  gap: 10px;
+}
+
+output {
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+ol {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  padding: 6px 12px;
+  border: 2px solid var(--line);
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+}
+
+.btn {
+  justify-self: start;
+}
