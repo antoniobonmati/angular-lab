@@ -368,7 +368,12 @@ export const DEEP_KNOWLEDGE: Level = {
                   (m) => m.FindWhatIsSlowFirst,
                 ),
             },
-            { slug: 'load-when-seen', title: 'Load it when it is seen' },
+            {
+              slug: 'load-when-seen',
+              title: 'Load it when it is seen',
+              load: () =>
+                import('../lessons/load-when-seen/load-when-seen').then((m) => m.LoadWhenSeen),
+            },
             {
               slug: 'show-images-without-slowing-the-page',
               title: 'Show images without slowing the page',

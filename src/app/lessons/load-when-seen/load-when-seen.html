@@ -1,0 +1,103 @@
+<app-experiment
+  question="How many of the three reports are loaded before anybody scrolls?"
+  [choices]="[0, 1, 3]"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p class="intro">
+      <b>Three reports</b>, one under another, in a box that shows one report at a time. Each report
+      is in its own file and inside <code>&#64;defer (on viewport)</code>. Until it is loaded, a
+      one-line <b>placeholder</b> holds its place.
+    </p>
+    <label class="switch blue">
+      <input #box type="checkbox" [checked]="tall()" (change)="setTall(box.checked)" />
+      <span>Make each placeholder as tall as its report</span>
+    </label>
+  </div>
+
+  <div stage>
+    <div class="demo" #stage>
+      @if (shown()) {
+        <app-reports [tall]="tall()" />
+      } @else {
+        <ul class="plan">
+          <li>Sales report, not loaded</li>
+          <li>Stock report, not loaded</li>
+          <li>Team report, not loaded</li>
+        </ul>
+      }
+    </div>
+    @if (shown()) {
+      <p class="note created" role="status">
+        Reports created: {{ built.names().length }} of 3 ({{ built.names().join(', ') || 'none' }})
+      </p>
+    }
+    <p class="note">Real <code>&#64;defer</code> blocks. Scroll the box after the run.</p>
+  </div>
+
+  @if (result(); as result) {
+    <div class="answer rise">
+      <h2>
+        @if (result.guess === result.count) {
+          Right: {{ result.count }}.
+        } @else {
+          You said {{ result.guess }}. It was {{ result.count }}.
+        }
+      </h2>
+      @if (result.tall) {
+        <p>
+          Only the first placeholder was in the box. Scroll it: each report loads when its
+          placeholder comes into view.
+        </p>
+      } @else {
+        <p>
+          <code>on viewport</code> watches the <b>placeholder</b>, not the report. Three one-line
+          placeholders all fit in the box, so all three loaded at once: the code was split, and
+          nothing was saved. Turn the switch on and predict again.
+        </p>
+      }
+      <p>
+        @if (result.files) {
+          New JavaScript files fetched by this run: {{ result.files }}, {{ result.kilobytes }} kB.
+        } @else {
+          This run fetched no new JavaScript file: what it needed was already here.
+        }
+      </p>
+    </div>
+  }
+</app-experiment>
+
+<section class="code" aria-labelledby="code-title">
+  <h2 id="code-title">The code behind it</h2>
+  <div class="pair">
+    <app-code-sample [code]="deferCode" mark="@defer (on viewport)" />
+    <app-code-sample [code]="tallCode" mark="height: 200px;" />
+  </div>
+</section>
+
+<app-in-depth />
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own project, make a <code>SalesChart</code> component, and a page that puts it below a
+      tall introduction, inside <code>&#64;defer (on viewport)</code> with a placeholder.
+    </p>
+    <ol>
+      <li>
+        Run <code>ng serve --no-hmr</code>. With hot reload on, Angular loads every deferred file at
+        once.
+      </li>
+      <li>Open the browser’s Network tab, load the page, then scroll down.</li>
+    </ol>
+  </ng-container>
+  <ng-container done-when>
+    A new JavaScript file appears in the Network tab only when you scroll to the chart, and “Chart
+    coming” turns into the chart.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="chartCode" />
+    <app-code-sample [code]="chartPageCode" mark="@defer (on viewport)" />
+  </ng-container>
+</app-build-it>
