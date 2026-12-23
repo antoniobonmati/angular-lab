@@ -274,7 +274,14 @@ export const DEEP_KNOWLEDGE: Level = {
                   (m) => m.WhatAwaitReallyDoes,
                 ),
             },
-            { slug: 'one-long-task-freezes', title: 'Why does one slow task freeze the page?' },
+            {
+              slug: 'one-long-task-freezes',
+              title: 'Why does one slow task freeze the page?',
+              load: () =>
+                import('../lessons/one-long-task-freezes/one-long-task-freezes').then(
+                  (m) => m.OneLongTaskFreezes,
+                ),
+            },
             { slug: 'what-every-request-carries', title: 'What every request carries' },
             {
               slug: 'failures-in-one-place',
