@@ -1,0 +1,266 @@
+<app-project-app>
+  <p class="intro">
+    This is the app of step 9. A practice server inside your browser stands in for a real one:
+    nothing is saved, so reloading this page starts again. Two things differ from your app: the page
+    starts it without <code>app.ts</code> and <code>app.config.ts</code>, and the box below, instead
+    of a line in <code>practice-server.ts</code>, makes the server refuse changes.
+  </p>
+  @if (ready()) {
+    <label class="switch">
+      <input #refuses type="checkbox" (change)="setRefuses(refuses.checked)" />
+      Make the server refuse changes
+    </label>
+    <p class="waiting">
+      Tick it, then move or delete a task: it happens at once, and is undone with a message.
+    </p>
+  } @else {
+    <p class="waiting">The app starts here. It needs JavaScript.</p>
+  }
+  <app-demo-router [routes]="routes" [providers]="providers" />
+</app-project-app>
+
+<app-project-needs>
+  <ul>
+    <li>Show the tasks in three columns: To do, Doing and Done.</li>
+    <li>Keep the filter by person, and the search, in the address.</li>
+    <li>Add, change, move and delete tasks.</li>
+    <li>Show each change before the server answers, and undo it when the server refuses.</li>
+    <li>Search the titles while somebody types.</li>
+    <li>Ask before unsaved changes are lost.</li>
+    <li>Work by keyboard and on a phone, without drag and drop.</li>
+    <li>Come with tests: a component, a service with a fake server, and one journey.</li>
+  </ul>
+</app-project-needs>
+
+<app-project-step heading="Make the board out of small components">
+  <ng-container task>
+    <p>
+      Make a new project with <code>ng new team-task-board</code>, pressing Enter at every question.
+      The new <code>app.html</code>, <code>app.css</code> and <code>app.spec.ts</code> are not used:
+      delete them. Write three components: <code>TaskCard</code> for one task,
+      <code>TaskColumn</code> for a heading and its cards, and <code>BoardPage</code> with five
+      tasks in an array. Give them folders by feature: <code>board/</code> for the board, and
+      <code>shared/</code> for what a task is, which more features will need.
+    </p>
+    <p>
+      Lessons that help:
+      <a routerLink="/learn/component-design/when-should-one-component-become-two"
+        >When should one component become two?</a
+      >, <a routerLink="/learn/best-practices/where-does-this-file-go">Where does this file go?</a>,
+      <a routerLink="/learn/best-practices/names-that-explain">Names that explain themselves</a>
+      and <a routerLink="/learn/best-practices/what-may-import-what">What may import what?</a>.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    <code>ng serve</code> shows “To do (2)”, “Doing (2)” and “Done (1)”, each card with a title and
+    a name. In a narrow window the columns go under each other.
+  </ng-container>
+  <app-solution-files solution [files]="solutions[0]" />
+</app-project-step>
+
+<app-project-step heading="Keep the tasks in one store">
+  <ng-container task>
+    <p>
+      Move the tasks into a service, <code>TaskStore</code>: a private signal that others can only
+      read, and one method that changes one task. Work out the columns with <code>computed()</code>.
+      Give each card a button for each of the other two columns. A button works with a mouse, a
+      finger and a keyboard, so nothing needs dragging.
+    </p>
+    <p>
+      Lessons that help:
+      <a routerLink="/learn/state/a-store-nobody-can-break">A store nobody can break</a>,
+      <a routerLink="/learn/state/derive-it-dont-copy-it">Derive it, don't copy it</a> and
+      <a routerLink="/learn/state/change-one-item-in-a-list">Change one item in a list</a>.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    Press “Move to Doing” on “Paint the fence”: it is under Doing, and the headings say “To do (1)”
+    and “Doing (3)”. Reload, and it is back: nothing is saved yet.
+  </ng-container>
+  <app-solution-files solution [files]="solutions[1]" />
+</app-project-step>
+
+<app-project-step heading="Get the tasks from a server">
+  <ng-container task>
+    <p>
+      Tasks need a server that answers, waits and can fail. Copy
+      <code>practice-server.ts</code> into <code>src/app</code>. It is an interceptor that stands in
+      for a real server: it keeps the tasks in memory, answers after a moment, and can refuse. Add
+      it in <code>app.config.ts</code>. Then let the store load with <code>httpResource</code>, and
+      give the board words for loading and for failing, with a “Try again” button. Moves are not
+      sent yet.
+    </p>
+    <p>
+      Lessons that help:
+      <a routerLink="/learn/working-with-a-server/create-edit-delete">Create, edit, delete</a> and
+      <a routerLink="/learn/first-data/loading-empty-and-failed">Loading, empty and failed</a>.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    “Loading…” shows for a moment, then the board. Change <code>'/api/tasks'</code> in
+    <code>task-store.ts</code> to <code>'/api/nothing'</code>: you read “Could not load the tasks.”
+    Change it back.
+  </ng-container>
+  <app-solution-files solution [files]="solutions[2]" />
+</app-project-step>
+
+<app-project-step heading="Show a change before the server answers">
+  <ng-container task>
+    <p>
+      Send a move with <code>PUT</code> and a delete with <code>DELETE</code>, but change the screen
+      first. If the server refuses, undo that one task, not the whole list, and say so in a
+      <code>role="alert"</code>. Until the answer is here, say “Saving…” on the card and ignore
+      another press on it.
+    </p>
+    <p>
+      Lessons that help:
+      <a routerLink="/learn/working-with-a-server/show-it-before-the-server-answers"
+        >Show it before the server answers</a
+      >
+      and <a routerLink="/learn/working-with-a-server/create-edit-delete">Create, edit, delete</a>.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    A moved task is in its new column at once, with “Saving…” for a moment. Now set
+    <code>REFUSE_CHANGES</code> to <code>true</code> in <code>practice-server.ts</code> and move a
+    task: it moves, comes back, and a message says it was not saved. A deleted task comes back too.
+    Set it to <code>false</code> again.
+  </ng-container>
+  <app-solution-files solution [files]="solutions[3]" />
+</app-project-step>
+
+<app-project-step heading="Keep the filter in the address">
+  <ng-container task>
+    <p>
+      Give the board a route, let <code>App</code> show a <code>&lt;router-outlet /&gt;</code>, and
+      turn on <code>withComponentInputBinding()</code>. Add the links “Everyone”, “Ada”, “Ben” and
+      “Cleo”. They set <code>?person=</code>, and the board reads it as an input.
+    </p>
+    <p>
+      Lesson that helps:
+      <a routerLink="/learn/navigation/keep-filters-in-the-url">Keep filters in the URL</a>.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    Press “Ben”: only Ben’s two tasks show, and the address ends in <code>?person=Ben</code>.
+    Reload: still Ben. Press “Cleo”, then the browser’s Back button: Ben again.
+  </ng-container>
+  <app-solution-files solution [files]="solutions[4]" />
+</app-project-step>
+
+<app-project-step heading="Add and change tasks with a form">
+  <ng-container task>
+    <p>
+      Write <code>TaskFormPage</code> for <code>tasks/new</code> and <code>tasks/:id</code>, loaded
+      when first opened: a Signal Form where the title and the person are required. Saving goes back
+      to the whole board at once, and the store shows a new task before the server has given it an
+      id. The id changes when the server answers, so let the column’s <code>&#64;for</code> track a
+      key that does not, and the card is not drawn again. A <code>canDeactivate</code> guard asks
+      before unsaved changes are lost.
+    </p>
+    <p>
+      Lessons that help:
+      <a routerLink="/learn/forms-people-finish/when-should-the-error-appear"
+        >When should the error appear?</a
+      >,
+      <a routerLink="/learn/forms-people-finish/what-happens-after-submit"
+        >What happens after Submit?</a
+      >
+      and
+      <a routerLink="/learn/navigation/leave-without-losing-changes">Leave without losing changes</a
+      >.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    Press “New task”, then “Save”: two messages show and the cursor is in Title. Fill in both: the
+    task is under To do at once, with “Saving…”. Press “Edit” on it, change the title and press
+    “Back to the board”: you are asked, and Cancel keeps you there. “Save” asks nothing.
+  </ng-container>
+  <app-solution-files solution [files]="solutions[5]" />
+</app-project-step>
+
+<app-project-step heading="Search while typing">
+  <ng-container task>
+    <p>
+      Write a <code>SearchBox</code> that puts the words in <code>?q=</code>. In the board, turn
+      <code>q</code> into a stream: wait for a pause with <code>debounceTime</code>, ask the server
+      with <code>switchMap</code>, which drops the answer to older words, and make a signal of the
+      result with <code>toSignal()</code>. Keep the last results while searching.
+    </p>
+    <p>
+      Lessons that help:
+      <a routerLink="/learn/working-with-a-server/search-while-typing">Search while typing</a>,
+      <a routerLink="/learn/rxjs/map-filter-wait">Map, filter, wait</a> and
+      <a routerLink="/learn/rxjs/switch-merge-concat-or-exhaust"
+        >Switch, merge, concat or exhaust?</a
+      >.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    Type “the”: “Searching…” shows, then four tasks, and the address ends in <code>?q=the</code>.
+    Type “zzz”: you read “No task matches.” Empty the box: all the tasks are back.
+  </ng-container>
+  <app-solution-files solution [files]="solutions[6]" />
+</app-project-step>
+
+<app-project-step heading="Make it work for everyone">
+  <ng-container task>
+    <p>
+      A moved card is drawn anew in another column, so the keyboard loses its place. Put it back on
+      the card with <code>afterNextRender()</code>, on the column’s heading after a delete, and on
+      the heading of a page that is opened. Say each move in a <code>role="status"</code>. Let a new
+      card slide in, but not for somebody who asked for less motion.
+    </p>
+    <p>
+      Lessons that help:
+      <a routerLink="/learn/interfaces-for-everyone/use-it-without-a-mouse"
+        >Use it without a mouse</a
+      >,
+      <a routerLink="/learn/interfaces-for-everyone/one-layout-every-screen"
+        >One layout, every screen</a
+      >
+      and
+      <a routerLink="/learn/interfaces-for-everyone/animate-what-enters-and-leaves"
+        >Animate what enters and leaves</a
+      >.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    Put the mouse away. Tab to “Move to Doing” on “Paint the fence” and press Enter: the focus ring
+    is around that card under Doing, Tab goes on to its buttons, and the page says it moved. In your
+    browser’s phone view, 390 pixels wide, nothing scrolls sideways.
+  </ng-container>
+  <app-solution-files solution [files]="solutions[7]" />
+</app-project-step>
+
+<app-project-step heading="Test what must never break">
+  <ng-container task>
+    <p>
+      Write three spec files: what <code>TaskCard</code> shows and says, what
+      <code>TaskStore</code> does when the server agrees or refuses, using Angular’s testing
+      backend, and one journey through the real routes and the practice server.
+    </p>
+    <p>
+      Lessons that help:
+      <a routerLink="/learn/first-tests/test-what-the-visitor-sees">Test what the visitor sees</a>,
+      <a routerLink="/learn/first-tests/test-a-service">Test a service</a>,
+      <a routerLink="/learn/first-tests/fake-the-server">Fake the server</a> and
+      <a routerLink="/learn/first-tests/test-one-whole-journey">Test one whole journey</a>.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    <code>ng test</code> passes 5 tests. Change the “New task” link in <code>board-page.ts</code> to
+    <code>/task/new</code>: the journey fails. Change it back.
+  </ng-container>
+  <app-solution-files solution [files]="solutions[8]" />
+</app-project-step>
+
+<app-project-ideas>
+  <ul>
+    <li>Offer drag and drop as a second way to move a task, and keep the buttons.</li>
+    <li>After a delete, offer “Undo” for a few seconds.</li>
+    <li>Ask before the tab is closed with unsaved changes, with <code>beforeunload</code>.</li>
+    <li>Refuse a title that is only spaces, and say why.</li>
+    <li>Put a real server behind it, and take the practice server out.</li>
+  </ul>
+</app-project-ideas>
