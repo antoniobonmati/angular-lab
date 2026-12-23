@@ -179,6 +179,10 @@ export const CONSOLIDATION: Level = {
             {
               slug: 'show-it-before-the-server-answers',
               title: 'Show it before the server answers',
+              load: () =>
+                import('../lessons/show-it-before-the-server-answers/show-it-before-the-server-answers').then(
+                  (m) => m.ShowItBeforeTheServerAnswers,
+                ),
             },
           ],
         },
