@@ -1,0 +1,135 @@
+<app-experiment
+  question="You press Pay. No case is written for 'paid'. What shows under the buttons?"
+  [choices]="[1, 2, 3]"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p class="intro">
+      <code>type Status = …</code> names a new type. It allows only the three texts listed;
+      <code>|</code> means “or”. <code>signal&lt;Status&gt;</code> is a signal that holds a
+      <code>Status</code>.
+    </p>
+    <p class="intro">
+      <code>&#64;switch</code> draws the <code>&#64;case</code> that matches the value, like
+      <code>switch</code> in JavaScript.
+    </p>
+    <app-code-sample [code]="orderCode" mark="type Status = 'draft' | 'sent' | 'paid';" />
+    <ol>
+      <li>“Waiting for payment.”, the last case.</li>
+      <li>No line at all.</li>
+      <li>There is no page: the build refuses the template.</li>
+    </ol>
+  </div>
+
+  <div stage>
+    <figure class="window">
+      <figcaption>What Angular draws</figcaption>
+      <div class="page" #page>
+        @if (predicted() === null) {
+          <p class="waiting">
+            <code>&lt;app-order /&gt;</code> goes here. Run it: the demo draws it and presses Pay.
+          </p>
+        } @else {
+          <app-order />
+        }
+      </div>
+    </figure>
+    @if (shown() !== null) {
+      <p class="note">The demo pressed Pay. Press Send and see the line come back.</p>
+    }
+  </div>
+
+  @if (shown(); as shown) {
+    <div class="answer rise">
+      <h2>
+        @if (predicted() === shown) {
+          Right: {{ shown }}.
+        } @else {
+          You said {{ predicted() }}. The answer is {{ shown }}.
+        }
+      </h2>
+      <p>
+        No case matches <code>'paid'</code>, so <code>&#64;switch</code> draws nothing. There is no
+        error: the type allows <code>'paid'</code>, and nothing here asks the template to handle
+        every option.
+      </p>
+      <p>What the type does refuse is a value that is not on the list. With this method:</p>
+      <app-code-sample [code]="typoCode" mark="'payed'" />
+      <p>the build stops. It says:</p>
+      <p>
+        <code class="message">{{ message }}</code>
+      </p>
+    </div>
+  }
+</app-experiment>
+
+<section class="code" aria-labelledby="code-title">
+  <h2 id="code-title">The code behind it</h2>
+  <p>
+    A type made of a few exact values is called a <b>union type</b>. Use one when only some texts
+    make sense: a status, a size, a colour. The build then catches a misspelled one:
+  </p>
+  <p>
+    <code>{{ message }}</code>
+  </p>
+</section>
+
+<section class="depth">
+  <h2>In depth</h2>
+  <div class="grid">
+    <section>
+      <h3>Make the build ask for every case</h3>
+      <p>
+        <code>&#64;default never;</code> says: no value can be left over.
+        <code>&#64;let</code> gives the value a name inside the template; the check needs that name.
+      </p>
+      <app-code-sample [code]="everyCaseCode" mark="@default never;" />
+      <p>
+        Remove the <code>'paid'</code> case and the build stops with
+        <code>Type '"paid"' is not assignable to type 'never'</code>.
+      </p>
+    </section>
+    <section>
+      <h3>A typo in a case is caught</h3>
+      <p>
+        <code>&#64;case ('snet')</code> gives
+        <code>Type '"snet"' is not comparable to type 'Status'</code>.
+      </p>
+    </section>
+    <section>
+      <h3>A line for all the rest</h3>
+      <p>
+        <code>&#64;default &#123; … &#125;</code> draws when no case matches, like
+        <code>default</code> in JavaScript.
+      </p>
+    </section>
+    <section>
+      <h3>Why not just <code>string</code>?</h3>
+      <p>
+        <code>string</code> allows any text, so <code>'payed'</code> would pass and the page would
+        quietly show nothing.
+      </p>
+    </section>
+  </div>
+</section>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your project, write <code>type Size = 'small' | 'large';</code>, a signal that holds a
+      <code>Size</code>, two buttons to choose it, and an <code>&#64;switch</code> that shows a
+      price for each.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    The page shows the small price, and pressing Large shows the large one. Then start the signal
+    with <code>'big'</code> and save: the build refuses it with
+    <code>Argument of type '"big"' is not assignable to parameter of type 'Size'</code>. Put
+    <code>'small'</code> back.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="solutionClass" mark="signal<Size>('small')" />
+    <app-code-sample [code]="solutionTemplate" />
+  </ng-container>
+</app-build-it>

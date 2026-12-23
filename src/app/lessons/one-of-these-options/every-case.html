@@ -1,0 +1,13 @@
+@let now = status();
+@switch (now) {
+  @case ('draft') {
+    <p>Not sent yet.</p>
+  }
+  @case ('sent') {
+    <p>Waiting for payment.</p>
+  }
+  @case ('paid') {
+    <p>Paid. Thank you.</p>
+  }
+  @default never;
+}

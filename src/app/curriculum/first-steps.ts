@@ -111,7 +111,14 @@ export const FIRST_STEPS: Level = {
                   (m) => m.AValueThatMayBeMissing,
                 ),
             },
-            { slug: 'one-of-these-options', title: 'One of these options' },
+            {
+              slug: 'one-of-these-options',
+              title: 'One of these options',
+              load: () =>
+                import('../lessons/one-of-these-options/one-of-these-options').then(
+                  (m) => m.OneOfTheseOptions,
+                ),
+            },
           ],
         },
       ],
