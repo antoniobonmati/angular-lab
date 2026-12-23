@@ -293,6 +293,10 @@ export const DEEP_KNOWLEDGE: Level = {
             {
               slug: 'failures-in-one-place',
               title: 'Handle every failure in one place',
+              load: () =>
+                import('../lessons/failures-in-one-place/failures-in-one-place').then(
+                  (m) => m.FailuresInOnePlace,
+                ),
             },
             { slug: 'streams-into-signals', title: 'Streams into signals' },
           ],
