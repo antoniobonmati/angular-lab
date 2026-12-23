@@ -362,6 +362,13 @@ export const CONSOLIDATION: Level = {
     slug: 'consolidation-project',
     title: 'Final project',
     question: 'A team task board that needs all nine topics',
-    lessons: [],
+    lessons: [
+      {
+        slug: 'team-task-board',
+        title: 'Team task board',
+        load: () =>
+          import('../lessons/team-task-board/team-task-board').then((m) => m.TeamTaskBoard),
+      },
+    ],
   },
 };

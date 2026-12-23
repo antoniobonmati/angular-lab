@@ -1,0 +1,26 @@
+.intro {
+  max-width: 42rem;
+}
+
+.switch {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  margin-top: 16px;
+  font-weight: 600;
+}
+
+.switch input {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--two);
+}
+
+.waiting {
+  color: var(--soft);
+}
+
+app-demo-router {
+  margin-top: 16px;
+}
