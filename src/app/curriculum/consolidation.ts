@@ -313,7 +313,14 @@ export const CONSOLIDATION: Level = {
                   (m) => m.NamesThatExplain,
                 ),
             },
-            { slug: 'what-may-import-what', title: 'What may import what?' },
+            {
+              slug: 'what-may-import-what',
+              title: 'What may import what?',
+              load: () =>
+                import('../lessons/what-may-import-what/what-may-import-what').then(
+                  (m) => m.WhatMayImportWhat,
+                ),
+            },
             { slug: 'old-angular-new-angular', title: 'Old Angular, new Angular' },
             { slug: 'let-the-tools-catch-it', title: 'Let the tools catch it' },
             { slug: 'read-the-error-find-the-cause', title: 'Read the error, find the cause' },
