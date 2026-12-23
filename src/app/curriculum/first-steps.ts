@@ -72,7 +72,14 @@ export const FIRST_STEPS: Level = {
               load: () =>
                 import('../lessons/react-to-a-click/react-to-a-click').then((m) => m.ReactToAClick),
             },
-            { slug: 'show-it-or-hide-it', title: 'Show it or hide it' },
+            {
+              slug: 'show-it-or-hide-it',
+              title: 'Show it or hide it',
+              load: () =>
+                import('../lessons/show-it-or-hide-it/show-it-or-hide-it').then(
+                  (m) => m.ShowItOrHideIt,
+                ),
+            },
             { slug: 'repeat-it-for-every-item', title: 'Repeat it for every item' },
           ],
         },
