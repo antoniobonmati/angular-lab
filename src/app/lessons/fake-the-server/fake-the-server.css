@@ -1,0 +1,14 @@
+.demo {
+  display: grid;
+  gap: 12px;
+}
+
+.demo .held {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.demo .books li {
+  padding: 6px 0;
+  border-bottom: 2px solid var(--line);
+}

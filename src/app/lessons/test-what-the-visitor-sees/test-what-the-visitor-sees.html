@@ -1,0 +1,160 @@
+<app-experiment
+  question="One basket works. The other’s button has lost its (click). How many of the two does the check fail?"
+  [choices]="[0, 1, 2]"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p class="intro">
+      A basket has a button and a sentence. Somebody wrote a test for it that
+      <b>calls <code>add()</code> and reads <code>count()</code></b
+      >, and it has been green ever since.
+    </p>
+    <label class="switch">
+      <input #sees type="checkbox" [checked]="screen()" (change)="setScreen(sees.checked)" />
+      Check what the visitor sees
+    </label>
+  </div>
+
+  <div stage>
+    <div class="demo" [attr.inert]="result() ? null : ''">
+      @for (current of [round()]; track current) {
+        <div>
+          <h2>Basket A</h2>
+          <app-basket #right />
+        </div>
+        <div>
+          <h2>Basket B, button broken</h2>
+          <app-broken-basket #broken />
+        </div>
+      }
+    </div>
+    @if (outcomes().length) {
+      <ul class="checks">
+        @for (outcome of outcomes(); track outcome.name) {
+          <li>{{ outcome.name }}: {{ outcome.passes ? 'passes' : 'fails' }}</li>
+        }
+      </ul>
+    }
+    <p class="note">
+      A test runner cannot run in your browser tab. The page makes the same check on the same
+      components; the tests below run in a terminal, with <code>ng test</code>.
+    </p>
+  </div>
+
+  @if (result(); as result) {
+    <div class="answer">
+      <h2>
+        @if (result.guess === result.count) {
+          Right: {{ result.count }}.
+        } @else {
+          You said {{ result.guess }}. It is {{ result.count }}.
+        }
+      </h2>
+      @if (screen()) {
+        <p>
+          The check pressed the button and read the sentence. It fails for the basket whose button
+          does nothing, which is exactly what a visitor would notice.
+        </p>
+      } @else {
+        <p>
+          The check calls <code>add()</code> itself, so it never touches the button. Both pass, and
+          the broken basket would reach your visitors.
+        </p>
+        <p>Now turn the switch on and predict again.</p>
+      }
+    </div>
+  }
+</app-experiment>
+
+<section class="code" aria-labelledby="code-title">
+  <h2 id="code-title">The code behind it</h2>
+  <div class="pair">
+    <div>
+      <h3>Looks inside: green, and the button is broken</h3>
+      <app-code-sample [code]="insideTest" mark="basket.add()" />
+    </div>
+    <div>
+      <h3>Looks at the screen</h3>
+      <app-code-sample [code]="screenTest" mark="page.querySelector('button')!.click()" />
+    </div>
+  </div>
+  <div class="grid">
+    <div>
+      <h3>The second test against the broken basket, output shortened</h3>
+      <app-code-sample [code]="failure" mark='Received: "In your basket: 0"' />
+    </div>
+  </div>
+</section>
+
+<section class="depth">
+  <h2>In depth</h2>
+  <div class="columns">
+    <section>
+      <h3>Press, wait, look</h3>
+      <p>
+        A click changes a signal at once, but Angular draws the new text a moment later.
+        <code>await fixture.whenStable()</code> waits for that. Without it, the test reads the old
+        screen.
+      </p>
+    </section>
+
+    <section>
+      <h3>Find things the way a person does</h3>
+      <p>
+        With several buttons, pick one by the words on it. A test that looks for a CSS class breaks
+        when somebody restyles the page, although nothing is wrong.
+      </p>
+      <app-code-sample [code]="findCode" mark="'Add to basket'" />
+    </section>
+
+    <section>
+      <h3>What is worth checking</h3>
+      <p>
+        What a person can do and what they then see. Not private fields, not how many times a method
+        ran, and not Angular itself. Then you can rewrite the inside and keep the test.
+      </p>
+    </section>
+
+    <section>
+      <h3>See it fail once</h3>
+      <p>
+        A test that cannot fail proves nothing. Break the code on purpose, watch the test go red,
+        and put the code back.
+      </p>
+    </section>
+
+    <section>
+      <h3>What this cannot tell you</h3>
+      <p>
+        A new Angular project runs tests with Vitest in Node, on a pretend page called jsdom. It has
+        elements and events but no layout: nothing has a size. Looks need a real browser.
+      </p>
+    </section>
+
+    <section>
+      <h3>When looking inside is fine</h3>
+      <p>
+        A function or a service has no screen. Call it and read what it returns: that is its
+        outside. That is the next lesson.
+      </p>
+    </section>
+  </div>
+</section>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own project, make a light with a Switch button and a sentence, and a test that presses
+      the button and reads the sentence.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    <code>ng test</code> passes. Delete the <code>(click)</code> from the template, run it again,
+    and it fails.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="lightCode" mark="(click)" />
+    <app-code-sample [code]="lightTest" mark=".click()" />
+  </ng-container>
+</app-build-it>

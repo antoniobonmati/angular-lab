@@ -1,0 +1,143 @@
+<app-experiment
+  question="Each page of this shop passes its own test, but one link is wrong. A test walks 3 steps. How many get through?"
+  [choices]="[1, 2, 3]"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p class="intro">
+      A shop has a list of books, a page for each book and a cart. The list and the book page are
+      tested, and both tests are green. <b>Nobody tested the way from one to the other.</b>
+    </p>
+    <label class="switch">
+      <input #link type="checkbox" [checked]="fixed()" (change)="setFixed(link.checked)" />
+      Fix the link
+    </label>
+  </div>
+
+  <div stage>
+    <ul class="checks">
+      @for (step of steps(); track $index) {
+        <li>{{ step }}</li>
+      }
+    </ul>
+    <div class="demo" #demo [attr.inert]="result() ? null : ''"></div>
+    <p class="note stage-status" role="status">
+      @if (running()) {
+        Walking…
+      }
+    </p>
+    <p class="note">
+      A second Angular app with a real router. “Run it” walks the steps the way the journey test
+      does. The test itself runs in a terminal, with <code>ng test</code>.
+    </p>
+  </div>
+
+  @if (result(); as result) {
+    <div class="answer">
+      <h2>
+        @if (result.guess === result.count) {
+          Right: {{ result.count }}.
+        } @else {
+          You said {{ result.guess }}. It is {{ result.count }}.
+        }
+      </h2>
+      @if (fixed()) {
+        <p>
+          The list, the link, the route, the book page and the cart work together. That is the one
+          thing the tests of the parts could not tell you.
+        </p>
+      } @else {
+        <p>
+          The list shows its books, so step 1 passes. The link leads to <code>/book/1</code>, and
+          the route is <code>books/:id</code>: the visitor lands nowhere.
+        </p>
+        <p>Now turn the switch on and predict again.</p>
+      }
+    </div>
+  }
+</app-experiment>
+
+<section class="code" aria-labelledby="code-title">
+  <h2 id="code-title">The code behind it</h2>
+  <div class="pair">
+    <div>
+      <h3>Each page alone: green</h3>
+      <app-code-sample [code]="partsTest" mark="BrokenBookList" />
+    </div>
+    <div>
+      <h3>One journey through the real routes</h3>
+      <app-code-sample [code]="journeyTest" mark="RouterTestingHarness.create('/')" />
+    </div>
+  </div>
+  <div class="grid">
+    <div>
+      <h3>The journey against the broken link, output shortened</h3>
+      <app-code-sample [code]="failure" mark='Received: "/book/1"' />
+    </div>
+  </div>
+</section>
+
+<section class="depth">
+  <h2>In depth</h2>
+  <div class="columns">
+    <section>
+      <h3>What the harness does</h3>
+      <p>
+        <code>RouterTestingHarness</code> runs the real router and draws the page of the current
+        address, without your root component. <code>routeNativeElement</code> is that page, so ask
+        for it again after every navigation.
+      </p>
+    </section>
+
+    <section>
+      <h3>Few journeys, many small tests</h3>
+      <p>
+        A journey is slower to write and, when it fails, says less about where. Write one for each
+        thing that must never break, such as buying, and leave the details to the small tests.
+      </p>
+    </section>
+
+    <section>
+      <h3>Fake only the edge</h3>
+      <p>
+        Keep your router, services and components real. Fake what is outside your app, such as the
+        server, the way the previous lesson did.
+      </p>
+    </section>
+
+    <section>
+      <h3>An address that matches nothing</h3>
+      <p>
+        Without a <code>**</code> route the navigation fails with an error and the visitor stays
+        where they were. This shop has one, so the wrong link shows a page saying so.
+      </p>
+    </section>
+
+    <section>
+      <h3>In a real browser</h3>
+      <p>
+        This journey runs on a pretend page, not in a browser: nothing has a size and nothing is
+        painted. An end-to-end tool drives a real browser. A new project has none;
+        <code>ng e2e</code> offers to add one.
+      </p>
+    </section>
+  </div>
+</section>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own project, make a to-do list where each task has its own page with a Done button,
+      and test the whole way: open a task, finish it, go back.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    <code>ng test</code> passes. Change the link on the list to <code>/task</code>, run it again,
+    and it fails.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="tasksCode" mark="[routerLink]=&quot;['/tasks', task.id]&quot;" />
+    <app-code-sample [code]="tasksTest" mark="RouterTestingHarness.create('/')" />
+  </ng-container>
+</app-build-it>

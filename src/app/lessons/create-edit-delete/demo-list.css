@@ -1,0 +1,35 @@
+li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+  border-bottom: 2px solid var(--line);
+}
+
+li span {
+  flex: 1 1 8rem;
+}
+
+li input {
+  flex: 1 1 8rem;
+  width: auto;
+}
+
+.small {
+  min-height: 44px;
+  padding: 6px 12px;
+  border: 2px solid var(--control);
+  border-radius: 10px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.small[aria-pressed='true'] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+}

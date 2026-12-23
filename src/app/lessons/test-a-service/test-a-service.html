@@ -1,0 +1,149 @@
+<app-experiment
+  question="Two tests share one cart. Each adds one book and expects 1. How many does the second one count?"
+  [choices]="[1, 2]"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p class="intro">
+      The cart service is correct. Its two tests each pass when run alone. But they were written
+      with <b>one cart for the whole file</b>.
+    </p>
+    <label class="switch">
+      <input #own type="checkbox" [checked]="fresh()" (change)="setFresh(own.checked)" />
+      A new injector for each test
+    </label>
+  </div>
+
+  <div stage>
+    @if (outcomes().length) {
+      <ul class="checks">
+        @for (outcome of outcomes(); track outcome.test) {
+          <li>
+            Test {{ outcome.test }} adds “{{ outcome.book }}”, expects 1, counts
+            {{ outcome.found }}: {{ outcome.found === 1 ? 'passes' : 'fails' }}
+          </li>
+        }
+      </ul>
+    } @else {
+      <ul class="plan">
+        <li>Test 1 adds “Emma” and expects a count of 1.</li>
+        <li>Test 2 adds “Dracula” and expects a count of 1.</li>
+      </ul>
+    }
+    <p class="note">
+      The page makes the two tests’ steps on real <code>Cart</code> services, one after the other. A
+      test runner cannot run in your browser tab; the tests below run in a terminal, with
+      <code>ng test</code>.
+    </p>
+  </div>
+
+  @if (result(); as result) {
+    <div class="answer">
+      <h2>
+        @if (result.guess === result.count) {
+          Right: {{ result.count }}.
+        } @else {
+          You said {{ result.guess }}. It is {{ result.count }}.
+        }
+      </h2>
+      @if (fresh()) {
+        <p>
+          Each test asked a new injector for the cart and got a new cart. The order of the tests no
+          longer matters. <code>TestBed</code> does this for you.
+        </p>
+      } @else {
+        <p>
+          The first test left its book behind. The second one fails although the cart is correct,
+          and it passes again when you run it alone.
+        </p>
+        <p>Now turn the switch on and predict again.</p>
+      }
+    </div>
+  }
+</app-experiment>
+
+<section class="code" aria-labelledby="code-title">
+  <h2 id="code-title">The code behind it</h2>
+  <div class="pair">
+    <div>
+      <h3>One cart, made with <code>new</code></h3>
+      <app-code-sample [code]="sharedTest" mark="const cart = new Cart();" />
+    </div>
+    <div>
+      <h3>A cart for each test, from <code>TestBed</code></h3>
+      <app-code-sample [code]="freshTest" mark="cart = TestBed.inject(Cart);" />
+    </div>
+  </div>
+  <div class="grid">
+    <div>
+      <h3>The shared cart with a plain <code>it</code>, output shortened</h3>
+      <app-code-sample [code]="failure" mark="expected 2 to be 1" />
+    </div>
+  </div>
+</section>
+
+<section class="depth">
+  <h2>In depth</h2>
+  <div class="columns">
+    <section>
+      <h3>A clean start, without asking</h3>
+      <p>
+        After each test Angular throws the testing module away, injector and services included. So
+        <code>TestBed.inject()</code> in <code>beforeEach</code> gives a service nobody has used.
+      </p>
+    </section>
+
+    <section>
+      <h3>Replace what the service needs</h3>
+      <p>
+        <code>Checkout</code> asks <code>Prices</code>. A test says what prices to hand out, so it
+        does not depend on the real list, and checks only the adding up.
+      </p>
+      <app-code-sample [code]="checkoutTest" mark="provide: Prices, useValue" />
+    </section>
+
+    <section>
+      <h3>Signals need no waiting</h3>
+      <p>
+        <code>count()</code> is right on the line after <code>add()</code>: a
+        <code>computed()</code> is worked out when it is read. An <code>effect()</code> is
+        different, it runs when the app next ticks. In a test, <code>TestBed.tick()</code> makes
+        that happen.
+      </p>
+    </section>
+
+    <section>
+      <h3>Ask, do not peek</h3>
+      <p>
+        The test reads <code>count()</code>, which the app also reads. How the books are stored is
+        private and may change.
+      </p>
+    </section>
+
+    <section>
+      <h3>When <code>new</code> is enough</h3>
+      <p>
+        A class that never calls <code>inject()</code> can be made with <code>new</code>. Just make
+        one in each test, not one for all of them.
+      </p>
+    </section>
+  </div>
+</section>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own project, make a to-do list service with <code>add</code>, <code>finish</code> and
+      a <code>remaining</code> count, and test it.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    <code>ng test</code> passes both tests, and the second one passes too when it is the only one
+    you run (<code>it.only</code>).
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="listCode" mark="readonly remaining = computed" />
+    <app-code-sample [code]="listTest" mark="beforeEach" />
+  </ng-container>
+</app-build-it>

@@ -1,0 +1,146 @@
+<app-experiment
+  question="The same shelf goes into a side column 280px wide. How many books are on its first line?"
+  [choices]="[1, 2, 3]"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p class="intro">
+      A shelf shows three books side by side. It was made for a wide page, and its styles say
+      <b>three columns</b>. Now another page wants to use it.
+    </p>
+    <label class="switch">
+      <input #own type="checkbox" [checked]="flexible()" (change)="setFlexible(own.checked)" />
+      Let the shelf decide its columns
+    </label>
+  </div>
+
+  <div stage>
+    <div class="demo" #demo [class.narrow]="narrow()">
+      <app-shelf [flexible]="flexible()" />
+    </div>
+    <p class="note">
+      A real component with its own styles. “Run it” makes its box 280px wide, or as wide as your
+      screen allows, and asks the browser where it put each book.
+    </p>
+  </div>
+
+  @if (result(); as result) {
+    <div class="answer">
+      <h2>
+        @if (result.guess === result.count) {
+          Right: {{ result.count }}.
+        } @else {
+          You said {{ result.guess }}. It is {{ result.count }}.
+        }
+      </h2>
+      @if (flexible()) {
+        <p>
+          Each column must be at least 10rem wide, and two of those do not fit in this box. The grid
+          makes one column, and more again when there is room. The component never asked how big the
+          screen is.
+        </p>
+      } @else {
+        <p>
+          Three columns means three, however small the box. The books are squeezed, and what does
+          not fit has to scroll sideways.
+        </p>
+        <p>Now turn the switch on and predict again.</p>
+      }
+    </div>
+  }
+</app-experiment>
+
+<section class="code" aria-labelledby="code-title">
+  <h2 id="code-title">The code behind it</h2>
+  <div class="pair">
+    <div>
+      <h3>The problem: a number of columns</h3>
+      <app-code-sample [code]="fixedCode" mark="repeat(3, 1fr)" />
+    </div>
+    <div>
+      <h3>The fix: a smallest column width</h3>
+      <app-code-sample [code]="flexibleCode" mark="auto-fit" />
+    </div>
+  </div>
+</section>
+
+<section class="depth">
+  <h2>In depth</h2>
+  <div class="columns">
+    <section>
+      <h3>Reading that line</h3>
+      <p>
+        <code>minmax(min(100%, 10rem), 1fr)</code>: a column is at least 10rem, never wider than the
+        box, and takes its share of what is left. <code>auto-fit</code> makes as many columns as
+        fit.
+      </p>
+    </section>
+
+    <section>
+      <h3>Your own space, not the window</h3>
+      <p>
+        <code>&#64;media</code> asks how wide the window is, which says nothing about a side column.
+        <code>&#64;container</code> asks how wide a box is. In a component, that box can be the
+        <code>:host</code>. An Angular component’s element is <code>inline</code> until you say
+        otherwise, so give it <code>display: block</code>.
+      </p>
+      <app-code-sample [code]="containerCode" mark="container-type: inline-size" />
+    </section>
+
+    <section>
+      <h3>When the template itself must change</h3>
+      <p>
+        If a small screen needs other elements, such as a menu button, ask the browser with
+        <code>matchMedia</code> and keep the answer in a signal. A prerendered page is built before
+        anyone’s screen is known, so it shows one version first. Prefer CSS when CSS is enough.
+      </p>
+      <app-code-sample [code]="mediaCode" mark="afterNextRender" />
+    </section>
+
+    <section>
+      <h3>Styles travel with the component</h3>
+      <p>
+        Angular keeps a component’s styles to that component. So this grid rule goes wherever the
+        shelf is used, and changes no other list.
+      </p>
+    </section>
+
+    <section>
+      <h3>Do not forget the viewport line</h3>
+      <p>
+        Without <code>&lt;meta name="viewport" content="width=device-width, …"&gt;</code> a phone
+        draws a wide page and shrinks it. The <code>index.html</code> of a new Angular project
+        already has it.
+      </p>
+    </section>
+
+    <section>
+      <h3>When fixed columns are fine</h3>
+      <p>
+        If something is used in one place and its box never changes, a fixed number of columns says
+        what you mean. Most components do not stay in one place.
+      </p>
+    </section>
+  </div>
+</section>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own project, make a list of recipes that shows as many columns as fit, without a media
+      query.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    Narrow the browser window slowly: three columns become two, then one, and no sideways scrollbar
+    appears.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="solutionCode" mark="auto-fit" />
+    <div class="preview">
+      <p class="note">The same code, running here:</p>
+      <app-recipes />
+    </div>
+  </ng-container>
+</app-build-it>

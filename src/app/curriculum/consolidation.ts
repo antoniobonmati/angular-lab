@@ -152,15 +152,37 @@ export const CONSOLIDATION: Level = {
           title: 'Working with a server',
           question: 'What if the save fails?',
           lessons: [
-            { slug: 'create-edit-delete', title: 'Create, edit, delete' },
+            {
+              slug: 'create-edit-delete',
+              title: 'Create, edit, delete',
+              load: () =>
+                import('../lessons/create-edit-delete/create-edit-delete').then(
+                  (m) => m.CreateEditDelete,
+                ),
+            },
             {
               slug: 'sign-in-and-stay-signed-in',
               title: 'Sign in and stay signed in',
+              load: () =>
+                import('../lessons/sign-in-and-stay-signed-in/sign-in-and-stay-signed-in').then(
+                  (m) => m.SignInAndStaySignedIn,
+                ),
             },
-            { slug: 'search-while-typing', title: 'Search while typing' },
+            {
+              slug: 'search-while-typing',
+              title: 'Search while typing',
+              load: () =>
+                import('../lessons/search-while-typing/search-while-typing').then(
+                  (m) => m.SearchWhileTyping,
+                ),
+            },
             {
               slug: 'show-it-before-the-server-answers',
               title: 'Show it before the server answers',
+              load: () =>
+                import('../lessons/show-it-before-the-server-answers/show-it-before-the-server-answers').then(
+                  (m) => m.ShowItBeforeTheServerAnswers,
+                ),
             },
           ],
         },
@@ -209,9 +231,30 @@ export const CONSOLIDATION: Level = {
           title: 'Interfaces for everyone',
           question: 'Can you use it without a mouse?',
           lessons: [
-            { slug: 'use-it-without-a-mouse', title: 'Use it without a mouse' },
-            { slug: 'one-layout-every-screen', title: 'One layout, every screen' },
-            { slug: 'animate-what-enters-and-leaves', title: 'Animate what enters and leaves' },
+            {
+              slug: 'use-it-without-a-mouse',
+              title: 'Use it without a mouse',
+              load: () =>
+                import('../lessons/use-it-without-a-mouse/use-it-without-a-mouse').then(
+                  (m) => m.UseItWithoutAMouse,
+                ),
+            },
+            {
+              slug: 'one-layout-every-screen',
+              title: 'One layout, every screen',
+              load: () =>
+                import('../lessons/one-layout-every-screen/one-layout-every-screen').then(
+                  (m) => m.OneLayoutEveryScreen,
+                ),
+            },
+            {
+              slug: 'animate-what-enters-and-leaves',
+              title: 'Animate what enters and leaves',
+              load: () =>
+                import('../lessons/animate-what-enters-and-leaves/animate-what-enters-and-leaves').then(
+                  (m) => m.AnimateWhatEntersAndLeaves,
+                ),
+            },
           ],
         },
         {
@@ -219,10 +262,34 @@ export const CONSOLIDATION: Level = {
           title: 'First tests',
           question: 'What is worth testing?',
           lessons: [
-            { slug: 'test-what-the-visitor-sees', title: 'Test what the visitor sees' },
-            { slug: 'test-a-service', title: 'Test a service' },
-            { slug: 'fake-the-server', title: 'Fake the server' },
-            { slug: 'test-one-whole-journey', title: 'Test one whole journey' },
+            {
+              slug: 'test-what-the-visitor-sees',
+              title: 'Test what the visitor sees',
+              load: () =>
+                import('../lessons/test-what-the-visitor-sees/test-what-the-visitor-sees').then(
+                  (m) => m.TestWhatTheVisitorSees,
+                ),
+            },
+            {
+              slug: 'test-a-service',
+              title: 'Test a service',
+              load: () =>
+                import('../lessons/test-a-service/test-a-service').then((m) => m.TestAService),
+            },
+            {
+              slug: 'fake-the-server',
+              title: 'Fake the server',
+              load: () =>
+                import('../lessons/fake-the-server/fake-the-server').then((m) => m.FakeTheServer),
+            },
+            {
+              slug: 'test-one-whole-journey',
+              title: 'Test one whole journey',
+              load: () =>
+                import('../lessons/test-one-whole-journey/test-one-whole-journey').then(
+                  (m) => m.TestOneWholeJourney,
+                ),
+            },
           ],
         },
         {

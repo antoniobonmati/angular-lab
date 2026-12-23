@@ -1,0 +1,165 @@
+<app-experiment
+  question="2 of the 4 books are marked as read. You mark Dracula, and the server takes a second. Right after the press, how many are marked?"
+  [choices]="[2, 3]"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p class="intro">
+      Each book has a “Read” button, and the server keeps the answer. A page that
+      <b>waits for the server</b> before it changes feels broken on a slow connection.
+    </p>
+    <label class="switch">
+      <input
+        #first
+        class="optimistic"
+        type="checkbox"
+        [checked]="optimistic()"
+        (change)="setOptimistic(first.checked)"
+      />
+      Show it before the server answers
+    </label>
+    <label class="switch blue">
+      <input
+        #fail
+        class="failing"
+        type="checkbox"
+        [checked]="failing()"
+        (change)="setFailing(fail.checked)"
+      />
+      Make the server fail
+    </label>
+  </div>
+
+  <div stage>
+    <div class="demo" #demo [attr.inert]="result() ? null : ''">
+      @if (ready()) {
+        @for (current of [round()]; track current) {
+          <app-reading-list [optimistic]="optimistic()" [failing]="failing()" />
+        }
+      }
+    </div>
+    <p class="note stage-status" role="status">
+      @if (running()) {
+        Waiting for the server…
+      }
+    </p>
+    <p class="note">
+      Real requests to a demo API of this page’s own, one second each. “Run it” marks Dracula.
+    </p>
+  </div>
+
+  @if (result(); as result) {
+    <div class="answer">
+      <h2>
+        @if (result.guess === result.count) {
+          Right: {{ result.count }}.
+        } @else {
+          You said {{ result.guess }}. It is {{ result.count }}.
+        }
+      </h2>
+      <p>Once the server had answered: {{ result.later }}.</p>
+      @if (!optimistic()) {
+        <p>
+          The button waited for the server. For a whole second nothing seemed to happen, which is
+          when people press again.
+        </p>
+        <p>Now turn “Show it before the server answers” on and predict again.</p>
+      } @else if (failing()) {
+        <p>
+          The mark appeared at once. The server then refused, so the code put Dracula back and said
+          so.
+        </p>
+      } @else {
+        <p>
+          The mark appeared at once and the request followed. The server agreed, so nothing else
+          moved. Now make the server fail and predict again.
+        </p>
+      }
+    </div>
+  }
+</app-experiment>
+
+<section class="code" aria-labelledby="code-title">
+  <h2 id="code-title">The code behind it</h2>
+  <div class="pair">
+    <div>
+      <h3>The problem: the screen waits</h3>
+      <app-code-sample [code]="waitCode" mark="const saved = await" />
+    </div>
+    <div>
+      <h3>The fix: the screen first, and a way back</h3>
+      <app-code-sample [code]="firstCode" mark="this.replace(book);" />
+    </div>
+  </div>
+</section>
+
+<section class="depth">
+  <h2>In depth</h2>
+  <div class="columns">
+    <section>
+      <h3>This is a bet</h3>
+      <p>
+        It shows success before there is any. Bet only on what almost always works and can be taken
+        back: a like, a tick, a new name. Not a payment, or a message that somebody else will
+        receive.
+      </p>
+    </section>
+
+    <section>
+      <h3>Put back one thing, not the list</h3>
+      <p>
+        Restore the book that failed. Restoring a copy of the whole list would also undo other
+        changes made in the meantime.
+      </p>
+    </section>
+
+    <section>
+      <h3>Never fail in silence</h3>
+      <p>
+        A mark that vanishes by itself looks like a bug. Say what was not saved, in a
+        <code>role="alert"</code> so that it is also read out.
+      </p>
+    </section>
+
+    <section>
+      <h3>A resource’s value can be changed</h3>
+      <p>
+        <code>value.update()</code> changes what the page shows, and the status becomes
+        <code>local</code>. Nothing is sent. <code>reload()</code> asks the server what is true.
+      </p>
+    </section>
+
+    <section>
+      <h3>A second press</h3>
+      <p>
+        With two requests for one book on the way, an answer to the first could undo the second.
+        This demo ignores a press on a book that is still saving.
+      </p>
+    </section>
+
+    <section>
+      <h3>When waiting is right</h3>
+      <p>
+        Show “Saving…” and wait when the server often says no, or when only it knows the result,
+        such as a price.
+      </p>
+    </section>
+  </div>
+</section>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own project, make a to-do list whose ticks show at once. A service that takes a
+      second, and refuses one of the tasks, stands for the server.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    A tick shows at once. Tick “Call the bank”: after a second the tick comes off again, and a
+    message says why.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="solutionCode" mark="this.replace(todo);" />
+  </ng-container>
+</app-build-it>

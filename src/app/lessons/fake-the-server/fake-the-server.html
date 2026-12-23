@@ -1,0 +1,153 @@
+<app-experiment
+  question="A test asks for the books, with a fake in place of the network. It waits half a second and does nothing else. How many books arrive?"
+  [choices]="[0, 2]"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p class="intro">
+      A test that calls a real server is slow, needs that server to be running, and cannot make it
+      fail when you want. So Angular offers a <b>testing backend</b> that takes the place of the
+      network.
+    </p>
+    <label class="switch">
+      <input #reply type="checkbox" [checked]="answers()" (change)="setAnswers(reply.checked)" />
+      The test answers with <code>flush()</code>
+    </label>
+  </div>
+
+  <div stage>
+    <div class="demo">
+      @if (books(); as books) {
+        <p class="held">The testing backend holds: {{ held() }}</p>
+        <p>Books the service has: {{ books.titles().length }}</p>
+        <ul class="books">
+          @for (title of books.titles(); track title) {
+            <li>{{ title }}</li>
+          }
+        </ul>
+      } @else {
+        <ul class="plan">
+          <li>The service asks for <code>/api/books</code>.</li>
+          <li>The test waits half a second.</li>
+        </ul>
+      }
+    </div>
+    <p class="note stage-status" role="status">
+      @if (running()) {
+        Waiting…
+      }
+    </p>
+    <p class="note">
+      The real service, the real <code>HttpClient</code> and Angular’s real testing backend. The
+      test itself runs in a terminal, with <code>ng test</code>.
+    </p>
+  </div>
+
+  @if (result(); as result) {
+    <div class="answer">
+      <h2>
+        @if (result.guess === result.count) {
+          Right: {{ result.count }}.
+        } @else {
+          You said {{ result.guess }}. It is {{ result.count }}.
+        }
+      </h2>
+      @if (answers()) {
+        <p>
+          The test took the waiting request and gave it an answer. The service got it on the spot:
+          no network, no delay, and the books are exactly the ones the test chose.
+        </p>
+      } @else {
+        <p>
+          The request left the service and stopped at the testing backend. Nothing goes to a server,
+          and nothing answers until the test says what the answer is.
+        </p>
+        <p>Now turn the switch on and predict again.</p>
+      }
+    </div>
+  }
+</app-experiment>
+
+<section class="code" aria-labelledby="code-title">
+  <h2 id="code-title">The code behind it</h2>
+  <div class="pair">
+    <div>
+      <h3>The service</h3>
+      <app-code-sample [code]="serviceCode" mark="'/api/books'" />
+    </div>
+    <div>
+      <h3>Its test: an answer, and a failure</h3>
+      <app-code-sample [code]="spec" mark="provideHttpClientTesting()]" />
+    </div>
+  </div>
+  <div class="grid">
+    <div>
+      <h3>The last lines of the run</h3>
+      <app-code-sample [code]="output" mark="2 passed" />
+    </div>
+  </div>
+</section>
+
+<section class="depth">
+  <h2>In depth</h2>
+  <div class="columns">
+    <section>
+      <h3><code>expectOne()</code> is a check too</h3>
+      <p>
+        It finds the one request with that address, and fails when there is none or more than one. A
+        typo in the address is found here.
+      </p>
+    </section>
+
+    <section>
+      <h3><code>verify()</code> at the end</h3>
+      <p>
+        It fails the test when a request is still waiting, such as one you did not know the code
+        made.
+      </p>
+    </section>
+
+    <section>
+      <h3>The order of the providers</h3>
+      <p>
+        <code>provideHttpClientTesting()</code> comes after <code>provideHttpClient()</code>. The
+        other way round, the real backend wins and requests go to the network.
+      </p>
+    </section>
+
+    <section>
+      <h3>With <code>httpResource</code></h3>
+      <p>
+        A resource sends its request from an effect, so tick first. After
+        <code>flush()</code>, wait until the app is stable before reading the value.
+      </p>
+      <app-code-sample [code]="resourceSpec" mark="TestBed.tick();" />
+    </section>
+
+    <section>
+      <h3>When to fake the service instead</h3>
+      <p>
+        A test of a component does not care about requests. Give it a fake service with
+        <code>useValue</code>, and test the requests once, in the service’s own test.
+      </p>
+    </section>
+  </div>
+</section>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own project, make a service that loads a quote with <code>HttpClient</code> from
+      <code>/api/quote</code>, and test both the answer and a failure. No server is needed.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    <code>ng test</code> passes with no server running. Change the address in the service only, and
+    the tests fail.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="quotesCode" mark="'/api/quote'" />
+    <app-code-sample [code]="quotesTest" mark="provideHttpClientTesting()]" />
+  </ng-container>
+</app-build-it>
