@@ -162,7 +162,14 @@ export const FIRST_STEPS: Level = {
           title: 'Components that talk',
           question: 'How does a child tell its parent?',
           lessons: [
-            { slug: 'give-a-child-some-data', title: 'Give a child some data' },
+            {
+              slug: 'give-a-child-some-data',
+              title: 'Give a child some data',
+              load: () =>
+                import('../lessons/give-a-child-some-data/give-a-child-some-data').then(
+                  (m) => m.GiveAChildSomeData,
+                ),
+            },
             {
               slug: 'tell-the-parent-something-happened',
               title: 'Tell the parent something happened',

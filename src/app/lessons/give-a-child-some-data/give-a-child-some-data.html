@@ -1,0 +1,126 @@
+<app-experiment
+  question="The parent writes the card’s tag three times. How many of the three cards say “Rex”?"
+  [choices]="[1, 2, 3]"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p class="intro">
+      A component used inside another one is its <b>child</b>; the one that uses it is the
+      <b>parent</b>. A child can ask its parent for data: <code>input()</code> makes a field that
+      the parent can fill from the tag. It is a signal, so you read it with <code>name()</code>.
+      When the parent gives nothing, it holds <code>'a secret'</code>.
+    </p>
+    <app-code-sample [code]="cardCode" mark="input('a secret')" />
+    <app-code-sample [code]="petsCode" mark='[name]="dog()"' />
+    <p class="intro">
+      The first tag has square brackets, like <code>[disabled]</code>. The second has none.
+    </p>
+  </div>
+
+  <div stage>
+    <figure class="window">
+      <figcaption>What Angular draws</figcaption>
+      <div class="page" #page>
+        @if (predicted() === null) {
+          <p class="waiting">
+            <code>&lt;app-pets /&gt;</code> goes here. Run it to see its three cards.
+          </p>
+        } @else {
+          <app-pets />
+        }
+      </div>
+    </figure>
+  </div>
+
+  @if (shown(); as shown) {
+    <div class="answer rise">
+      <h2>
+        @if (predicted() === shown) {
+          Right: {{ shown }}.
+        } @else {
+          You said {{ predicted() }}. Only {{ shown }} does.
+        }
+      </h2>
+      <p>
+        With brackets the quotes hold code: <code>dog()</code> is read, and gives Rex. Without them
+        they hold plain text, so the second card gets the word “dog”. The third tag gives nothing,
+        so the card keeps <code>'a secret'</code>.
+      </p>
+      <p>Press “Rename the dog”: only the first card follows.</p>
+    </div>
+  }
+</app-experiment>
+
+<section class="code" aria-labelledby="code-title">
+  <h2 id="code-title">The code behind it</h2>
+  <p>
+    <code>input('a secret')</code> takes its type, text, from that first value.
+    <code>input.required&lt;string&gt;()</code> has no first value: every tag must give one, and you
+    name the type yourself. An input can be used in <code>computed()</code> like any signal.
+  </p>
+  <app-code-sample [code]="nameTagCode" mark="input.required<string>()" />
+</section>
+
+<section class="depth">
+  <h2>In depth</h2>
+  <div class="grid">
+    <section>
+      <h3>The child only reads</h3>
+      <p>
+        An input has no <code>set</code>. The value belongs to the parent: when the parent’s value
+        changes, the child gets the new one.
+      </p>
+    </section>
+    <section>
+      <h3>A required input that is missing</h3>
+      <p>
+        Write <code>&lt;app-name-tag /&gt;</code> with no name and the build stops:
+        <code>Required input 'name' from component NameTag must be specified.</code>
+      </p>
+    </section>
+    <section>
+      <h3>A misspelled name</h3>
+      <p>
+        <code>[nmae]="dog()"</code> stops the build. <code>nmae="Rex"</code>, without brackets, is
+        just an extra attribute to the browser: no error, and the card says “a secret”.
+      </p>
+    </section>
+    <section>
+      <h3>Without brackets it is always text</h3>
+      <p>
+        If an input expects a number, <code>stars="3"</code> gives it text and the build refuses.
+        Write <code>[stars]="3"</code>.
+      </p>
+    </section>
+  </div>
+</section>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your project, run <code>ng generate component greeting</code>. Give it an input
+      <code>name</code> that is “you” when nothing is given, and have it say hello. In
+      <code>app.html</code>, use it once with <code>name="Ana"</code> and once with no name.
+    </p>
+  </ng-container>
+  <ng-container done-when>The page says “Hello, Ana!” and, below it, “Hello, you!”.</ng-container>
+  <ng-container solution>
+    <div>
+      <h3>src/app/greeting/greeting.ts</h3>
+      <app-code-sample [code]="solutionChildClass" mark="input('you')" />
+    </div>
+    <div>
+      <h3>src/app/greeting/greeting.html</h3>
+      <app-code-sample [code]="solutionChildTemplate" />
+    </div>
+    <div>
+      <h3>src/app/app.ts</h3>
+      <app-code-sample [code]="solutionClass" mark="imports: [Greeting]," />
+    </div>
+    <div>
+      <h3>src/app/app.html</h3>
+      <app-code-sample [code]="solutionTemplate" />
+    </div>
+  </ng-container>
+</app-build-it>
