@@ -317,6 +317,12 @@ export const FIRST_STEPS: Level = {
     slug: 'first-steps-project',
     title: 'Final project',
     question: 'A reading list that needs all nine topics',
-    lessons: [],
+    lessons: [
+      {
+        slug: 'reading-list',
+        title: 'Reading list',
+        load: () => import('../lessons/reading-list/reading-list').then((m) => m.ReadingList),
+      },
+    ],
   },
 };

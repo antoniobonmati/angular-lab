@@ -1,0 +1,250 @@
+<app-project-app>
+  <p class="intro">
+    This is the app of step 9. One thing differs: your app reads <code>public/books.json</code>, and
+    here a practice server inside your browser sends the same four books, after a short wait.
+    Nothing is saved, so starting again forgets the books you added and marked.
+  </p>
+  @if (router()) {
+    <div class="controls" role="group" aria-label="Try the app">
+      <button type="button" class="btn" (click)="restart('books')">Start with books</button>
+      <button type="button" class="btn" (click)="restart('none')">Start with no books</button>
+      <button type="button" class="btn" (click)="restart('failing')">
+        Start with a failing server
+      </button>
+      <button type="button" class="btn" (click)="openWrongAddress()">Open a wrong address</button>
+    </div>
+    <p class="waiting">The failing server fails once. Press “Load again” in the app.</p>
+  } @else {
+    <p class="waiting">The app starts here. It needs JavaScript.</p>
+  }
+  @for (number of [start()]; track number) {
+    <app-demo-router [routes]="routes" [providers]="providers" />
+  }
+</app-project-app>
+
+<app-project-needs>
+  <ul>
+    <li>List the books, each with its title and author.</li>
+    <li>
+      Say “Loading…” while it waits, “No books yet.” when there are none, and that it could not load
+      them when it fails, with a way to try again.
+    </li>
+    <li>Give each book a page of its own, and say so when an address has no page.</li>
+    <li>Add a book with a form that asks for a title and an author.</li>
+    <li>Mark a book as read, and say how many you have read.</li>
+    <li>Keep the books and the read marks in one service, shown by small components.</li>
+  </ul>
+</app-project-needs>
+
+<app-project-step heading="Make the first components">
+  <ng-container task>
+    <p>
+      Make a new project with <code>ng new reading-list</code>, pressing Enter at every question.
+      Write a component <code>BookList</code> with a heading and three titles, and let
+      <code>App</code> show it. The new <code>app.html</code>, <code>app.css</code> and
+      <code>app.spec.ts</code> are not used any more: delete them.
+    </p>
+    <p>
+      Lessons that help:
+      <a routerLink="/learn/first-component/create-and-run-your-first-app"
+        >Create and run your first app</a
+      >
+      and
+      <a routerLink="/learn/first-component/a-component-inside-a-component"
+        >A component inside a component</a
+      >.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    <code>ng serve</code> shows “Reading list” and three titles, and the welcome page is gone.
+  </ng-container>
+  <app-solution-files solution [files]="solutions[0]" />
+</app-project-step>
+
+<app-project-step heading="List the books in the template">
+  <ng-container task>
+    <p>
+      Keep the books in an array in the class, each with a title and an author. Show them with
+      <code>&#64;for</code>, give an empty list its words with <code>&#64;empty</code>, and say how
+      many there are.
+    </p>
+    <p>
+      Lessons that help:
+      <a routerLink="/learn/templates/repeat-it-for-every-item">Repeat it for every item</a> and
+      <a routerLink="/learn/templates/show-a-value">Show a value</a>.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    The page says “3 books” and each title has its author. Add a fourth book to the array and save:
+    it is in the list, and the page says “4 books”.
+  </ng-container>
+  <app-solution-files solution [files]="solutions[1]" />
+</app-project-step>
+
+<app-project-step heading="Say what a book is">
+  <ng-container task>
+    <p>
+      Write an interface <code>Book</code> with an <code>id</code>, a <code>title</code> and an
+      <code>author</code>, and give the array that type. The <code>id</code> tells two books apart,
+      so <code>&#64;for</code> can track it.
+    </p>
+    <p>
+      Lesson that helps:
+      <a routerLink="/learn/typescript/describe-your-data">Describe your data</a>.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    Delete the author of one book and save: the terminal says
+    <code>Property 'author' is missing</code>. Put it back, and the page shows as before.
+  </ng-container>
+  <app-solution-files solution [files]="solutions[2]" />
+</app-project-step>
+
+<app-project-step heading="Add a book with one press">
+  <ng-container task>
+    <p>
+      Keep the books in a <code>signal()</code> and work out the count with <code>computed()</code>.
+      A button “Add Dune” adds a book: give <code>update()</code> a new array.
+    </p>
+    <p>
+      Lessons that help:
+      <a routerLink="/learn/first-signals/a-value-angular-can-watch">A value Angular can watch</a>,
+      <a routerLink="/learn/first-signals/a-value-made-from-other-values"
+        >A value made from other values</a
+      >
+      and
+      <a routerLink="/learn/first-signals/why-changing-the-array-did-nothing"
+        >Why changing the array did nothing</a
+      >.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    Press “Add Dune”: Dune is in the list and the page says “4 books”. Press it again: “5 books”.
+  </ng-container>
+  <app-solution-files solution [files]="solutions[3]" />
+</app-project-step>
+
+<app-project-step heading="Tick the books you have read">
+  <ng-container task>
+    <p>
+      Write a component <code>ReadBox</code>: a checkbox that gets the title and whether the book is
+      read with <code>input()</code>, and says it was ticked with <code>output()</code>. The list
+      keeps the ids of the books you have read, and shows how many there are.
+    </p>
+    <p>
+      Lessons that help:
+      <a routerLink="/learn/components-that-talk/give-a-child-some-data">Give a child some data</a>
+      and
+      <a routerLink="/learn/components-that-talk/tell-the-parent-something-happened"
+        >Tell the parent something happened</a
+      >.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    Tick “I have read Emma”: the page says “You have read 1 of 3.” Untick it: “0 of 3”.
+  </ng-container>
+  <app-solution-files solution [files]="solutions[4]" />
+</app-project-step>
+
+<app-project-step heading="Move the books into a service">
+  <ng-container task>
+    <p>
+      Move the books and the read ids into a service, <code>Library</code>. Move the line that
+      counts into a component of its own, <code>ReadCount</code>. It gets no inputs: it asks the
+      same service with <code>inject()</code>.
+    </p>
+    <p>
+      Lessons that help:
+      <a routerLink="/learn/first-service/move-the-data-into-a-service"
+        >Move the data into a service</a
+      >
+      and
+      <a routerLink="/learn/first-service/two-components-one-service">Two components, one service</a
+      >.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    Tick Emma: the count says “1 of 3”. Press “Add Dune”: it says “1 of 4”.
+  </ng-container>
+  <app-solution-files solution [files]="solutions[5]" />
+</app-project-step>
+
+<app-project-step heading="Give each book a page">
+  <ng-container task>
+    <p>
+      Add three routes: the list, <code>books/:id</code> for one book, and <code>**</code> for every
+      other address. <code>App</code> now holds only the <code>&lt;router-outlet /&gt;</code>. Each
+      title in the list is a link, and the checkbox moves to the book’s page.
+    </p>
+    <p>
+      Lessons that help:
+      <a routerLink="/learn/first-pages/two-pages-no-reload">Two pages, no reload</a>,
+      <a routerLink="/learn/first-pages/read-an-id-from-the-url">Read an id from the URL</a>
+      and
+      <a routerLink="/learn/first-pages/a-page-for-wrong-addresses">A page for wrong addresses</a>.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    Press Emma: the address ends in <code>/books/3</code>. Tick the box and press “All books”: Emma
+    says “(read)”. Type <code>/books/99</code> after your site’s address: “There is no such book.”
+    Type <code>/shelves</code>: “Page not found”. Typing an address loads the app again, so your
+    ticks are gone.
+  </ng-container>
+  <app-solution-files solution [files]="solutions[6]" />
+</app-project-step>
+
+<app-project-step heading="Add a book with a form">
+  <ng-container task>
+    <p>
+      Replace the “Add Dune” button with a component <code>AddBook</code>: a Signal Form where the
+      title and the author are required. Sending it adds the book to <code>Library</code>, then
+      <code>reset()</code> empties the boxes and forgets that they were touched, so no message
+      shows.
+    </p>
+    <p>
+      Lessons that help:
+      <a routerLink="/learn/first-form/connect-a-text-field">Connect a text field</a>,
+      <a routerLink="/learn/first-form/say-what-is-wrong">Say what is wrong</a>
+      and
+      <a routerLink="/learn/first-form/send-the-form">Send the form</a>.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    Press “Add the book” with both boxes empty: two messages appear and the cursor is in Title. Type
+    a title and an author and press Enter: the book is in the list and the boxes are empty.
+  </ng-container>
+  <app-solution-files solution [files]="solutions[7]" />
+</app-project-step>
+
+<app-project-step heading="Load the books from a file">
+  <ng-container task>
+    <p>
+      Put the books in <code>public/books.json</code> and let <code>Library</code> load them with
+      <code>httpResource</code>. The books you add stay in a signal of their own. Give the page
+      words for loading, for no books and for a failure, and a “Load again” button. Show the list
+      and the form once the file has arrived. A book’s page says “Loading…” too, so it does not say
+      that there is no such book while the books are on their way.
+    </p>
+    <p>
+      Lessons that help:
+      <a routerLink="/learn/first-data/load-a-list">Load a list</a> and
+      <a routerLink="/learn/first-data/loading-empty-and-failed">Loading, empty and failed</a>.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    The four books of the file are listed. With <code>[]</code> in <code>books.json</code> the page
+    says “No books yet.” With <code>'nobooks.json'</code> as the address in
+    <code>library.ts</code> it says “Could not load the books.” To see “Loading…”, pick a slow
+    network in your browser’s developer tools and reload.
+  </ng-container>
+  <app-solution-files solution [files]="solutions[8]" />
+</app-project-step>
+
+<app-project-ideas>
+  <ul>
+    <li>Add a button on a book’s page that removes the book and goes back to the list.</li>
+    <li>Show only the books you have not read, with a checkbox above the list.</li>
+    <li>List the books by title, with a <code>computed()</code>.</li>
+    <li>Refuse a title that is only spaces, and say why.</li>
+  </ul>
+</app-project-ideas>

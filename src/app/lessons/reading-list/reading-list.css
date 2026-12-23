@@ -1,0 +1,25 @@
+.intro {
+  max-width: 42rem;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.controls button {
+  border-color: var(--control);
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.waiting {
+  margin-top: 16px;
+  color: var(--soft);
+}
+
+app-demo-router {
+  margin-top: 16px;
+}
