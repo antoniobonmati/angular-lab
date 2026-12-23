@@ -9,6 +9,7 @@ import { Progress } from '../progress';
   imports: [NgComponentOutlet, RouterLink, RouterLinkActive],
   templateUrl: './lesson-page.html',
   styleUrl: './lesson-page.css',
+  host: { '[class.project]': 'current()?.isProject' },
 })
 export class LessonPage {
   protected readonly progress = inject(Progress);

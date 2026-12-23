@@ -52,6 +52,64 @@ for (const level of LEVELS) {
   });
 }
 
+// A final project that is written, for each level that has one.
+for (const level of LEVELS) {
+  const { slug, lessons } = level.finalProject;
+  for (const project of lessons.filter((lesson) => lesson.load)) {
+    const url = `/learn/${slug}/${project.slug}`;
+
+    test(`${level.title} links its final project, and the page runs it`, async ({ page }) => {
+      const errors: string[] = [];
+      page.on('console', (message) => {
+        if (message.type() === 'error' || message.type() === 'warning') errors.push(message.text());
+      });
+      page.on('pageerror', (error) => errors.push(error.message));
+      await page.goto(`/learn/${level.slug}`, { waitUntil: 'networkidle' });
+      const topics = page.getByRole('region', { name: 'Topics' });
+      await expect(topics.getByText('Ready to build')).toBeVisible();
+      await topics.getByRole('link', { name: level.finalProject.title }).press('Enter');
+
+      await expect(page).toHaveURL(url);
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(project.title);
+      await expect(page).toHaveTitle(`${project.title} · Angular Lab`);
+      await expect(page.getByRole('navigation', { name: /^Lessons in/ })).toHaveCount(0);
+      await expect(page.getByRole('heading', { name: 'What it must do' })).toBeVisible();
+      const app = page.getByRole('region', { name: 'The finished app' });
+      expect((await app.boundingBox())!.width).toBeGreaterThan(page.viewportSize()!.width * 0.85);
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        ),
+      ).toBeLessThanOrEqual(0);
+      expect(errors).toEqual([]);
+    });
+
+    test.describe('without JavaScript', () => {
+      test.use({ javaScriptEnabled: false });
+
+      test(`the ${level.slug} project opens its solutions`, async ({ page }) => {
+        const response = await page.goto(url);
+        expect(response?.status()).toBe(200);
+        const solution = page.locator('app-project-step details').first();
+
+        await expect(solution).not.toHaveAttribute('open');
+        await solution.locator('summary').click();
+        await expect(solution).toHaveAttribute('open');
+      });
+    });
+  }
+}
+
+test('an address that is no final project is not found', async ({ page }) => {
+  const [level] = LEVELS;
+  const response = await page.goto(`/learn/${level.finalProject.slug}/no-such-project`, {
+    waitUntil: 'networkidle',
+  });
+
+  expect(response?.status()).toBe(404);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Page not found');
+});
+
 test('theme persists after reload with no wrong-theme first paint', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'light' });
   await page.goto('/');

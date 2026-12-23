@@ -1,5 +1,5 @@
 import { RenderMode, ServerRoute } from '@angular/ssr';
-import { LEVELS } from './curriculum';
+import { LEVELS, topicsWithProject } from './curriculum';
 
 export const serverRoutes: ServerRoute[] = [
   {
@@ -10,15 +10,13 @@ export const serverRoutes: ServerRoute[] = [
   {
     path: 'learn/:topic/:lesson',
     renderMode: RenderMode.Prerender,
-    // One page for each written lesson.
+    // One page for each written lesson and final project.
     getPrerenderParams: async () =>
-      LEVELS.flatMap((level) => level.groups)
-        .flatMap((group) => group.topics)
-        .flatMap((topic) =>
-          topic.lessons
-            .filter((lesson) => lesson.load)
-            .map((lesson) => ({ topic: topic.slug, lesson: lesson.slug })),
-        ),
+      LEVELS.flatMap(topicsWithProject).flatMap((topic) =>
+        topic.lessons
+          .filter((lesson) => lesson.load)
+          .map((lesson) => ({ topic: topic.slug, lesson: lesson.slug })),
+      ),
   },
   {
     path: '**',

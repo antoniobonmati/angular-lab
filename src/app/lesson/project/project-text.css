@@ -1,0 +1,27 @@
+/*
+ * The written sections of a final project. Not encapsulated, so that the lists a project projects
+ * into them are styled too; every rule starts with one of these elements.
+ */
+app-project-needs,
+app-project-step,
+app-project-ideas {
+  display: block;
+  margin-top: 48px;
+}
+
+:is(app-project-needs, app-project-step, app-project-ideas) h2 {
+  font-size: 1.7rem;
+  line-height: 1.3;
+}
+
+:is(app-project-needs, app-project-step, app-project-ideas) :is(ul, ol) {
+  display: grid;
+  gap: 8px;
+  max-width: 42rem;
+  margin: 12px 0 0;
+  padding-left: 1.4em;
+}
+
+:is(app-project-needs, app-project-step, app-project-ideas) ul {
+  list-style: disc;
+}

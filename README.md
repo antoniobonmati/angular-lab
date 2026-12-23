@@ -14,7 +14,9 @@ There are three levels, each with nine topics and its own final project:
 Lessons become available as they are written: a lesson with `load` in the curriculum is
 prerendered and linked; every other lesson says "Coming soon" and is never a link. A lesson counts
 as done after its first run; that is remembered in the browser's `localStorage`, and lessons still
-work without it.
+work without it. Once a lesson is done, the home page says how many are and links the next one, each
+level with a done lesson shows a bar, and a topic opens at its first lesson not done. Somebody new
+sees none of that.
 
 ## Setup
 
@@ -57,19 +59,25 @@ src/
     curriculum.ts        the only list of levels, topics and lessons
     curriculum/          one file per level: first-steps, consolidation, deep-knowledge
     progress.ts          done lessons, saved in this browser
+    syllabus-progress.ts how many are done and which lesson comes next
     theme.ts             device theme, until the visitor chooses
     demo-api/            answers requests under /api/ in the browser
-    home/                opening question and the three levels
+    home/                opening question, the visitor's progress and the three levels
     level/               level page and its topic tree
     lesson/              lesson page and the pieces lessons are built from
-      lesson-page        link to the level, heading, lesson body, lessons of the topic
+      lesson-page        link to the level, heading, lesson or project body; lessons of the topic
       lesson.css         the look every lesson shares, listed in its styleUrls
       experiment         predict, run, answer
       injector-tree      lines between boxes, and traced lookups
       code-sample        code with one piece marked
       build-it           "Now build it": the task, and the solution in a <details>
       demo-router/       a real Router in a second small app inside the page
-    lessons/             one folder for each written lesson
+      project/           the pieces a final project is built from
+        project-app      "The finished app": the running app, across the page
+        project-needs    "What it must do"
+        project-step     a numbered step, "You are done when…" and a hidden solution
+        project-ideas    "Ideas to go further"
+    lessons/             one folder for each written lesson and final project
     not-found-page.ts
 e2e/                     browser tests and the static server they run against; a level's
                          lessons are tested in e2e/<level-slug>/
@@ -158,3 +166,44 @@ While prerendering there is no delay, so the build never waits.
 
 5. Keep the solution in real files, and test that it does what `done-when` says and that the lesson
    shows the same code. `how-many-instances/build-it.spec.ts` is the example.
+
+## Adding a final project
+
+A level's final project is a page at `/learn/<project-topic>/<project-slug>`. It is not a lesson: it
+is in no count and never calls `Progress`.
+
+1. Write its component in `src/app/lessons/<project-slug>/`, from the pieces in
+   `src/app/lesson/project/`, in this order. It takes no inputs and lists no shared sheet.
+
+   ```html
+   <app-project-app>
+     <app-reading-list />
+   </app-project-app>
+
+   <app-project-needs>
+     <ul>
+       <li>A list of books, with loading, empty and failed states</li>
+     </ul>
+   </app-project-needs>
+
+   <app-project-step heading="Show the books">
+     <p task>…what to build…</p>
+     <ng-container done-when>…what they see with their own eyes…</ng-container>
+     <app-code-sample solution [code]="showTheBooks" />
+   </app-project-step>
+
+   <app-project-ideas>
+     <ul>
+       <li>Sort the books by title</li>
+     </ul>
+   </app-project-ideas>
+   ```
+
+   Six to nine steps, one or more for each topic of the level; they number themselves. The finished
+   app's headings start at `h3`. If it has pages of its own, run it in `demo-router/`, so the
+   visitor's address never changes.
+
+2. Add its one entry, with `load`, to `finalProject.lessons` in the level's file. That prerenders
+   the page and turns the level's Final project card into a link.
+3. Keep each solution in real files, prove that it works in a new Angular project without a server,
+   and test that the page shows the same code.

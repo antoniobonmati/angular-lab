@@ -44,14 +44,21 @@ export function findLevel(slug: string): Level | undefined {
   return LEVELS.find((level) => level.slug === slug);
 }
 
-/** The lesson at /learn/:topic/:lesson, if it is written. */
+/** Every topic whose entries have an address: the syllabus, then the final project. */
+export const topicsWithProject = (level: Level): readonly Topic[] => [
+  ...level.groups.flatMap((group) => group.topics),
+  level.finalProject,
+];
+
+/** The lesson or final project at /learn/:topic/:lesson, if it is written. */
 export function findLesson(topicSlug: string, lessonSlug: string) {
   for (const level of LEVELS) {
-    const topic = level.groups.flatMap((group) => group.topics).find((t) => t.slug === topicSlug);
+    const topic = topicsWithProject(level).find((t) => t.slug === topicSlug);
     const index = topic?.lessons.findIndex((lesson) => lesson.slug === lessonSlug) ?? -1;
     const lesson = topic?.lessons[index];
     if (topic && lesson?.load) {
-      return { level, topic, lesson, number: index + 1, load: lesson.load };
+      const isProject = topic === level.finalProject;
+      return { level, topic, lesson, number: index + 1, load: lesson.load, isProject };
     }
   }
   return undefined;
