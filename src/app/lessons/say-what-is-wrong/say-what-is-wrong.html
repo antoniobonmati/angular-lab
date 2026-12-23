@@ -1,0 +1,135 @@
+<app-experiment
+  question="The box is empty and has one rule: it is required. Nobody has touched it. How many errors does the field have?"
+  [choices]="[0, 1]"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p class="intro">
+      A <b>rule</b> says what a good answer is. You give <code>form()</code> a second argument: a
+      function that lists the rules. In it, <code>path.name</code> stands for the name field, and
+      <code>required</code> means it may not be empty. A broken rule gives the field an
+      <b>error</b>, with your message.
+    </p>
+    <app-code-sample
+      [code]="fieldCode"
+      mark="required(path.name, { message: 'Enter your name.' })"
+    />
+  </div>
+
+  <div stage>
+    <figure class="window">
+      <figcaption>What Angular draws</figcaption>
+      <div class="page">
+        @if (running()) {
+          <app-name-field />
+        } @else {
+          <p class="waiting">
+            The form goes here. Run it: the demo draws it, touches nothing, and asks the field for
+            its errors.
+          </p>
+        }
+      </div>
+    </figure>
+    @if (field(); as field) {
+      <p class="note count">Errors on the field: {{ field.signup.name().errors().length }}</p>
+    }
+  </div>
+
+  @if (result(); as result) {
+    <div class="answer rise">
+      <h2>
+        @if (result.guess === result.count) {
+          Right: {{ result.count }}.
+        } @else {
+          You said {{ result.guess }}. It has {{ result.count }}.
+        }
+      </h2>
+      <p>
+        The rule is checked straight away: an empty box is wrong before anybody touches it. You see
+        no message because the template also asks <code>touched()</code>: has the visitor left the
+        box?
+      </p>
+      <p>Click in the box, then press Tab: the message appears. Type a letter: it goes.</p>
+    </div>
+  }
+</app-experiment>
+
+<section class="code" aria-labelledby="code-title">
+  <h2 id="code-title">The code behind it</h2>
+  <p>
+    Having an error and showing it are two things. The field’s <code>errors()</code> is a list, and
+    each error has your <code>message</code>. You choose when to show it: here, once the box was
+    left. <code>aria-invalid</code> and <code>aria-describedby</code> tell a screen reader that the
+    box is wrong and which text says why.
+  </p>
+  <div class="grid">
+    <div>
+      <h3>The rule</h3>
+      <app-code-sample [code]="ruleCode" mark="required" />
+    </div>
+    <div>
+      <h3>When to show the message</h3>
+      <app-code-sample [code]="showCode" mark="touched()" />
+    </div>
+  </div>
+</section>
+
+<section class="depth">
+  <h2>In depth</h2>
+  <div class="grid">
+    <section>
+      <h3>List the rules once, check them often</h3>
+      <p>
+        The function that lists the rules runs once, when the form is made. The rules themselves are
+        checked again each time the value changes.
+      </p>
+    </section>
+    <section>
+      <h3>The box is marked required</h3>
+      <p>
+        <code>required()</code> also puts the <code>required</code> attribute on your input, so a
+        screen reader can say that an answer is needed.
+      </p>
+    </section>
+    <section>
+      <h3>One field or the whole form</h3>
+      <p>
+        <code>signup.name().valid()</code> asks about one field. <code>signup().valid()</code> asks
+        about the form: it is valid only when every field in it is.
+      </p>
+    </section>
+    <section>
+      <h3>Other rules</h3>
+      <p>
+        <code>minLength</code>, <code>maxLength</code>, <code>min</code>, <code>max</code> and
+        <code>email</code> come from the same place, and each takes its own message.
+      </p>
+    </section>
+  </div>
+</section>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your project, make a box for a book’s title that is required. When the visitor leaves it
+      empty, show “Enter a title.” under it, linked to the box.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    Click in the box and press Tab: “Enter a title.” appears under it. Type a letter: it goes away.
+  </ng-container>
+  <ng-container solution>
+    <div>
+      <h3>src/app/app.ts</h3>
+      <app-code-sample
+        [code]="solutionClass"
+        mark="required(path.title, { message: 'Enter a title.' })"
+      />
+    </div>
+    <div>
+      <h3>src/app/app.html</h3>
+      <app-code-sample [code]="solutionTemplate" mark="[attr.aria-describedby]" />
+    </div>
+  </ng-container>
+</app-build-it>

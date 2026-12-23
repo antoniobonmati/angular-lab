@@ -266,7 +266,14 @@ export const FIRST_STEPS: Level = {
                   (m) => m.ConnectATextField,
                 ),
             },
-            { slug: 'say-what-is-wrong', title: 'Say what is wrong' },
+            {
+              slug: 'say-what-is-wrong',
+              title: 'Say what is wrong',
+              load: () =>
+                import('../lessons/say-what-is-wrong/say-what-is-wrong').then(
+                  (m) => m.SayWhatIsWrong,
+                ),
+            },
             { slug: 'send-the-form', title: 'Send the form' },
           ],
         },
