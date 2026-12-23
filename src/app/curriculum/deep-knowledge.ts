@@ -167,7 +167,11 @@ export const DEEP_KNOWLEDGE: Level = {
                   (m) => m.SameComponentNewParameter,
                 ),
             },
-            { slug: 'lazy-routes', title: 'Load a route only when needed' },
+            {
+              slug: 'lazy-routes',
+              title: 'Load a route only when needed',
+              load: () => import('../lessons/lazy-routes/lazy-routes').then((m) => m.LazyRoutes),
+            },
             { slug: 'guard-a-visit', title: 'Stop or redirect a visit' },
             { slug: 'animate-between-pages', title: 'Animate between pages' },
           ],

@@ -1,0 +1,88 @@
+<app-experiment
+  question="How many times does the router call a loadComponent function?"
+  [choices]="[1, 2, 3]"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p class="intro">
+      Reports and Settings are loaded with <b>loadComponent</b>. The demo starts on Home, goes to
+      <b>Reports</b>, back Home, and to <b>Reports</b> again. It never opens Settings.
+    </p>
+    <label class="switch blue">
+      <input #all type="checkbox" [checked]="preload()" (change)="setPreload(all.checked)" />
+      Add withPreloading(PreloadAllModules)
+    </label>
+  </div>
+
+  <div stage>
+    @if (!running()) {
+      <ul class="plan">
+        <li>Home</li>
+        <li>Reports</li>
+        <li>Home</li>
+        <li>Reports</li>
+      </ul>
+    }
+    <div #stage></div>
+    <p class="note centered">
+      A real Router of its own. Its addresses stay in the demo: your address bar does not change.
+    </p>
+  </div>
+
+  @if (result(); as result) {
+    <div class="answer rise">
+      <h2>
+        @if (result.guess === result.count) {
+          Right: {{ result.count }}.
+        } @else {
+          You said {{ result.guess }}. A loader ran {{ result.count }}
+          {{ result.count === 1 ? 'time' : 'times' }}.
+        }
+      </h2>
+      @if (result.preload) {
+        <p>
+          Once for each lazy page. The preloader started as soon as Home was shown, so it also
+          fetched Settings, which nobody opened.
+        </p>
+      } @else {
+        <p>
+          Once, on the first visit to Reports. The router keeps the component on the route, so the
+          second visit calls nothing.
+        </p>
+        <p>Settings has not been fetched. Press it and watch the list.</p>
+      }
+    </div>
+  }
+</app-experiment>
+
+<section class="code" aria-labelledby="code-title">
+  <h2 id="code-title">The code behind it</h2>
+  <div class="pair">
+    <app-code-sample [code]="routesCode" mark="import('./reports-page')" />
+    <app-code-sample [code]="providersCode()" [mark]="providersMark()" />
+  </div>
+</section>
+
+<app-in-depth />
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own project, add a <code>help</code> page whose code is not part of the first
+      download. Put the component in its own file, as the default export.
+    </p>
+    <ol>
+      <li>Add its route with <code>loadComponent</code>.</li>
+      <li>Open the browser’s Network tab, then go to Help, away, and to Help again.</li>
+    </ol>
+  </ng-container>
+  <ng-container done-when>
+    A new JavaScript file appears in the Network tab the first time you open Help, and none the
+    second time.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="helpPageCode" />
+    <app-code-sample [code]="helpRoutesCode" [mark]="solutionLine" />
+  </ng-container>
+</app-build-it>
