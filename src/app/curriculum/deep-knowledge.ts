@@ -99,7 +99,12 @@ export const DEEP_KNOWLEDGE: Level = {
                   (m) => m.RulesAcrossFields,
                 ),
             },
-            { slug: 'ask-the-server', title: 'Ask the server if a name is free' },
+            {
+              slug: 'ask-the-server',
+              title: 'Ask the server if a name is free',
+              load: () =>
+                import('../lessons/ask-the-server/ask-the-server').then((m) => m.AskTheServer),
+            },
             { slug: 'lists-of-fields', title: 'Lists of fields' },
             { slug: 'your-own-control', title: 'Build your own control' },
           ],
