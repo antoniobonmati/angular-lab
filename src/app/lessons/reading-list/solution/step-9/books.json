@@ -1,0 +1,6 @@
+[
+  { "id": 1, "title": "Frankenstein", "author": "Mary Shelley" },
+  { "id": 2, "title": "Dracula", "author": "Bram Stoker" },
+  { "id": 3, "title": "Emma", "author": "Jane Austen" },
+  { "id": 4, "title": "The Time Machine", "author": "H. G. Wells" }
+]
