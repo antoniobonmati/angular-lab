@@ -1,0 +1,36 @@
+.path {
+  font-size: 1rem;
+}
+
+.files,
+.addresses {
+  margin-top: 8px;
+  overflow-wrap: anywhere;
+}
+
+.files li {
+  padding: 2px 10px;
+  border-left: 4px solid var(--line);
+  font-size: 0.85rem;
+}
+
+.files + .path {
+  margin-top: 16px;
+}
+
+.addresses li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  padding: 6px 0;
+  border-bottom: 2px solid var(--line);
+}
+
+.addresses b {
+  margin-left: auto;
+  color: var(--three);
+}
+
+.addresses .failed b {
+  color: var(--two);
+}

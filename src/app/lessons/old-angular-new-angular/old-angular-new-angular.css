@@ -1,0 +1,9 @@
+.demo {
+  min-height: 12rem;
+}
+
+.demo ul {
+  margin: 8px 0 12px;
+  padding-left: 20px;
+  list-style: disc;
+}

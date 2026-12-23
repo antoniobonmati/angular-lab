@@ -1,0 +1,56 @@
+.path {
+  font-size: 1rem;
+}
+
+.files {
+  display: grid;
+  gap: 8px;
+  margin-top: 8px;
+  overflow-wrap: anywhere;
+}
+
+.files > li {
+  padding: 6px 10px;
+  border: 2px solid var(--line);
+  border-radius: 10px;
+  font-size: 0.85rem;
+}
+
+.files > li > code {
+  margin-right: 12px;
+  font-weight: 700;
+}
+
+.files ul {
+  color: var(--soft);
+}
+
+.files ul li {
+  padding-left: 16px;
+}
+
+.files > li.broken {
+  border-color: var(--two);
+}
+
+.files > li.gone {
+  border-style: dashed;
+}
+
+.files > li.gone > code {
+  text-decoration: line-through;
+}
+
+.files span {
+  font-weight: 700;
+}
+
+.files li.against span {
+  margin-left: 8px;
+}
+
+.files > li > span,
+.files li.against,
+.files li.against span {
+  color: var(--two);
+}

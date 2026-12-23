@@ -1,0 +1,170 @@
+<app-experiment
+  question="The shop will sell without a cart page, so you delete the folder cart/. How many files outside it stop compiling?"
+  [choices]="[1, 2, 4]"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p class="intro">
+      The cart was written first. Since then the catalogue, the orders and the header each took what
+      they needed <b>straight from <code>cart/</code></b
+      >.
+    </p>
+    <label class="switch">
+      <input #rule type="checkbox" [checked]="ruled()" (change)="setRuled(rule.checked)" />
+      Move what others use into shared/
+    </label>
+  </div>
+
+  <div stage>
+    <h2 class="path">src/app/</h2>
+    <ul class="files">
+      @for (file of files(); track file.path) {
+        <li
+          [class.broken]="result() && broken().includes(file.path)"
+          [class.gone]="result() && file.path.startsWith('cart/')"
+        >
+          <code>{{ file.path }}</code>
+          @if (result() && broken().includes(file.path)) {
+            <span>will not compile</span>
+          } @else if (result() && file.path.startsWith('cart/')) {
+            <span>deleted</span>
+          }
+          <ul>
+            @for (path of file.imports; track path) {
+              <li [class.against]="result() && breaks(file.path, path)">
+                imports <code>{{ path }}</code>
+                @if (result() && breaks(file.path, path)) {
+                  <span>breaks the rule</span>
+                }
+              </li>
+            }
+          </ul>
+        </li>
+      }
+    </ul>
+    <p class="note">
+      A page cannot delete folders. These are the import lines of a small project, and the answer is
+      worked out from them. The real build of the same project is below.
+    </p>
+  </div>
+
+  @if (result(); as result) {
+    <div class="answer">
+      <h2>
+        @if (result.guess === result.count) {
+          Right: {{ result.count }}.
+        } @else {
+          You said {{ result.guess }}. It is {{ result.count }}.
+        }
+      </h2>
+      @if (ruled()) {
+        <p>
+          Only <code>app.routes.ts</code>, which names every page, has a line to remove. No feature
+          and nothing in <code>shared/</code> knew about <code>cart/</code>.
+        </p>
+      } @else {
+        <p>
+          The routes were expected. The other three reach into <code>cart/</code>, so the folder
+          cannot go, and a change inside it can break the catalogue, the orders and the header.
+        </p>
+        <p>Now turn the switch on and predict again.</p>
+      }
+    </div>
+  }
+</app-experiment>
+
+<section class="code" aria-labelledby="code-title">
+  <h2 id="code-title">The code behind it</h2>
+  <div class="pair">
+    <div>
+      <h3>The problem: everybody imports from cart/</h3>
+      <app-code-sample [code]="tangledBuild" mark="shared/header/header.ts" />
+    </div>
+    <div>
+      <h3>The fix: arrows point one way</h3>
+      <app-code-sample [code]="ruledBuild" mark="app.routes.ts" />
+    </div>
+  </div>
+  <div class="grid">
+    <div>
+      <h3>The lines that decide it</h3>
+      <app-code-sample [code]="importsCode" mark="'../../cart/cart-store'" />
+    </div>
+    <div>
+      <h3>Let the linter hold the line</h3>
+      <app-code-sample [code]="ruleCode" mark="no-restricted-imports" />
+      <app-code-sample [code]="lintOutput" mark="shared/ must not import a feature" />
+    </div>
+  </div>
+</section>
+
+<section class="depth">
+  <h2>In depth</h2>
+  <div class="columns">
+    <section>
+      <h3>One rule, three lines</h3>
+      <p>
+        The app’s own files (<code>app.routes.ts</code>, <code>app.ts</code>) may import anything. A
+        feature imports itself and <code>shared/</code>. <code>shared/</code> imports only
+        <code>shared/</code>. It is a team’s choice; Angular compiles the tangled project just as
+        happily.
+      </p>
+    </section>
+
+    <section>
+      <h3>When two features need one thing</h3>
+      <p>
+        Move it down into <code>shared/</code>, where both may reach it. The price of that: the more
+        lands there, the more a change in <code>shared/</code> can break. Move what two features
+        really use, not what one might.
+      </p>
+    </section>
+
+    <section>
+      <h3>Without moving anything</h3>
+      <p>
+        A feature can also announce what happened with an <code>output()</code>, and let the file
+        that uses both features connect them. That keeps the cart’s store in <code>cart/</code>, at
+        the cost of more wiring.
+      </p>
+    </section>
+
+    <section>
+      <h3>When you can skip the rule</h3>
+      <p>
+        With one or two features and one person, a reach across folders is easy to see and cheap to
+        undo. The rule pays off when you no longer remember who imports what.
+      </p>
+    </section>
+
+    <section>
+      <h3>A rule nobody checks fades</h3>
+      <p>
+        <code>no-restricted-imports</code> comes with ESLint. It reads the text of the import, so
+        write one block for <code>shared/</code> and one for each feature, naming the folders it
+        must not reach.
+      </p>
+    </section>
+  </div>
+</section>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own project, make a list of books in <code>catalogue/</code> with an Add button, and a
+      cart page in <code>cart/</code> that shows how many books are in the cart. Arrange them so
+      that the cart page can go without touching the catalogue.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    Rename the folder <code>cart</code> and run <code>ng build</code>: every error is in
+    <code>app.routes.ts</code>. Then give the folder its name back.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="storeCode" />
+    <app-code-sample [code]="listCode" mark="'../shared/cart-store'" />
+    <app-code-sample [code]="pageCode" mark="'../shared/cart-store'" />
+    <app-code-sample [code]="routesCode" />
+  </ng-container>
+</app-build-it>

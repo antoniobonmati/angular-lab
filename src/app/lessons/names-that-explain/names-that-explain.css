@@ -1,0 +1,26 @@
+.path {
+  font-size: 1rem;
+}
+
+.files {
+  margin-top: 8px;
+  overflow-wrap: anywhere;
+}
+
+.files li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 12px;
+  padding: 4px 10px;
+  border-left: 4px solid var(--line);
+}
+
+.files li.found {
+  border-left-color: var(--one);
+  font-weight: 700;
+}
+
+.files span {
+  color: var(--one);
+}

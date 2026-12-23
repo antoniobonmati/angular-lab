@@ -297,13 +297,62 @@ export const CONSOLIDATION: Level = {
           title: 'Best practices',
           question: 'Where does this file go?',
           lessons: [
-            { slug: 'where-does-this-file-go', title: 'Where does this file go?' },
-            { slug: 'names-that-explain', title: 'Names that explain themselves' },
-            { slug: 'what-may-import-what', title: 'What may import what?' },
-            { slug: 'old-angular-new-angular', title: 'Old Angular, new Angular' },
-            { slug: 'let-the-tools-catch-it', title: 'Let the tools catch it' },
-            { slug: 'read-the-error-find-the-cause', title: 'Read the error, find the cause' },
-            { slug: 'from-your-computer-to-the-web', title: 'From your computer to the web' },
+            {
+              slug: 'where-does-this-file-go',
+              title: 'Where does this file go?',
+              load: () =>
+                import('../lessons/where-does-this-file-go/where-does-this-file-go').then(
+                  (m) => m.WhereDoesThisFileGo,
+                ),
+            },
+            {
+              slug: 'names-that-explain',
+              title: 'Names that explain themselves',
+              load: () =>
+                import('../lessons/names-that-explain/names-that-explain').then(
+                  (m) => m.NamesThatExplain,
+                ),
+            },
+            {
+              slug: 'what-may-import-what',
+              title: 'What may import what?',
+              load: () =>
+                import('../lessons/what-may-import-what/what-may-import-what').then(
+                  (m) => m.WhatMayImportWhat,
+                ),
+            },
+            {
+              slug: 'old-angular-new-angular',
+              title: 'Old Angular, new Angular',
+              load: () =>
+                import('../lessons/old-angular-new-angular/old-angular-new-angular').then(
+                  (m) => m.OldAngularNewAngular,
+                ),
+            },
+            {
+              slug: 'let-the-tools-catch-it',
+              title: 'Let the tools catch it',
+              load: () =>
+                import('../lessons/let-the-tools-catch-it/let-the-tools-catch-it').then(
+                  (m) => m.LetTheToolsCatchIt,
+                ),
+            },
+            {
+              slug: 'read-the-error-find-the-cause',
+              title: 'Read the error, find the cause',
+              load: () =>
+                import('../lessons/read-the-error-find-the-cause/read-the-error-find-the-cause').then(
+                  (m) => m.ReadTheErrorFindTheCause,
+                ),
+            },
+            {
+              slug: 'from-your-computer-to-the-web',
+              title: 'From your computer to the web',
+              load: () =>
+                import('../lessons/from-your-computer-to-the-web/from-your-computer-to-the-web').then(
+                  (m) => m.FromYourComputerToTheWeb,
+                ),
+            },
           ],
         },
       ],

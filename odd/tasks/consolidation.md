@@ -56,7 +56,7 @@ The visitor finished First steps, or can already build a page, a form and a list
 - [x] C5 RxJS you need (4): streams, common operators, the four ways to flatten, ending a subscription.
 - [x] C6 Interfaces for everyone (3): keyboard, every screen size, enter and leave animations.
 - [x] C7 First tests (4): a component, a service, a fake server, one journey.
-- [ ] C8 Best practices (7): folders, names, imports between features, old and new Angular, tools, errors, deploy.
+- [x] C8 Best practices (7): folders, names, imports between features, old and new Angular, tools, errors, deploy.
 - [x] C9 Working with a server (4). Written after the rest because it uses the demo API built by Deep knowledge (D1).
 - [ ] C10 Final project: Team task board (S31, S32). Scope approved by the owner.
 
