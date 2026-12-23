@@ -247,7 +247,14 @@ export const CONSOLIDATION: Level = {
                   (m) => m.OneLayoutEveryScreen,
                 ),
             },
-            { slug: 'animate-what-enters-and-leaves', title: 'Animate what enters and leaves' },
+            {
+              slug: 'animate-what-enters-and-leaves',
+              title: 'Animate what enters and leaves',
+              load: () =>
+                import('../lessons/animate-what-enters-and-leaves/animate-what-enters-and-leaves').then(
+                  (m) => m.AnimateWhatEntersAndLeaves,
+                ),
+            },
           ],
         },
         {

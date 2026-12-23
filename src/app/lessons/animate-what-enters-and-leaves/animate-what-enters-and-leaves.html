@@ -1,0 +1,166 @@
+<app-experiment
+  question="Three rows, and a class that fades a row out in 0.4 seconds. You press Remove. A tenth of a second later, how many rows are on the page?"
+  [choices]="[2, 3]"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p class="intro">
+      New books fade into this list. Removed ones should fade out, but the styles for it are
+      <b>never used</b>: the row is just gone.
+    </p>
+    <label class="switch">
+      <input #leave type="checkbox" [checked]="leaves()" (change)="setLeaves(leave.checked)" />
+      Give the row <code>animate.leave</code>
+    </label>
+  </div>
+
+  <div stage>
+    <div class="demo" #demo [attr.inert]="result() ? null : ''">
+      @for (current of [round()]; track current) {
+        <app-book-pile [leaves]="leaves()" />
+      }
+    </div>
+    <p class="note stage-status" role="status">
+      @if (running()) {
+        Removing the first book…
+      }
+    </p>
+    <p class="note">
+      A real list and real CSS. “Run it” presses the first Remove and counts the rows a tenth of a
+      second later. Afterwards, the buttons are yours.
+    </p>
+  </div>
+
+  @if (result(); as result) {
+    <div class="answer">
+      <h2>
+        @if (result.guess === result.count) {
+          Right: {{ result.count }}.
+        } @else {
+          You said {{ result.guess }}. It is {{ result.count }}.
+        }
+      </h2>
+      @if (!leaves()) {
+        <p>
+          Angular took the row off the page in the same update that took the book off the list. CSS
+          has nothing left to animate.
+        </p>
+        <p>Now turn the switch on and predict again.</p>
+      } @else if (result.count === 3) {
+        <p>
+          The list in your data already has 2 books. Angular gave the third row the class
+          <code>leaving</code>, waited for its animation to end, and only then removed it.
+        </p>
+      } @else {
+        <p>
+          The row left at once: nothing on it was animating. That happens when your device asks for
+          less motion, because this site then turns animations off. Angular has nothing to wait for,
+          so you write no special code.
+        </p>
+      }
+    </div>
+  }
+</app-experiment>
+
+<section class="code" aria-labelledby="code-title">
+  <h2 id="code-title">The code behind it</h2>
+  <div class="pair">
+    <div>
+      <h3>Coming in only</h3>
+      <app-code-sample [code]="plainCode" mark='animate.enter="entering"' />
+    </div>
+    <div>
+      <h3>Coming in and going out</h3>
+      <app-code-sample [code]="leaveCode" mark='animate.leave="leaving"' />
+    </div>
+  </div>
+  <div class="grid">
+    <div>
+      <h3>The two classes are your own CSS</h3>
+      <app-code-sample [code]="cssCode" mark="reverse forwards" />
+    </div>
+  </div>
+</section>
+
+<section class="depth">
+  <h2>In depth</h2>
+  <div class="columns">
+    <section>
+      <h3>How long Angular waits</h3>
+      <p>
+        It reads the animations and transitions on the element and waits for the longest one. No
+        number in your TypeScript has to match the CSS. An animation that repeats forever is not
+        waited for.
+      </p>
+    </section>
+
+    <section>
+      <h3>Coming in is different</h3>
+      <p>
+        Plain CSS can animate an element that appears. <code>animate.enter</code> adds its class
+        only for the entrance and takes it away when the animation ends.
+      </p>
+    </section>
+
+    <section>
+      <h3>Respect the wish for less motion</h3>
+      <p>
+        Some people feel ill when things move. Turn the animations off for them; the row then leaves
+        at once.
+      </p>
+      <app-code-sample [code]="motionCode" mark="prefers-reduced-motion" />
+    </section>
+
+    <section>
+      <h3>When a class is not enough</h3>
+      <p>
+        Bind a function and animate as you like. Call <code>animationComplete()</code> when you are
+        done; if you never do, Angular removes the element after 4 seconds.
+      </p>
+      <app-code-sample [code]="functionCode" mark="animationComplete()" />
+    </section>
+
+    <section>
+      <h3>Not the old animations package</h3>
+      <p>
+        Older code uses <code>provideAnimations()</code> and <code>&#64;angular/animations</code>.
+        Angular 20.2 deprecated it in favour of <code>animate.enter</code> and
+        <code>animate.leave</code>.
+      </p>
+    </section>
+
+    <section>
+      <h3>In your tests</h3>
+      <p>
+        <code>TestBed</code> turns these animations off unless you ask for them, so a removed row is
+        gone at once in a test.
+      </p>
+    </section>
+
+    <section>
+      <h3>When you need none of this</h3>
+      <p>
+        An element that stays and only changes, such as a highlighted row, needs a CSS
+        <code>transition</code> and a class binding, nothing more.
+      </p>
+    </section>
+  </div>
+</section>
+
+<app-build-it>
+  <ng-container task>
+    <p>In your own project, make a list of messages that can be added and dismissed, with fades.</p>
+  </ng-container>
+  <ng-container done-when>
+    A new message fades in, and a dismissed one fades out before it goes. With reduced motion turned
+    on in your system, both happen at once.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="solutionCode" mark='animate.leave="leaving"' />
+    <div class="preview">
+      <p class="note">The same code, running here:</p>
+      <app-messages />
+    </div>
+  </ng-container>
+</app-build-it>
