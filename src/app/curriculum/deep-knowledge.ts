@@ -298,7 +298,14 @@ export const DEEP_KNOWLEDGE: Level = {
                   (m) => m.FailuresInOnePlace,
                 ),
             },
-            { slug: 'streams-into-signals', title: 'Streams into signals' },
+            {
+              slug: 'streams-into-signals',
+              title: 'Streams into signals',
+              load: () =>
+                import('../lessons/streams-into-signals/streams-into-signals').then(
+                  (m) => m.StreamsIntoSignals,
+                ),
+            },
           ],
         },
         {
