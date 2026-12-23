@@ -1,5 +1,5 @@
 // What the lesson says about asking a server, checked against the installed version.
-import { provideHttpClient, withInterceptors } from '@angular/common/http';
+import { HttpInterceptorFn, provideHttpClient, withInterceptors } from '@angular/common/http';
 import { Component, resource, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import {
@@ -110,24 +110,22 @@ describe('Ask the server if a name is free: in depth', () => {
   });
 
   it('delays only the request with the debounce option of validateHttp()', async () => {
-    TestBed.configureTestingModule({
-      providers: [provideHttpClient(withInterceptors([demoApi]))],
-    });
     const asked: string[] = [];
+    const record: HttpInterceptorFn = (request, next) => {
+      asked.push(request.url);
+      return next(request);
+    };
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(withInterceptors([record, demoApi]))],
+    });
 
     @Component({ imports: [FormField], template: '<input [formField]="tree.title" />' })
     class Page {
       readonly model = signal({ title: '' });
       readonly tree = form(this.model, (path) => {
         validateHttp(path.title, {
-          request: ({ value }) => `/api/books?q=${value()}`,
+          request: ({ value }) => (value() ? `/api/books?q=${value()}` : undefined),
           debounce: 30,
-          options: {
-            parse: (books) => {
-              asked.push(model().title);
-              return books as unknown[];
-            },
-          },
           onSuccess: () => undefined,
           onError: () => ({ kind: 'unknown' }),
         });
@@ -136,15 +134,17 @@ describe('Ask the server if a name is free: in depth', () => {
     const fixture = TestBed.createComponent(Page);
     const { model, tree } = fixture.componentInstance;
 
+    TestBed.tick(); // The first value is never delayed: here, an empty box that asks nothing.
     tree.title().value.set('Emm');
     TestBed.tick();
     tree.title().value.set('Emma');
     TestBed.tick();
     expect(model().title).toBe('Emma');
     expect(tree().pending()).toBe(true);
-    await wait(80);
 
-    expect(asked).toEqual(['Emma']);
+    // Waits for the answer, however slow the machine is.
+    await vi.waitFor(() => expect(tree().pending()).toBe(false));
+    expect(asked).toEqual(['/api/books?q=Emma']);
   });
 
   it('cancels the older request, so only the last answer arrives', async () => {
