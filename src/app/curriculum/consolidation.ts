@@ -262,7 +262,14 @@ export const CONSOLIDATION: Level = {
           title: 'First tests',
           question: 'What is worth testing?',
           lessons: [
-            { slug: 'test-what-the-visitor-sees', title: 'Test what the visitor sees' },
+            {
+              slug: 'test-what-the-visitor-sees',
+              title: 'Test what the visitor sees',
+              load: () =>
+                import('../lessons/test-what-the-visitor-sees/test-what-the-visitor-sees').then(
+                  (m) => m.TestWhatTheVisitorSees,
+                ),
+            },
             { slug: 'test-a-service', title: 'Test a service' },
             { slug: 'fake-the-server', title: 'Fake the server' },
             { slug: 'test-one-whole-journey', title: 'Test one whole journey' },
