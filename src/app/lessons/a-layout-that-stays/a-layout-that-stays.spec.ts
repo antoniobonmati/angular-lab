@@ -42,7 +42,10 @@ async function render() {
 
 async function open() {
   const lesson = await render();
-  await vi.waitFor(() => expect(lesson.menu()).toBe('1'));
+  // The router draws the page first, and then sets the address and the current link.
+  await vi.waitFor(() =>
+    expect([lesson.menu(), lesson.address(), lesson.current()]).toEqual(['1', '/orders', 'Orders']),
+  );
   return lesson;
 }
 
