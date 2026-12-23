@@ -1,0 +1,161 @@
+<app-experiment
+  question="The page asks for OrderStore. It needs OrdersApi, which needs API_URL, and nobody provides API_URL. How many of OrderStore and OrdersApi get created?"
+  [choices]="[0, 1, 2]"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p class="intro">
+      The orders page stays empty. The console has one long red message, and it mentions three
+      names.
+      <b>Which one is the cause?</b>
+    </p>
+    <label class="switch">
+      <input #fix type="checkbox" [checked]="provided()" (change)="setProvided(fix.checked)" />
+      Provide API_URL
+    </label>
+  </div>
+
+  <div stage>
+    <ol class="chain">
+      @for (name of ['OrderStore', 'OrdersApi', 'API_URL']; track name) {
+        <li>
+          <code>{{ name }}</code>
+          @if (result(); as result) {
+            @if (name === 'API_URL') {
+              <b>{{ provided() ? 'provided' : 'nobody provides it' }}</b>
+            } @else {
+              <b>{{ result.created.includes(name) ? 'created' : 'not created' }}</b>
+            }
+          }
+        </li>
+      }
+    </ol>
+    @if (result()?.message; as message) {
+      <h2 class="title">This page caught</h2>
+      <p class="caught">{{ message }}</p>
+      @if (message === 'NG0201') {
+        <p class="note">
+          Only the code: this page is a production build. The same code under
+          <code>ng serve</code> says much more, below.
+        </p>
+      }
+    }
+    <p class="note">These are real classes, built by a real Angular injector.</p>
+  </div>
+
+  @if (result(); as result) {
+    <div class="answer">
+      <h2>
+        @if (result.guess === result.count) {
+          Right: {{ result.count }}.
+        } @else {
+          You said {{ result.guess }}. It is {{ result.count }}.
+        }
+      </h2>
+      @if (result.message) {
+        <p>
+          Each one asks for what it needs before it exists, so a missing thing at the end of the
+          line stops all of them. Read the path from the right: the last name is what nobody
+          provides, and the names before it were waiting.
+        </p>
+        <p>Now turn the switch on and predict again.</p>
+      } @else {
+        <p>
+          One provider, and both are built. Nothing changed in <code>OrderStore</code> or
+          <code>OrdersApi</code>: they only appeared in the message because they were waiting.
+        </p>
+      }
+    </div>
+  }
+</app-experiment>
+
+<section class="code" aria-labelledby="code-title">
+  <h2 id="code-title">The code behind it</h2>
+  <div class="grid">
+    <div>
+      <h3>The chain</h3>
+      <app-code-sample [code]="chainCode" mark="inject(API_URL)" />
+    </div>
+    <div>
+      <h3>The message under ng serve</h3>
+      <app-code-sample [code]="servedMessage" mark="-> InjectionToken API_URL" />
+      <h3>The message after ng build</h3>
+      <app-code-sample [code]="builtMessage" />
+    </div>
+  </div>
+</section>
+
+<section class="depth">
+  <h2>In depth</h2>
+  <div class="columns">
+    <section>
+      <h3>Read it in this order</h3>
+      <p>
+        The code, <code>NG0201</code>, says what kind of problem it is. Then the name in the first
+        sentence, then the path. <code>Source</code> names the injector that was asked. A leading
+        underscore, as in <code>_OrderStore</code>, is added by the build: read
+        <code>OrderStore</code>.
+      </p>
+    </section>
+
+    <section>
+      <h3>Only a code? Run it with ng serve</h3>
+      <p>
+        A production build drops the sentences to stay small, and has no source maps unless you ask
+        for them. Do the same steps under <code>ng serve</code> and you get the words and your own
+        file names.
+      </p>
+    </section>
+
+    <section>
+      <h3>Then the stack</h3>
+      <p>
+        Under the message is the list of calls that led there. Pass over the lines inside Angular
+        and open the first one in a file of yours.
+      </p>
+    </section>
+
+    <section>
+      <h3>Two more you will meet</h3>
+      <p>
+        <q class="quote">`inject()` function must be called from an injection context</q>
+        It means <code>inject()</code> was called in a method or a timer. Call it in a field or the
+        constructor and keep what it gives.
+      </p>
+      <p>
+        <q class="quote"
+          >Circular dependency detected for `Prices`. Path: Prices -> Cart -> Prices.</q
+        >
+        Two services need each other. Move what both need into a third.
+      </p>
+    </section>
+
+    <section>
+      <h3>The first error first</h3>
+      <p>
+        One failure often causes others further on. Fix the first message in the console, reload,
+        and see what is left.
+      </p>
+    </section>
+  </div>
+</section>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own project, show the shop’s name from a <code>TitleStore</code> that injects a
+      <code>SHOP_NAME</code> token. Run <code>ng serve</code> before providing the token, and read
+      the console. Then provide it.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    First the page is empty and the console shows <code>NG0201</code> with a path that ends in
+    <code>SHOP_NAME</code>. After one provider, the page shows the name.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="solutionStore" mark="inject(SHOP_NAME)" />
+    <app-code-sample [code]="solutionApp" />
+    <app-code-sample [code]="solutionFix" mark="provide: SHOP_NAME" />
+  </ng-container>
+</app-build-it>

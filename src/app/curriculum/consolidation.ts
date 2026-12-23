@@ -337,7 +337,14 @@ export const CONSOLIDATION: Level = {
                   (m) => m.LetTheToolsCatchIt,
                 ),
             },
-            { slug: 'read-the-error-find-the-cause', title: 'Read the error, find the cause' },
+            {
+              slug: 'read-the-error-find-the-cause',
+              title: 'Read the error, find the cause',
+              load: () =>
+                import('../lessons/read-the-error-find-the-cause/read-the-error-find-the-cause').then(
+                  (m) => m.ReadTheErrorFindTheCause,
+                ),
+            },
             { slug: 'from-your-computer-to-the-web', title: 'From your computer to the web' },
           ],
         },
