@@ -131,7 +131,14 @@ export const FIRST_STEPS: Level = {
           title: 'First signals',
           question: 'Why did the screen not change?',
           lessons: [
-            { slug: 'a-value-angular-can-watch', title: 'A value Angular can watch' },
+            {
+              slug: 'a-value-angular-can-watch',
+              title: 'A value Angular can watch',
+              load: () =>
+                import('../lessons/a-value-angular-can-watch/a-value-angular-can-watch').then(
+                  (m) => m.AValueAngularCanWatch,
+                ),
+            },
             { slug: 'a-value-made-from-other-values', title: 'A value made from other values' },
             {
               slug: 'why-changing-the-array-did-nothing',

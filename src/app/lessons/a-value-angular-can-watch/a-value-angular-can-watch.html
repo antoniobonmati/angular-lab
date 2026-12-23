@@ -1,0 +1,120 @@
+<app-experiment
+  question="Half a second after you run it, both classes put 3 in their count. What number does the “Plain field” line show?"
+  [choices]="[0, 1, 3]"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p class="intro">
+      In “React to a click” you met a <b>signal</b>: a box for a value that Angular watches. Here is
+      what “watches” changes. These two classes each have a <code>count</code>. One keeps it in a
+      plain field, the other in a signal.
+    </p>
+    <app-code-sample [code]="plainCode" mark="this.count = 3" />
+    <app-code-sample [code]="signalCode" mark="this.count.set(3)" />
+    <p class="intro">
+      <code>setTimeout</code> is plain JavaScript: it runs the code later, here after half a second.
+    </p>
+  </div>
+
+  <div stage>
+    <figure class="window">
+      <figcaption>What Angular draws</figcaption>
+      <div class="page demo" #page [attr.inert]="shown() === null ? '' : null">
+        <app-plain-count />
+        <app-signal-count />
+      </div>
+    </figure>
+    <p class="note">When you run it, the demo calls <code>threeLater()</code> on both.</p>
+  </div>
+
+  @if (shown() !== null) {
+    <div class="answer rise">
+      <h2>
+        @if (predicted() === shown()) {
+          Right: {{ shown() }}.
+        } @else {
+          You said {{ predicted() }}. The line shows {{ shown() }}.
+        }
+      </h2>
+      <p>
+        Both counts are 3 now, but only the “Signal” line shows it. <code>set</code> told Angular
+        that the value changed, so Angular updated the line that reads it. Writing to a plain field
+        tells nobody.
+      </p>
+      <p>
+        Now press “Add one to the field”. The line shows 4, not 1: the field was 3 all along. The
+        click made Angular read it again.
+      </p>
+    </div>
+  }
+</app-experiment>
+
+<section class="code" aria-labelledby="code-title">
+  <h2 id="code-title">The code behind it</h2>
+  <p>
+    <code>signal(0)</code> makes a signal that starts at 0. <code>count()</code> reads it.
+    <code>set</code> puts a new value in it, and <code>update</code> makes the new value from the
+    old one. <code>readonly</code> means the field always holds the same signal: what changes is the
+    value inside.
+  </p>
+  <app-code-sample [code]="stepsCode" mark="score.update((old) => old + 5)" />
+</section>
+
+<section class="depth">
+  <h2>In depth</h2>
+  <div class="grid">
+    <section>
+      <h3>When a plain field does reach the screen</h3>
+      <p>
+        Angular reads a component’s template again after an event that it listens to, here or in a
+        component inside it, and after a signal that it reads changes. Then it reads everything,
+        plain fields too. New data from a parent does the same; the next topic shows that.
+      </p>
+    </section>
+    <section>
+      <h3>It looks fine, then it breaks</h3>
+      <p>
+        That is why a plain field seems to work in a click handler. Set the same field later, from a
+        timer, a promise or an answer from a server, and the page stays old. Keep every value that
+        changes and is shown in a signal.
+      </p>
+    </section>
+    <section>
+      <h3>Read it with parentheses</h3>
+      <p>
+        <code>{{ '{{ count() }}' }}</code> shows the value. Without <code>()</code> the template
+        holds the signal itself, not what is inside, and the build warns:
+        <code>count is a function and should be invoked: count()</code>.
+      </p>
+    </section>
+    <section>
+      <h3>You do not ask for a redraw</h3>
+      <p>
+        You never ask Angular to redraw. While it reads your template it notes each signal that is
+        read, and later it knows what to update.
+      </p>
+    </section>
+  </div>
+</section>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your project, make a Send button. Pressing it shows “Sending…” at once, and one second
+      later “Sent.”. Keep the message in a signal and use <code>setTimeout</code> for the wait.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    The page starts with “Not sent.”. Press Send: it says “Sending…”, and a second later, with no
+    more clicks, “Sent.”.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="solutionClass" mark="signal('Not sent.')" />
+    <app-code-sample [code]="solutionTemplate" />
+    <p>
+      To see the problem, make <code>message</code> a plain field and try again: the page stays on
+      “Sending…”.
+    </p>
+  </ng-container>
+</app-build-it>
