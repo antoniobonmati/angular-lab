@@ -1,0 +1,91 @@
+<app-experiment
+  question="The second task’s button deletes it. Which position in the new list has the focus? (0: none)"
+  [choices]="[0, 1, 2]"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p class="intro">
+      A list of <b>three tasks</b>. Each has a Delete button, and pressing one removes the button
+      that has the focus. So the code calls <code>focus()</code> on the button at the same position,
+      right after it updates the signal.
+    </p>
+    <label class="switch blue">
+      <input
+        #box
+        type="checkbox"
+        [checked]="afterRender()"
+        (change)="setAfterRender(box.checked)"
+      />
+      <span>Move the focus in <code>afterNextRender()</code></span>
+    </label>
+  </div>
+
+  <div stage>
+    @if (round()) {
+      <div class="demo" #demo>
+        @for (current of [round()]; track current) {
+          <app-task-list [afterRender]="afterRender()" />
+        }
+      </div>
+      <p class="note">Now try it with the keyboard: Tab to a Delete button and press Enter.</p>
+    } @else {
+      <ul class="plan">
+        <li>Focus the second task’s Delete button and press it</li>
+        <li>See where the focus is when the list is redrawn</li>
+      </ul>
+    }
+  </div>
+
+  @if (result(); as result) {
+    <div class="answer">
+      <h2>
+        @if (result.guess === result.position) {
+          Right: {{ result.position }}.
+        } @else {
+          You said {{ result.guess }}. It is {{ result.position }}.
+        }
+      </h2>
+      @if (result.position) {
+        <p>
+          The focus landed on <b>{{ result.label }}</b>. The code ran after Angular had redrawn the
+          list, so the second button was already the third task’s.
+        </p>
+      } @else {
+        <p>
+          The focus is nowhere: the browser put it back on the page. Setting a signal changes no
+          element yet, so <code>focus()</code> chose the second button of the <b>old</b> list, and
+          the next render removed it.
+        </p>
+        <p>Turn the switch on and predict again.</p>
+      }
+    </div>
+  }
+</app-experiment>
+
+<section class="code" aria-labelledby="code-title">
+  <h2 id="code-title">The code behind it</h2>
+  <div class="grid">
+    <app-code-sample [code]="listCode()" [mark]="listMark()" />
+    <app-code-sample [code]="templateCode" mark='role="status"' />
+  </div>
+</section>
+
+<app-in-depth />
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own project, make a list with a heading and a Delete button on each item. After a
+      delete, put the focus on the button that took its place, on the one before for the last item,
+      or on the heading when the list is empty. Say what was deleted in a status line.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    With the keyboard only, you delete every item without pressing Tab between deletes: the status
+    line names each one, and after the last the heading has the focus ring.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="shoppingCode" mark="afterNextRender(" />
+  </ng-container>
+</app-build-it>

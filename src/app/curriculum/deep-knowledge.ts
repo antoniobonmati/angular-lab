@@ -62,20 +62,67 @@ export const DEEP_KNOWLEDGE: Level = {
             {
               slug: 'inputs-outputs-two-way',
               title: 'Inputs, outputs and two-way values',
+              load: () =>
+                import('../lessons/inputs-outputs-two-way/inputs-outputs-two-way').then(
+                  (m) => m.InputsOutputsTwoWay,
+                ),
             },
-            { slug: 'content-projection', title: 'Let the parent fill the gaps' },
+            {
+              slug: 'content-projection',
+              title: 'Let the parent fill the gaps',
+              load: () =>
+                import('../lessons/content-projection/content-projection').then(
+                  (m) => m.ContentProjection,
+                ),
+            },
             {
               slug: 'reach-into-your-template',
               title: 'Reach into your own template',
+              load: () =>
+                import('../lessons/reach-into-your-template/reach-into-your-template').then(
+                  (m) => m.ReachIntoYourTemplate,
+                ),
             },
-            { slug: 'transform-values-for-display', title: 'Transform values for display' },
+            {
+              slug: 'transform-values-for-display',
+              title: 'Transform values for display',
+              load: () =>
+                import('../lessons/transform-values-for-display/transform-values-for-display').then(
+                  (m) => m.TransformValuesForDisplay,
+                ),
+            },
             {
               slug: 'behavior-without-inheritance',
               title: 'Add behavior without inheritance',
+              load: () =>
+                import('../lessons/behavior-without-inheritance/behavior-without-inheritance').then(
+                  (m) => m.BehaviorWithoutInheritance,
+                ),
             },
-            { slug: 'guide-focus-announce-changes', title: 'Guide focus, announce changes' },
-            { slug: 'stop-xss-at-the-template', title: 'Stop XSS at the template' },
-            { slug: 'open-a-dialog-from-code', title: 'Open a dialog from code' },
+            {
+              slug: 'guide-focus-announce-changes',
+              title: 'Guide focus, announce changes',
+              load: () =>
+                import('../lessons/guide-focus-announce-changes/guide-focus-announce-changes').then(
+                  (m) => m.GuideFocusAnnounceChanges,
+                ),
+            },
+            {
+              slug: 'stop-xss-at-the-template',
+              title: 'Stop XSS at the template',
+              load: () =>
+                import('../lessons/stop-xss-at-the-template/stop-xss-at-the-template').then(
+                  (m) => m.StopXssAtTheTemplate,
+                ),
+            },
+            {
+              slug: 'open-a-dialog-from-code',
+              title: 'Open a dialog from code',
+              load: () =>
+                import('../lessons/open-a-dialog-from-code/open-a-dialog-from-code').then(
+                  (m) => m.OpenADialogFromCode,
+                ),
+            },
           ],
         },
         {

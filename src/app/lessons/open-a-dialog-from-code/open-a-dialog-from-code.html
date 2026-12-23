@@ -1,0 +1,85 @@
+<app-experiment
+  question="A dialog is created from code and put on the page. The app is not told. How many of its three lines show text?"
+  [choices]="[0, 1, 3]"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p class="intro">
+      The dialog’s template has three lines: one <b>written out</b>, and two <b>bindings</b>, to an
+      input and to a field. The code calls <code>createComponent()</code>, appends the element to
+      <code>&lt;body&gt;</code> and opens the dialog.
+    </p>
+    <app-code-sample [code]="dialogCode" />
+    <label class="switch blue">
+      <input #box type="checkbox" [checked]="attach()" (change)="setAttach(box.checked)" />
+      <span>Also call <code>appRef.attachView()</code></span>
+    </label>
+  </div>
+
+  <div stage>
+    @if (result()) {
+      <p>
+        Dialog components alive: <b class="alive">{{ alive() }}</b>
+      </p>
+      <button type="button" class="btn again" (click)="openDialog()">Open it again</button>
+      <p class="note">Escape and “Close” both close it. Watch where the focus returns.</p>
+    } @else {
+      <ul class="plan">
+        <li>Create the dialog and put it on the page</li>
+        <li>Open it, and count the lines that have text</li>
+      </ul>
+    }
+  </div>
+
+  @if (result(); as result) {
+    <div class="answer">
+      <h2>
+        @if (result.guess === result.shown) {
+          Right: {{ result.shown }}.
+        } @else {
+          You said {{ result.guess }}. It shows {{ result.shown }}.
+        }
+      </h2>
+      @if (result.attach) {
+        <p>
+          <code>attachView()</code> adds the dialog to what the app checks. Its bindings run now and
+          after every change, until it is destroyed.
+        </p>
+      } @else {
+        <p>
+          <code>createComponent()</code> builds the elements and the fixed text. Bindings are filled
+          in later, when Angular checks the view, and it checks only what it knows about. A dialog
+          created this way is on the page and outside the app.
+        </p>
+        <p>Turn the switch on and predict again.</p>
+      }
+    </div>
+  }
+</app-experiment>
+
+<section class="code" aria-labelledby="code-title">
+  <h2 id="code-title">The code behind it</h2>
+  <app-code-sample [code]="openCode()" [mark]="openMark()" />
+</section>
+
+<app-in-depth />
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own project, replace <code>window.confirm()</code>: write a service whose
+      <code>ask('Delete it?')</code> creates a dialog with “No” and “Yes” and resolves to
+      <code>true</code> or <code>false</code>. Call it from a Delete button.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    “Yes” shows “Deleted”, “No” and Escape show “Kept”, the focus is back on “Delete” each time, and
+    the Elements panel shows no <code>app-confirm-dialog</code> afterwards.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="confirmCode" mark="ref.destroy();" />
+    <app-code-sample [code]="confirmDialogCode" />
+    <app-code-sample [code]="deleteCode" />
+  </ng-container>
+</app-build-it>

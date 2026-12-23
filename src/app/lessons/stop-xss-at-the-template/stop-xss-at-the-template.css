@@ -1,0 +1,26 @@
+.rows {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.rows li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+  padding: 10px 12px;
+  border: 2px dashed var(--line);
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+}
+
+.rows li.ran {
+  border-style: solid;
+  border-color: var(--two);
+}
+
+.rows .ran span {
+  color: var(--two);
+  font-weight: 700;
+}

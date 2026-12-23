@@ -55,7 +55,7 @@ The visitor ships Angular apps and wants to know why it behaves as it does. One 
 - [x] D3 Dependency injection (3).
 - [x] D4 Routing (5), including stores shared through a parent route.
 - [x] D5 Signals (5).
-- [ ] D6 Components (8).
+- [x] D6 Components (8).
 - [ ] D7 Async data (7), including the three event loop lessons.
 - [x] D8 Signal Forms (5).
 - [ ] D9 Performance (7): measure first.

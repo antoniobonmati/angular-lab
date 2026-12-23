@@ -1,0 +1,9 @@
+/* What the query holds. */
+[data-found] {
+  outline: 3px dashed var(--one);
+  outline-offset: 2px;
+}
+
+[data-found]:focus-visible {
+  outline-style: solid;
+}

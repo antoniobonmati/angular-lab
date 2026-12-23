@@ -1,0 +1,84 @@
+<app-experiment
+  question="“Next” in the pager, “Jump to 5” in the book, then “Go to 5” in the pager. How many times does (pageChange) fire?"
+  [choices]="[1, 2, 3]"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p class="intro">
+      A <b>Pager</b> declares <code>page = model(1)</code>. A <b>Book</b> binds
+      <code>[(page)]</code> to it and also listens to <code>(pageChange)</code>, the output that
+      comes with a model.
+    </p>
+  </div>
+
+  <div stage>
+    @if (round()) {
+      <div class="demo" #demo>
+        @for (current of [round()]; track current) {
+          <app-book />
+        }
+      </div>
+    } @else {
+      <ul class="plan">
+        @for (name of names; track name) {
+          <li>Press {{ name }}</li>
+        }
+      </ul>
+    }
+  </div>
+
+  @if (result(); as result) {
+    <div class="answer">
+      <h2>
+        @if (result.guess === fired(result.steps)) {
+          Right: {{ fired(result.steps) }}.
+        } @else {
+          You said {{ result.guess }}. It fired {{ fired(result.steps) }} time.
+        }
+      </h2>
+      <ul class="rows">
+        @for (step of result.steps; track step.name) {
+          <li [class.fired]="step.fired">
+            <b>{{ step.name }}</b>&ngsp;
+            <span>{{ step.fired ? 'fired' : 'did not fire' }}</span>
+          </li>
+        }
+      </ul>
+      <p>
+        A model announces only what <b>its own component writes</b>. The jump came from the book,
+        and Angular just hands the number down. Then “Go to 5” wrote the page the pager already had:
+        nothing changed, so nothing was said.
+      </p>
+    </div>
+  }
+</app-experiment>
+
+<section class="code" aria-labelledby="code-title">
+  <h2 id="code-title">The code behind it</h2>
+  <div class="grid">
+    <app-code-sample [code]="pagerCode" mark="readonly page = model(1);" />
+    <app-code-sample [code]="bookCode" mark='[(page)]="page"' />
+    <app-code-sample [code]="longCode" />
+  </div>
+</section>
+
+<app-in-depth />
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own project, create a <code>Panel</code> with <code>open = model(false)</code> and a
+      button that opens and closes it. In the page, bind <code>[(open)]</code>, add a “Close” button
+      of the page’s own, and count how often <code>(openChange)</code> fires.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    Both buttons change the page’s “open” or “closed” text, and only the panel’s own button raises
+    the count.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="panelCode" mark="model(false)" />
+    <app-code-sample [code]="settingsCode" />
+  </ng-container>
+</app-build-it>
