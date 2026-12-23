@@ -44,7 +44,14 @@ export const DEEP_KNOWLEDGE: Level = {
               load: () =>
                 import('../lessons/what-re-renders/what-re-renders').then((m) => m.WhatReRenders),
             },
-            { slug: 'where-does-this-state-live', title: 'Where does this state live?' },
+            {
+              slug: 'where-does-this-state-live',
+              title: 'Where does this state live?',
+              load: () =>
+                import('../lessons/where-does-this-state-live/where-does-this-state-live').then(
+                  (m) => m.WhereDoesThisStateLive,
+                ),
+            },
           ],
         },
         {

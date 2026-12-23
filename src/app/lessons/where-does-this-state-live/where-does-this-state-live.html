@@ -1,0 +1,82 @@
+<app-experiment
+  question="You write “tea” in 3 boxes, close the panel and open it. How many boxes still say tea?"
+  [choices]="[1, 2, 3]"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p class="intro">
+      A page has a panel with three text boxes. They look the same. The first keeps its text in the
+      <b>panel component</b>, the second in a <b>service the page provides</b>, the third in a
+      <b>root service</b>.
+    </p>
+    <label class="switch blue">
+      <input #box type="checkbox" [checked]="leavePage()" (change)="setLeavePage(box.checked)" />
+      <span>Leave the whole page and come back, not only the panel</span>
+    </label>
+  </div>
+
+  <div stage>
+    <div class="demo" #demo [attr.inert]="result() ? null : ''">
+      <button type="button" class="btn leave" (click)="pageShown.set(!pageShown())">
+        {{ pageShown() ? 'Leave the page' : 'Come back to the page' }}
+      </button>
+      @if (pageShown()) {
+        <app-draft-page />
+      }
+    </div>
+    <p class="note">
+      “Run it” fills the boxes of a new page and does the leaving for you. Afterwards, try it.
+    </p>
+  </div>
+
+  @if (result(); as result) {
+    <div class="answer">
+      <h2>
+        @if (result.guess === result.kept) {
+          Right: {{ result.kept }}.
+        } @else {
+          You said {{ result.guess }}. It is {{ result.kept }}.
+        }
+      </h2>
+      @if (result.page) {
+        <p>
+          The page was destroyed, and with it the panel and the injector that held the page’s
+          service. Only the application is still the same one.
+        </p>
+      } @else {
+        <p>
+          <code>&#64;if</code> destroyed the panel, and its signal with it. The page stayed, so its
+          service did too. Now turn the switch on.
+        </p>
+      }
+    </div>
+  }
+</app-experiment>
+
+<section class="code" aria-labelledby="code-title">
+  <h2 id="code-title">The code behind it</h2>
+  <div class="grid">
+    <app-code-sample [code]="panelCode" />
+    <app-code-sample [code]="ownersCode" mark="providers: [PageDraft]," />
+  </div>
+</section>
+
+<app-in-depth />
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own project, make two tabs, “Note” and “Help”, switched with <code>&#64;if</code>. The
+      note tab has a text box. Keep its text while the visitor looks at Help, without making it
+      global.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    Type a note, open Help and go back: the note is there. Take the tabs off the page and add them
+    again: the box is empty.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="tabsCode" mark="providers: [NoteDraft]," />
+  </ng-container>
+</app-build-it>
