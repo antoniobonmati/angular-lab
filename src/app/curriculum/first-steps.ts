@@ -229,7 +229,12 @@ export const FIRST_STEPS: Level = {
                   (m) => m.TwoPagesNoReload,
                 ),
             },
-            { slug: 'link-or-button', title: 'Link or button?' },
+            {
+              slug: 'link-or-button',
+              title: 'Link or button?',
+              load: () =>
+                import('../lessons/link-or-button/link-or-button').then((m) => m.LinkOrButton),
+            },
             { slug: 'read-an-id-from-the-url', title: 'Read an id from the URL' },
             { slug: 'a-page-for-wrong-addresses', title: 'A page for wrong addresses' },
           ],

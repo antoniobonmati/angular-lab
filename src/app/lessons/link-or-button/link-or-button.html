@@ -1,0 +1,168 @@
+<app-experiment
+  question="The demo has two ways to the books: a link with routerLink, and a button that tells the router to go. For how many of the two does the browser get an address, to show, copy or open in a new tab?"
+  [choices]="[0, 1, 2]"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p class="intro">
+      Both lead to the same route. The link is an <code>&lt;a&gt;</code>. The button runs a method
+      that calls <code>router.navigateByUrl('/books')</code>: <code>inject(Router)</code> gives the
+      component the router, as <code>inject</code> gave it a service.
+    </p>
+    <app-code-sample [code]="appCode" mark='routerLink="/books"' />
+  </div>
+
+  <div stage>
+    <figure class="window">
+      <figcaption>What Angular draws</figcaption>
+      <div class="page">
+        @if (!running()) {
+          <p class="waiting">
+            The menu goes here. Run it: the demo draws it and reads the <code>href</code> of the
+            link and of the button.
+          </p>
+        }
+        <div #stage></div>
+      </div>
+    </figure>
+    @if (result(); as result) {
+      <dl class="hrefs">
+        <div>
+          <dt>Books link</dt>
+          <dd>
+            @if (result.link === null) {
+              no href
+            } @else {
+              <code>href="{{ result.link }}"</code>
+            }
+          </dd>
+        </div>
+        <div>
+          <dt>Books button</dt>
+          <dd>
+            @if (result.button === null) {
+              no href
+            } @else {
+              <code>href="{{ result.button }}"</code>
+            }
+          </dd>
+        </div>
+      </dl>
+      <p class="note">
+        Now press both: each opens the books. The demo’s link starts with this page’s address, so
+        that a new tab opens a page that exists. In your project it is <code>href="/books"</code>.
+      </p>
+    }
+  </div>
+
+  @if (result(); as result) {
+    <div class="answer rise">
+      <h2>
+        @if (result.guess === result.count) {
+          Right: {{ result.count }}.
+        } @else {
+          You said {{ result.guess }}. The browser got {{ result.count }}
+          {{ result.count === 1 ? 'address' : 'addresses' }}.
+        }
+      </h2>
+      <p>
+        Only the link. <code>routerLink</code> wrote an <code>href</code> from
+        <code>'/books'</code>, and on a plain click it tells the router, so no new page is loaded.
+        The button has only code to run: the browser cannot know where it would take you.
+      </p>
+      <p>Going somewhere is a link. Doing something is a button.</p>
+    </div>
+  }
+</app-experiment>
+
+<section class="code" aria-labelledby="code-title">
+  <h2 id="code-title">The code behind it</h2>
+  <p>
+    Use <code>router.navigateByUrl()</code> when your code has to go somewhere, for example after
+    saving something. For a menu, use links, and mark the one for the open page:
+    <code>routerLinkActive</code> adds a class while the link’s address is open, and
+    <code>ariaCurrentWhenActive="page"</code> tells a screen reader that this is the current page.
+    Both need <code>RouterLinkActive</code> in <code>imports</code>.
+  </p>
+  <div class="grid">
+    <div>
+      <h3>In the template</h3>
+      <app-code-sample [code]="markCode" mark='routerLinkActive="active"' />
+    </div>
+    <div>
+      <h3>In the styles</h3>
+      <app-code-sample [code]="styleCode" />
+    </div>
+  </div>
+</section>
+
+<section class="depth">
+  <h2>In depth</h2>
+  <div class="grid">
+    <section>
+      <h3>A new tab stays a new tab</h3>
+      <p>
+        A click with Ctrl, Command or Shift, or with the middle button, is not taken by the router.
+        It is left to the browser, which uses the <code>href</code>.
+      </p>
+    </section>
+    <section>
+      <h3>The keyboard knows the difference</h3>
+      <p>
+        Enter follows a link. Enter and Space both press a button. A screen reader says “link” or
+        “button”, so people know what to expect.
+      </p>
+    </section>
+    <section>
+      <h3>Home is part of every address</h3>
+      <p>
+        <code>routerLinkActive</code> on a link to <code>/</code> is on for every page, because
+        every address begins with <code>/</code>. Add
+        <code>[routerLinkActiveOptions]="{{ '{ exact: true }' }}"</code> to that link.
+      </p>
+    </section>
+    <section>
+      <h3><code>routerLink</code> on a button</h3>
+      <p>
+        <code>&lt;button routerLink="/books"&gt;</code> does go there when pressed, but it gets no
+        <code>href</code>. It looks like an action and cannot be opened in a new tab: use a link.
+      </p>
+    </section>
+  </div>
+</section>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your project, make a menu with links to Home and Books that marks the open page. On the
+      Books page, add a button “I’m done” that goes Home from code.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    The link of the open page is bold. Right-click a menu link: the browser offers to open it in a
+    new tab; on the button it does not. Reach the button with Tab and press Enter: you are on Home.
+  </ng-container>
+  <ng-container solution>
+    <div>
+      <h3>src/app/app.routes.ts</h3>
+      <app-code-sample [code]="solutionRoutes" />
+    </div>
+    <div>
+      <h3>src/app/home.ts</h3>
+      <app-code-sample [code]="solutionHome" />
+    </div>
+    <div>
+      <h3>src/app/books.ts</h3>
+      <app-code-sample [code]="solutionBooks" mark="navigateByUrl('/')" />
+    </div>
+    <div>
+      <h3>src/app/app.ts</h3>
+      <app-code-sample [code]="solutionClass" />
+    </div>
+    <div>
+      <h3>src/app/app.html</h3>
+      <app-code-sample [code]="solutionTemplate" mark='ariaCurrentWhenActive="page"' />
+    </div>
+  </ng-container>
+</app-build-it>

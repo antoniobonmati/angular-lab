@@ -1,0 +1,12 @@
+<nav>
+  <a
+    routerLink="/"
+    routerLinkActive
+    ariaCurrentWhenActive="page"
+    [routerLinkActiveOptions]="{ exact: true }"
+  >
+    Home
+  </a>
+  <a routerLink="/books" routerLinkActive ariaCurrentWhenActive="page">Books</a>
+</nav>
+<router-outlet />
