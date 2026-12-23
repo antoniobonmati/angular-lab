@@ -93,7 +93,14 @@ export const CONSOLIDATION: Level = {
                   (m) => m.WhatHappensAfterSubmit,
                 ),
             },
-            { slug: 'a-form-in-several-steps', title: 'A form in several steps' },
+            {
+              slug: 'a-form-in-several-steps',
+              title: 'A form in several steps',
+              load: () =>
+                import('../lessons/a-form-in-several-steps/a-form-in-several-steps').then(
+                  (m) => m.AFormInSeveralSteps,
+                ),
+            },
           ],
         },
       ],

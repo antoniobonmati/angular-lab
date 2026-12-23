@@ -1,0 +1,137 @@
+<app-experiment
+  question="You type “Ada” on step 1, go to step 2, then press Back. How many letters are in the name field?"
+  [choices]="[0, 1, 3]"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p class="intro">
+      A sign-up form grew too long, so it was cut into two steps. Each step is a component that
+      <b>holds its own fields</b>.
+    </p>
+    <label class="switch">
+      <input #parent type="checkbox" [checked]="keeps()" (change)="setKeeps(parent.checked)" />
+      Keep one form in the parent
+    </label>
+  </div>
+
+  <div stage>
+    <div class="demo" #demo [attr.inert]="result() ? null : ''">
+      @for (current of [round()]; track current) {
+        <app-wizard [keeps]="keeps()" />
+      }
+    </div>
+    <p class="note">A real Signal Form. “Run it” types “Ada”, goes to step 2 and comes back.</p>
+  </div>
+
+  @if (result(); as result) {
+    <div class="answer">
+      <h2>
+        @if (result.guess === result.count) {
+          Right: {{ result.count }}.
+        } @else {
+          You said {{ result.guess }}. It is {{ result.count }}.
+        }
+      </h2>
+      @if (keeps()) {
+        <p>
+          The step was destroyed and made again, as before. The name was never its own: it is in the
+          parent’s model, so the new step shows it.
+        </p>
+      } @else {
+        <p>
+          <code>&#64;if</code> destroyed step 1 when step 2 appeared, and its form went with it.
+          Back made a new step, with a new, empty form.
+        </p>
+        <p>Now turn the switch on and predict again.</p>
+      }
+    </div>
+  }
+</app-experiment>
+
+<section class="code" aria-labelledby="code-title">
+  <h2 id="code-title">The code behind it</h2>
+  <div class="pair">
+    <div>
+      <h3>The problem: a form in each step</h3>
+      <app-code-sample [code]="ownCode" mark="protected readonly text = form(signal(''));" />
+    </div>
+    <div>
+      <h3>The fix: one form, handed out in parts</h3>
+      <app-code-sample [code]="parentCode" mark="signup.account.name" />
+    </div>
+  </div>
+</section>
+
+<section class="depth">
+  <h2>In depth</h2>
+  <div class="columns">
+    <section>
+      <h3>Shape the model like the steps</h3>
+      <p>
+        One group for each step. Then a step is one part of the form, and you can ask that part
+        whether it is valid.
+      </p>
+    </section>
+
+    <section>
+      <h3>Check one step before the next</h3>
+      <p>
+        <code>markAsTouched()</code> on a part touches every field in it, so their messages appear.
+        <code>invalid()</code> on a part looks at those fields only.
+      </p>
+      <app-code-sample [code]="checkCode" mark="part().markAsTouched();" />
+    </section>
+
+    <section>
+      <h3>The whole form still knows</h3>
+      <p>
+        A field that is not on screen is still checked, because the rules belong to the model, not
+        to the inputs. Before the last step sends anything, <code>signup().invalid()</code> covers
+        all of them.
+      </p>
+    </section>
+
+    <section>
+      <h3>Say where the person is</h3>
+      <p>
+        Write “Step 1 of 2” and move the focus to the new heading. Otherwise a person who cannot see
+        the page is not told that it changed. Keep the steps in a real form, so that Enter means
+        Next.
+      </p>
+      <app-code-sample [code]="focusCode" mark="focus()" />
+    </section>
+
+    <section>
+      <h3>When one page is better</h3>
+      <p>
+        A handful of fields fits on one page. Steps add presses and hide what is coming, so split
+        only a form that is long, or whose later questions need the earlier answers.
+      </p>
+    </section>
+
+    <section>
+      <h3>A reload still loses it</h3>
+      <p>
+        The model lives in memory. For a long form, warn the person before they leave, or save a
+        draft.
+      </p>
+    </section>
+  </div>
+</section>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own project, book a table in two steps: the name first, then the number of guests,
+      with a Back button.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    Next with an empty name keeps you on step 1 and says why. After going to step 2 and back, your
+    name is still there.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="solutionCode" mark="form(" />
+  </ng-container>
+</app-build-it>
