@@ -162,6 +162,10 @@ export const DEEP_KNOWLEDGE: Level = {
             {
               slug: 'same-component-new-parameter',
               title: 'Same component, new parameter',
+              load: () =>
+                import('../lessons/same-component-new-parameter/same-component-new-parameter').then(
+                  (m) => m.SameComponentNewParameter,
+                ),
             },
             { slug: 'lazy-routes', title: 'Load a route only when needed' },
             { slug: 'guard-a-visit', title: 'Stop or redirect a visit' },

@@ -1,0 +1,95 @@
+<app-experiment
+  question="How many BookPage components does Angular create?"
+  [choices]="[1, 2, 3]"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p class="intro">
+      One route, <b>books/:id</b>. The demo opens book 1, then book 2, then book 3. The page reads
+      the id in <b>three ways</b>.
+    </p>
+    <label class="switch blue">
+      <input
+        #never
+        type="checkbox"
+        [checked]="neverReuse()"
+        (change)="setNeverReuse(never.checked)"
+      />
+      Never reuse the page for another id
+    </label>
+  </div>
+
+  <div stage>
+    @if (!running()) {
+      <ul class="plan">
+        <li><code>/books/1</code></li>
+        <li><code>/books/2</code></li>
+        <li><code>/books/3</code></li>
+      </ul>
+    }
+    <div #stage></div>
+    <p class="note centered">
+      A real Router of its own. Its addresses stay in the demo: your address bar does not change.
+    </p>
+  </div>
+
+  @if (result(); as result) {
+    <div class="answer rise">
+      <h2>
+        @if (result.guess === result.count) {
+          Right: {{ result.count }}.
+        } @else {
+          You said {{ result.guess }}. Angular created {{ result.count }}.
+        }
+      </h2>
+      @if (result.neverReuse) {
+        <p>
+          The strategy said no to reuse, so each id got a new component. All three reads agree,
+          because each page started on its own id.
+        </p>
+      } @else {
+        <p>
+          The same route matched again, so Angular kept the component and only changed what it is
+          told. The input and <code>paramMap</code> follow. The copy of the snapshot still says 1,
+          because that line ran once.
+        </p>
+        <p>Type a note, press Book 1, and see where the note goes.</p>
+      }
+    </div>
+  }
+</app-experiment>
+
+<section class="code" aria-labelledby="code-title">
+  <h2 id="code-title">The code behind it</h2>
+  <div class="pair">
+    <app-code-sample [code]="pageCode" />
+    <app-code-sample [code]="providersCode()" [mark]="providersMark()" />
+  </div>
+</section>
+
+<app-in-depth />
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own project, create a <code>RecipePage</code> for <code>recipes/:id</code> with a
+      heading that shows the id, a note input, and a “Next” link to the following recipe.
+    </p>
+    <ol>
+      <li>Type a note and press Next. See what happens to it.</li>
+      <li>Then make each recipe start with an empty note, without a new component.</li>
+    </ol>
+  </ng-container>
+  <ng-container done-when>
+    Pressing Next changes the heading from “Recipe 1” to “Recipe 2” and empties the input. Before
+    your change, the note stayed.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="recipeCode" [mark]="solutionLine" />
+    <p>
+      The route is <code>&#123; path: 'recipes/:id', component: RecipePage &#125;</code>, with
+      <code>withComponentInputBinding()</code>.
+    </p>
+  </ng-container>
+</app-build-it>
