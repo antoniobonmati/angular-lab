@@ -398,7 +398,14 @@ export const DEEP_KNOWLEDGE: Level = {
                   (m) => m.ThePageIsHtmlThenItWakesUp,
                 ),
             },
-            { slug: 'wake-only-what-changed', title: 'Wake only what changed' },
+            {
+              slug: 'wake-only-what-changed',
+              title: 'Wake only what changed',
+              load: () =>
+                import('../lessons/wake-only-what-changed/wake-only-what-changed').then(
+                  (m) => m.WakeOnlyWhatChanged,
+                ),
+            },
             { slug: 'renders-without-zones', title: 'Renders without zones' },
           ],
         },

@@ -1,0 +1,11 @@
+/* Filled with the server's HTML, so it has no styles of its own. */
+.demo:not(:empty) {
+  padding: 12px 16px;
+  border: 2px solid var(--line);
+  border-radius: 14px;
+}
+
+.awake {
+  margin-top: 12px;
+  font-weight: 700;
+}
