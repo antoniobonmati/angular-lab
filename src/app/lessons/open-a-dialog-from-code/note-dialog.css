@@ -1,0 +1,27 @@
+dialog {
+  width: min(360px, calc(100vw - 32px));
+  padding: 20px;
+  border: 2px solid var(--control);
+  border-radius: 16px;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+dialog::backdrop {
+  background: rgb(0 0 0 / 60%);
+}
+
+/* An empty line keeps its place, so that what is missing shows. */
+[data-line] {
+  min-height: calc(1.6em + 14px);
+  margin-bottom: 8px;
+  padding: 5px 10px;
+  border: 2px dashed var(--line);
+  border-radius: 10px;
+}
+
+form {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 12px;
+}

@@ -115,7 +115,14 @@ export const DEEP_KNOWLEDGE: Level = {
                   (m) => m.StopXssAtTheTemplate,
                 ),
             },
-            { slug: 'open-a-dialog-from-code', title: 'Open a dialog from code' },
+            {
+              slug: 'open-a-dialog-from-code',
+              title: 'Open a dialog from code',
+              load: () =>
+                import('../lessons/open-a-dialog-from-code/open-a-dialog-from-code').then(
+                  (m) => m.OpenADialogFromCode,
+                ),
+            },
           ],
         },
         {
