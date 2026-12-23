@@ -32,6 +32,10 @@ async function render() {
       await shows('only for the signed in');
     },
     demo: () => host.querySelector('[data-demo] nav'),
+    signInButton: () => host.querySelector<HTMLButtonElement>('[data-demo] button')!,
+    /** Whether the keyboard is somewhere inside the demo's box. */
+    focusInDemo: () =>
+      !!host.querySelector('[data-demo]')?.parentElement?.contains(document.activeElement),
     marked: () => host.querySelector('.code mark')?.textContent,
   };
 }
@@ -82,6 +86,17 @@ describe('Stop or redirect a visit', () => {
 
     await lesson.signIn();
     expect(lesson.loads()).toEqual(['loadChildren', 'loadComponent']);
+  });
+
+  it('keeps the focus in the demo when signing in removes the button', async () => {
+    const lesson = await render();
+    await lesson.predict(0);
+    await lesson.run();
+    lesson.signInButton().focus();
+
+    await lesson.signIn();
+
+    expect(lesson.focusInDemo()).toBe(true);
   });
 
   it('asks for a new prediction when the guard changes', async () => {

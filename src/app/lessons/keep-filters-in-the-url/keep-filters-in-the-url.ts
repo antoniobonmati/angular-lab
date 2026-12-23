@@ -9,10 +9,10 @@ import {
 } from '@angular/core';
 import { BuildIt } from '../../lesson/build-it';
 import { CodeSample } from '../../lesson/code-sample';
+import { DemoRouter } from '../../lesson/demo-router/demo-router';
 import { Experiment } from '../../lesson/experiment';
 import { Progress } from '../../progress';
 import { SIGNAL_ROUTES, URL_ROUTES } from './book-shop';
-import { DemoRouter } from './demo-router';
 
 @Component({
   selector: 'app-keep-filters-in-the-url',

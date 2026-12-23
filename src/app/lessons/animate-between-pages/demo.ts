@@ -113,6 +113,6 @@ export const galleryRoutes: Routes = [
     </nav>
     <router-outlet />
   `,
-  styleUrl: '../share-a-store/demo-shell.css',
+  styleUrl: '../../lesson/demo-router/demo-shell.css',
 })
 export class DemoGallery {}

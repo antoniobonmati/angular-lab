@@ -110,6 +110,6 @@ export const bookRoutes: Routes = [{ path: 'books/:id', component: BookPage }];
     </nav>
     <router-outlet />
   `,
-  styleUrl: '../share-a-store/demo-shell.css',
+  styleUrl: '../../lesson/demo-router/demo-shell.css',
 })
 export class DemoBooks {}

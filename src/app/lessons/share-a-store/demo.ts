@@ -67,7 +67,7 @@ export class CartPage {
     </nav>
     <router-outlet />
   `,
-  styleUrl: './demo-shell.css',
+  styleUrl: '../../lesson/demo-router/demo-shell.css',
 })
 export class DemoShop {}
 

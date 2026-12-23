@@ -60,7 +60,7 @@ export const libraryRoutes: () => Routes = () => [
       </ol>
     </div>
   `,
-  styleUrl: '../share-a-store/demo-shell.css',
+  styleUrl: '../../lesson/demo-router/demo-shell.css',
   styles: `
     ol {
       margin: 0;

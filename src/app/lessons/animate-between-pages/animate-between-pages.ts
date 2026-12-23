@@ -1,7 +1,6 @@
 import {
   Component,
   computed,
-  DestroyRef,
   DOCUMENT,
   ElementRef,
   inject,
@@ -17,9 +16,9 @@ import {
 } from '@angular/router';
 import { BuildIt } from '../../lesson/build-it';
 import { CodeSample } from '../../lesson/code-sample';
+import { DemoApp } from '../../lesson/demo-router/demo-app';
 import { Experiment } from '../../lesson/experiment';
 import { Progress } from '../../progress';
-import { DemoApp } from '../share-a-store/demo-router';
 import { countTransitions, DemoGallery, galleryRoutes, TransitionLog } from './demo';
 import { InDepth } from './in-depth';
 
@@ -109,10 +108,6 @@ export const pageTransitions = withViewTransitions({
 }`;
 
   protected readonly solutionLine = 'transition.skipTransition()';
-
-  constructor() {
-    inject(DestroyRef).onDestroy(() => this.demo.stop());
-  }
 
   protected setOnlyNewPages(onlyNewPages: boolean): void {
     this.demo.stop();

@@ -1,20 +1,11 @@
-import {
-  Component,
-  computed,
-  DestroyRef,
-  ElementRef,
-  inject,
-  input,
-  signal,
-  viewChild,
-} from '@angular/core';
+import { Component, computed, ElementRef, inject, input, signal, viewChild } from '@angular/core';
 import { provideRouter, Router } from '@angular/router';
 import { BuildIt } from '../../lesson/build-it';
 import { CodeSample } from '../../lesson/code-sample';
+import { DemoApp } from '../../lesson/demo-router/demo-app';
 import { Experiment } from '../../lesson/experiment';
 import { Progress } from '../../progress';
 import { DemoShop, shopRoutes, StoreLog } from './demo';
-import { DemoApp } from './demo-router';
 import { InDepth } from './in-depth';
 
 interface Result {
@@ -116,10 +107,6 @@ export const draftRoutes: Routes = [
 ];`;
 
   protected readonly solutionLine = 'providers: [DraftStore],';
-
-  constructor() {
-    inject(DestroyRef).onDestroy(() => this.demo.stop());
-  }
 
   protected setOnChildren(onChildren: boolean): void {
     this.demo.stop();

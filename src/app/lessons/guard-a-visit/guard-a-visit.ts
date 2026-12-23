@@ -1,19 +1,10 @@
-import {
-  Component,
-  computed,
-  DestroyRef,
-  ElementRef,
-  inject,
-  input,
-  signal,
-  viewChild,
-} from '@angular/core';
+import { Component, computed, ElementRef, inject, input, signal, viewChild } from '@angular/core';
 import { provideRouter, Router } from '@angular/router';
 import { BuildIt } from '../../lesson/build-it';
 import { CodeSample } from '../../lesson/code-sample';
+import { DemoApp } from '../../lesson/demo-router/demo-app';
 import { Experiment } from '../../lesson/experiment';
 import { Progress } from '../../progress';
-import { DemoApp } from '../share-a-store/demo-router';
 import { DemoSite, guardedRoutes, LoadLog, Session } from './demo';
 import { InDepth } from './in-depth';
 
@@ -93,10 +84,6 @@ export const editRoutes: Routes = [
 ];`;
 
   protected readonly solutionLine = 'canDeactivate: [unsavedChanges]';
-
-  constructor() {
-    inject(DestroyRef).onDestroy(() => this.demo.stop());
-  }
 
   protected setUseCanMatch(useCanMatch: boolean): void {
     this.demo.stop();

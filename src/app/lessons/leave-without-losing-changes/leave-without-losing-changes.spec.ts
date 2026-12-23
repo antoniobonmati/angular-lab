@@ -1,4 +1,4 @@
-import { Location, PlatformLocation } from '@angular/common';
+import { Location, LocationStrategy } from '@angular/common';
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import {
@@ -10,8 +10,8 @@ import {
   withRouterConfig,
 } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
+import { MemoryLocation } from '../../lesson/demo-router/memory-location';
 import { Progress } from '../../progress';
-import { MemoryHistory } from '../keep-filters-in-the-url/memory-history';
 import { LeaveWithoutLosingChanges } from './leave-without-losing-changes';
 
 const slug = 'leave-without-losing-changes';
@@ -153,7 +153,7 @@ describe('Leave without losing changes: the claims', () => {
     const guard: { asked: number; answer: boolean | UrlTree } = { asked: 0, answer: true };
     TestBed.configureTestingModule({
       providers: [
-        { provide: PlatformLocation, useClass: MemoryHistory },
+        { provide: LocationStrategy, useValue: new MemoryLocation('/', '') },
         provideRouter(
           [
             { path: 'list', component: Note },

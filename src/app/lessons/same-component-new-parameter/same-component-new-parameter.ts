@@ -1,13 +1,4 @@
-import {
-  Component,
-  computed,
-  DestroyRef,
-  ElementRef,
-  inject,
-  input,
-  signal,
-  viewChild,
-} from '@angular/core';
+import { Component, computed, ElementRef, inject, input, signal, viewChild } from '@angular/core';
 import {
   provideRouter,
   Router,
@@ -16,9 +7,9 @@ import {
 } from '@angular/router';
 import { BuildIt } from '../../lesson/build-it';
 import { CodeSample } from '../../lesson/code-sample';
+import { DemoApp } from '../../lesson/demo-router/demo-app';
 import { Experiment } from '../../lesson/experiment';
 import { Progress } from '../../progress';
-import { DemoApp } from '../share-a-store/demo-router';
 import { bookRoutes, DemoBooks, NewPageForNewId, PageLog } from './demo';
 import { InDepth } from './in-depth';
 
@@ -107,10 +98,6 @@ export class RecipePage {
 export const recipeRoutes: Routes = [{ path: 'recipes/:id', component: RecipePage }];`;
 
   protected readonly solutionLine = "linkedSignal({ source: this.id, computation: () => '' })";
-
-  constructor() {
-    inject(DestroyRef).onDestroy(() => this.demo.stop());
-  }
 
   protected setNeverReuse(neverReuse: boolean): void {
     this.demo.stop();

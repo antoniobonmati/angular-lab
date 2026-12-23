@@ -9,9 +9,9 @@ import {
 } from '@angular/core';
 import { BuildIt } from '../../lesson/build-it';
 import { CodeSample } from '../../lesson/code-sample';
+import { DemoRouter } from '../../lesson/demo-router/demo-router';
 import { Experiment } from '../../lesson/experiment';
 import { Progress } from '../../progress';
-import { DemoRouter } from '../keep-filters-in-the-url/demo-router';
 import { LIBRARY_PROVIDERS, PAGE_LOADS_ROUTES, RESOLVED_ROUTES } from './library';
 
 @Component({

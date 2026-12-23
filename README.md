@@ -68,6 +68,7 @@ src/
       injector-tree      lines between boxes, and traced lookups
       code-sample        code with one piece marked
       build-it           "Now build it": the task, and the solution in a <details>
+      demo-router/       a real Router in a second small app inside the page
     lessons/             one folder for each written lesson
     not-found-page.ts
 e2e/                     browser tests and the static server they run against; a level's
@@ -138,6 +139,13 @@ While prerendering there is no delay, so the build never waits.
    The columns of `grid` are at least 350px wide; a lesson whose code is longer sets `--column` on
    it. A long "In depth" may be its own `app-in-depth` component, which lists the sheet too and has
    an `h2` followed by the `columns`.
+
+   A demo that needs routing runs it in `demo-router/`, which keeps the addresses in memory, so
+   the visitor's address bar and history never change. For routes only, use
+   `<app-demo-router [routes]>`: it shows the demo's address and a Back button. For a root
+   component, providers or first address of its own, create `new DemoApp()` in a field of the
+   lesson, call `start()` on Run and `stop()` when the switch changes; its root may list
+   `demo-shell.css` for the look of its menu.
 
 4. Add `load` to the lesson's entry in the level's file, `src/app/curriculum/<level-slug>.ts`:
 

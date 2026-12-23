@@ -1,19 +1,10 @@
-import {
-  Component,
-  computed,
-  DestroyRef,
-  ElementRef,
-  inject,
-  input,
-  signal,
-  viewChild,
-} from '@angular/core';
+import { Component, computed, ElementRef, inject, input, signal, viewChild } from '@angular/core';
 import { PreloadAllModules, provideRouter, Router, withPreloading } from '@angular/router';
 import { BuildIt } from '../../lesson/build-it';
 import { CodeSample } from '../../lesson/code-sample';
+import { DemoApp } from '../../lesson/demo-router/demo-app';
 import { Experiment } from '../../lesson/experiment';
 import { Progress } from '../../progress';
-import { DemoApp } from '../share-a-store/demo-router';
 import { DemoLibrary, libraryRoutes, LoadLog } from './demo';
 import { InDepth } from './in-depth';
 
@@ -87,10 +78,6 @@ export const helpRoutes: Routes = [
 ];`;
 
   protected readonly solutionLine = "loadComponent: () => import('./help-page')";
-
-  constructor() {
-    inject(DestroyRef).onDestroy(() => this.demo.stop());
-  }
 
   protected setPreload(preload: boolean): void {
     this.demo.stop();

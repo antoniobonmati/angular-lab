@@ -1,26 +1,20 @@
-// A second, small Angular application inside the lesson's page, with its own real Router.
-// Its history is kept in memory, so running it never leaves the page or changes the visitor's
-// address. The Navigation lessons share it.
-import { Location, PlatformLocation } from '@angular/common';
+// A demo application with the demo's address and a Back button above it. The demo gives only
+// its routes; its root is a router outlet, and the lesson drives it with the methods here.
+import { Location } from '@angular/common';
 import {
   afterNextRender,
   ApplicationRef,
   Component,
-  DestroyRef,
-  DOCUMENT,
   ElementRef,
   EnvironmentProviders,
-  inject,
   input,
   Provider,
   signal,
   viewChild,
 } from '@angular/core';
-import { createApplication } from '@angular/platform-browser';
 import {
   NavigationCancel,
   NavigationEnd,
-  NavigationStart,
   provideRouter,
   Router,
   RouterOutlet,
@@ -28,13 +22,12 @@ import {
   withComponentInputBinding,
 } from '@angular/router';
 import { filter, firstValueFrom } from 'rxjs';
-import { MemoryHistory } from './memory-history';
+import { DemoApp } from './demo-app';
 
 @Component({
   selector: 'app-demo-root',
   imports: [RouterOutlet],
   template: '<router-outlet />',
-  styles: ':host { display: block; }',
 })
 class DemoRoot {}
 
@@ -47,7 +40,7 @@ class DemoRoot {}
         Demo address <code>{{ address() }}</code>
       </p>
     </div>
-    <div class="screen" tabindex="-1" #screen></div>
+    <div class="screen" #screen></div>
   `,
   styleUrl: './demo-router.css',
 })
@@ -57,9 +50,8 @@ export class DemoRouter {
 
   protected readonly address = signal('/');
   private readonly screen = viewChild.required<ElementRef<HTMLElement>>('screen');
-  private readonly document = inject(DOCUMENT);
+  private readonly demo = new DemoApp();
   private app?: ApplicationRef;
-  private destroyed = false;
   private opened!: () => void;
   /** Resolves when the demo's first page is open. */
   readonly ready = new Promise<void>((resolve) => (this.opened = resolve));
@@ -67,10 +59,6 @@ export class DemoRouter {
   constructor() {
     // Only in the browser: the prerendered page has an empty screen.
     afterNextRender(() => void this.start());
-    inject(DestroyRef).onDestroy(() => {
-      this.destroyed = true;
-      this.app?.destroy();
-    });
   }
 
   /** What the demo shows. */
@@ -120,35 +108,22 @@ export class DemoRouter {
 
   /** Never settles once the demo is gone, so an interrupted run simply stops. */
   private whileHere(work: Promise<unknown>): Promise<void> {
-    return new Promise((resolve) => void work.then(() => this.destroyed || resolve()));
+    return new Promise((resolve) => void work.then(() => this.app!.destroyed || resolve()));
   }
 
   private async start(): Promise<void> {
-    const app = await createApplication({
-      providers: [
-        provideRouter(this.routes(), withComponentInputBinding()),
-        { provide: PlatformLocation, useClass: MemoryHistory },
-        ...this.providers(),
-      ],
+    const app = await this.demo.start(this.element, {
+      root: DemoRoot,
+      providers: [provideRouter(this.routes(), withComponentInputBinding()), ...this.providers()],
+      url: '/',
     });
-    if (this.destroyed) {
-      app.destroy();
-      return;
-    }
+    if (!app) return;
     this.app = app;
     const router = app.injector.get(Router);
-    let hadFocus = false;
+    this.address.set(router.url);
     router.events.subscribe((event) => {
-      if (event instanceof NavigationStart) {
-        hadFocus = this.element.contains(this.document.activeElement);
-      } else if (event instanceof NavigationEnd) {
-        this.address.set(router.url);
-        // The new page may have removed what the keyboard was on.
-        if (hadFocus && !this.element.contains(this.document.activeElement)) this.element.focus();
-      }
+      if (event instanceof NavigationEnd) this.address.set(router.url);
     });
-    app.bootstrap(DemoRoot, this.element.appendChild(this.document.createElement('app-demo-root')));
-    await app.whenStable();
     this.opened();
   }
 }
