@@ -1,0 +1,92 @@
+<app-experiment
+  question="The three panels are closed. How many Report components has Angular created?"
+  [choices]="[0, 1, 3]"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p class="intro">
+      A <b>Panel</b> draws what you put between its tags, <code>&lt;ng-content /&gt;</code>, only
+      while it is open: the slot is inside an <code>&#64;if</code>. A page writes three panels, each
+      with an <code>&lt;app-report /&gt;</code> between its tags. Each report takes a number when it
+      is created.
+    </p>
+    <label class="switch blue">
+      <input #box type="checkbox" [checked]="templates()" (change)="setTemplates(box.checked)" />
+      <span>The page wraps each report in <code>&lt;ng-template&gt;</code></span>
+    </label>
+  </div>
+
+  <div stage>
+    @if (round()) {
+      <div class="demo">
+        @for (current of [round()]; track current) {
+          @if (templates()) {
+            <app-in-templates />
+          } @else {
+            <app-written-between />
+          }
+        }
+      </div>
+      <p class="note">Open a panel, close it and open it again. Watch the report’s number.</p>
+    } @else {
+      <ul class="plan">
+        <li>Draw a page with three closed panels</li>
+        <li>Count the reports that were created</li>
+      </ul>
+    }
+  </div>
+
+  @if (result(); as result) {
+    <div class="answer">
+      <h2>
+        @if (result.guess === result.created) {
+          Right: {{ result.created }}.
+        } @else {
+          You said {{ result.guess }}. Angular created {{ result.created }}.
+        }
+      </h2>
+      @if (result.templates) {
+        <p>
+          An <code>&lt;ng-template&gt;</code> is a recipe, not a component. Nothing exists until the
+          panel stamps it, and closing the panel destroys what was stamped.
+        </p>
+      } @else {
+        <p>
+          The reports belong to the <b>page</b>, which wrote them. Angular creates them while it
+          renders the page. <code>&lt;ng-content /&gt;</code> only says where to put what already
+          exists, so a closed panel just leaves it out of the screen.
+        </p>
+        <p>Turn the switch on and predict again.</p>
+      }
+    </div>
+  }
+</app-experiment>
+
+<section class="code" aria-labelledby="code-title">
+  <h2 id="code-title">The code behind it</h2>
+  <div class="grid">
+    <app-code-sample [code]="panelCode" mark="<ng-content />" />
+    <app-code-sample [code]="pageCode()" mark="<app-report />" />
+  </div>
+</section>
+
+<app-in-depth />
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own project, create a <code>Chart</code> component that logs “Chart created” in its
+      constructor. Then make a panel that creates its body only while it is open, and put the chart
+      in it.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    The console says nothing when the page loads, and “Chart created” each time you open the panel.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="lazyPanelCode" />
+    <app-code-sample [code]="reportPageCode" mark="<ng-template>" />
+    <app-code-sample [code]="chartCode" />
+  </ng-container>
+</app-build-it>

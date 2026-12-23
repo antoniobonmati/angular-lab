@@ -67,7 +67,14 @@ export const DEEP_KNOWLEDGE: Level = {
                   (m) => m.InputsOutputsTwoWay,
                 ),
             },
-            { slug: 'content-projection', title: 'Let the parent fill the gaps' },
+            {
+              slug: 'content-projection',
+              title: 'Let the parent fill the gaps',
+              load: () =>
+                import('../lessons/content-projection/content-projection').then(
+                  (m) => m.ContentProjection,
+                ),
+            },
             {
               slug: 'reach-into-your-template',
               title: 'Reach into your own template',
