@@ -1,0 +1,42 @@
+:host {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.chrome {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid var(--line);
+}
+
+.back {
+  flex: none;
+  min-width: 44px;
+  min-height: 44px;
+  border: 2px solid var(--control);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+p {
+  min-width: 0;
+  color: var(--soft);
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+
+code {
+  color: var(--ink);
+  font-size: 1rem;
+}
+
+/* Tall enough for the pages of a demo, so the lesson does not jump as they change. */
+.screen {
+  min-height: 17rem;
+}

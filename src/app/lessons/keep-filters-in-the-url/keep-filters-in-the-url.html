@@ -1,0 +1,141 @@
+<app-experiment
+  question="You show only the history books, open one, and press Back. How many books does the list show?"
+  [choices]="[0, 2, 5]"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p class="intro">
+      A book shop lists <b>5 books</b>, and 2 of them are history. The chosen topic lives in a
+      signal in the list page. Visitors pick a topic, open a book, and go back.
+    </p>
+    <label class="switch">
+      <input #url type="checkbox" [checked]="inUrl()" (change)="setInUrl(url.checked)" />
+      Keep the topic in the URL
+    </label>
+  </div>
+
+  <div stage>
+    <div class="demo" [attr.inert]="result() ? null : ''">
+      @for (current of [round()]; track current) {
+        <app-demo-router [routes]="routes()" />
+      }
+    </div>
+    <p class="note">
+      A real router and real pages, with an address of their own: yours does not change. “Run it”
+      picks history, opens a book and presses Back.
+    </p>
+  </div>
+
+  @if (result(); as result) {
+    <div class="answer">
+      <h2>
+        @if (result.guess === result.count) {
+          Right: {{ result.count }}.
+        } @else {
+          You said {{ result.guess }}. It is {{ result.count }}.
+        }
+      </h2>
+      @if (inUrl()) {
+        <p>
+          The address said <code>?topic=history</code>. Back returned to that address, and the
+          router gave the topic to the new list. A link to it, or a reload, shows the same books.
+        </p>
+      } @else {
+        <p>
+          The router destroyed the list when you opened the book, and built a new one when you came
+          back. The new one starts again at “all”. The address never knew about your choice.
+        </p>
+        <p>Now turn the switch on and predict again.</p>
+      }
+    </div>
+  }
+</app-experiment>
+
+<section class="code" aria-labelledby="code-title">
+  <h2 id="code-title">The code behind it</h2>
+  <div class="pair">
+    <div>
+      <h3>The problem: state in the page</h3>
+      <app-code-sample [code]="signalCode" mark="signal('all')" />
+    </div>
+    <div>
+      <h3>The fix: state in the address</h3>
+      <app-code-sample [code]="urlCode" mark="readonly topic = input<string>();" />
+    </div>
+  </div>
+</section>
+
+<section class="depth">
+  <h2>In depth</h2>
+  <div class="columns">
+    <section>
+      <h3>What belongs in the URL</h3>
+      <p>
+        What somebody should get again after Back, a reload or a shared link: a search, filters,
+        sorting, a page number, the open tab. Not passwords or private data, because addresses are
+        saved in the browser’s history.
+      </p>
+    </section>
+
+    <section>
+      <h3>A missing parameter is <code>undefined</code></h3>
+      <p>
+        With <code>withComponentInputBinding()</code>, an input whose parameter is not in the
+        address is set to <code>undefined</code> by default, even if you gave the input a value.
+        Every value that does arrive is text.
+      </p>
+      <app-code-sample [code]="defaultCode" mark="numberAttribute(value, 1)" />
+    </section>
+
+    <section>
+      <h3>The page is not built again</h3>
+      <p>
+        When only the query changes, the router keeps the component and sets its input. Work out
+        what depends on it with <code>computed()</code>. Code in the constructor would not run
+        again.
+      </p>
+    </section>
+
+    <section>
+      <h3>Why <code>replaceUrl</code></h3>
+      <p>
+        Without it, each choice adds an entry to the history, and Back walks through every filter
+        before it leaves the list. With it, the new address takes the place of the old one.
+      </p>
+    </section>
+
+    <section>
+      <h3>Keep the other parameters</h3>
+      <p>
+        A navigation replaces the whole query. Ask to merge when the address holds more than the one
+        you change. A value of <code>null</code> removes a parameter.
+      </p>
+      <app-code-sample [code]="mergeCode" mark="queryParamsHandling: 'merge'" />
+    </section>
+
+    <section>
+      <h3>When a signal is enough</h3>
+      <p>
+        An open menu or a highlighted row is not worth coming back to. Keep that in a signal in the
+        component, which is simpler.
+      </p>
+    </section>
+  </div>
+</section>
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own project, give a list a few filter links, and keep the chosen filter in the URL.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    The address changes as you choose, and reloading the page, or opening the address in a new tab,
+    shows the same filtered list.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="listCode" mark="readonly colour = input<string>();" />
+    <app-code-sample [code]="routesCode" mark="withComponentInputBinding()" />
+  </ng-container>
+</app-build-it>

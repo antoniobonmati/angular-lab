@@ -85,7 +85,14 @@ export const CONSOLIDATION: Level = {
           title: 'Navigation',
           question: 'What belongs in the URL?',
           lessons: [
-            { slug: 'keep-filters-in-the-url', title: 'Keep filters in the URL' },
+            {
+              slug: 'keep-filters-in-the-url',
+              title: 'Keep filters in the URL',
+              load: () =>
+                import('../lessons/keep-filters-in-the-url/keep-filters-in-the-url').then(
+                  (m) => m.KeepFiltersInTheUrl,
+                ),
+            },
             { slug: 'a-layout-that-stays', title: 'A layout that stays' },
             { slug: 'load-before-the-page-opens', title: 'Load before the page opens' },
             { slug: 'leave-without-losing-changes', title: 'Leave without losing changes' },
