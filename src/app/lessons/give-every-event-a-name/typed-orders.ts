@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, DestroyRef, inject, signal } from '@angular/core';
 
 type OrderEvent =
   | { name: 'order-placed'; order: number }
@@ -8,7 +8,7 @@ type OrderEvent =
 @Component({
   selector: 'app-typed-orders',
   template: `
-    @for (line of lines(); track line) {
+    @for (line of lines(); track $index) {
       <p>{{ line }}</p>
     }
   `,
@@ -21,6 +21,7 @@ export class TypedOrders {
     for (const name of ['order-placed', 'order-paid', 'order-shipped'] as const) {
       source.addEventListener(name, (event) => this.add(event));
     }
+    inject(DestroyRef).onDestroy(() => source.close());
   }
 
   private add(event: MessageEvent<string>): void {

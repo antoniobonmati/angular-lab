@@ -167,4 +167,37 @@ describe('What an event looks like', () => {
       lesson.all('app-build-it a').some((a) => a?.includes('Let the server speak first')),
     ).toBe(true);
   });
+
+  it('shows exactly the text the demo sends, with the switch off and on', async () => {
+    const lesson = await render();
+    const send = vi.spyOn(DemoEventServer.prototype, 'send');
+    const shown = () =>
+      [...lesson.host.querySelectorAll('[setup] code, .code app-code-sample code')]
+        .map((code) => code.textContent ?? '')
+        .filter((code) => code.startsWith(':'));
+
+    for (const [complete, guess] of [
+      [false, 1],
+      [true, 2],
+    ] as const) {
+      if (complete) await lesson.toggle();
+      send.mockClear();
+      await lesson.predict(guess);
+      await lesson.run();
+      await lesson.settle(4000);
+
+      const sent = send.mock.calls.map(([text]) => text).join('');
+      expect(shown()).toEqual([sent, sent]);
+      expect(sent.endsWith('\n\n')).toBe(complete);
+    }
+  });
+
+  it('keeps both spaces of the two-space example visible', async () => {
+    const lesson = await render();
+
+    const codes = [...lesson.host.querySelectorAll('app-in-depth code')].map(
+      (code) => code.textContent,
+    );
+    expect(codes).toContain('data:\u00a0\u00a01');
+  });
 });

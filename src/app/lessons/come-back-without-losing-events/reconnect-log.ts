@@ -1,9 +1,9 @@
-import { Component, signal } from '@angular/core';
+import { Component, DestroyRef, inject, signal } from '@angular/core';
 
 @Component({
   selector: 'app-reconnect-log',
   template: `
-    @for (line of lines(); track line) {
+    @for (line of lines(); track $index) {
       <p>{{ line }}</p>
     }
   `,
@@ -16,6 +16,7 @@ export class ReconnectLog {
     for (const name of ['order-placed', 'order-paid', 'order-shipped']) {
       source.addEventListener(name, (event) => this.add(event));
     }
+    inject(DestroyRef).onDestroy(() => source.close());
   }
 
   private add(event: MessageEvent<string>): void {

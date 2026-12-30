@@ -55,13 +55,14 @@ export class ComeBackWithoutLosingEvents {
   }
 
   protected readonly pageCode = `source.onerror = () => {
-  if (source.readyState === source.CLOSED) return;
-  // CONNECTING: the browser is already trying again.
-  reconnecting.set('Reconnecting');
+  // CONNECTING: it is trying again. CLOSED: it gave up.
+  const gaveUp = source.readyState === source.CLOSED;
+  status.set(gaveUp ? 'Disconnected' : 'Reconnecting');
 };
-source.onopen = () => reconnecting.set('');`;
+source.onopen = () => status.set('');`;
 
-  protected readonly serverCode = `// A page that comes back says what it saw last; send what it missed.
+  protected readonly serverCode = `// An EventSource that connects again says what
+// it saw last: send what it missed.
 const last = Number(request.headers['last-event-id'] ?? history.length);
 for (const event of history.slice(last)) write(response, event);`;
 
@@ -70,7 +71,7 @@ for (const event of history.slice(last)) write(response, event);`;
   protected readonly solutionCode = `@Component({
   selector: 'app-reconnect-log',
   template: \`
-    @for (line of lines(); track line) {
+    @for (line of lines(); track $index) {
       <p>{{ line }}</p>
     }
   \`,
@@ -83,6 +84,7 @@ export class ReconnectLog {
     for (const name of ['order-placed', 'order-paid', 'order-shipped']) {
       source.addEventListener(name, (event) => this.add(event));
     }
+    inject(DestroyRef).onDestroy(() => source.close());
   }
 
   private add(event: MessageEvent<string>): void {

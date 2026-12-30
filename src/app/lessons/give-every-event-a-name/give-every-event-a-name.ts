@@ -58,7 +58,7 @@ data: {"order":3}`;
 
   protected readonly onmessageCode = `const source = new EventSource('/orders/stream');
 source.onmessage = (event) => {
-  // hears only the events with no event: field
+  // hears events with no event: field, and "event: message"
 };`;
 
   protected readonly byNameCode = `source.addEventListener('order-paid', (event) => {
@@ -75,7 +75,7 @@ source.onmessage = (event) => {
 @Component({
   selector: 'app-typed-orders',
   template: \`
-    @for (line of lines(); track line) {
+    @for (line of lines(); track $index) {
       <p>{{ line }}</p>
     }
   \`,
@@ -88,6 +88,7 @@ export class TypedOrders {
     for (const name of ['order-placed', 'order-paid', 'order-shipped'] as const) {
       source.addEventListener(name, (event) => this.add(event));
     }
+    inject(DestroyRef).onDestroy(() => source.close());
   }
 
   private add(event: MessageEvent<string>): void {

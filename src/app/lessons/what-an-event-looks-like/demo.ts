@@ -3,6 +3,18 @@ import { DemoEventServer } from '../../demo-api/demo-event-source';
 
 const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
+/**
+ * What the server sends, in pieces. The lesson shows these pieces joined, so what the visitor
+ * reads is what travels.
+ */
+export const streamChunks = (complete: boolean): readonly string[] => [
+  ': still here\n\n',
+  'data: {"order":1}\n\n',
+  'who: me\n\n',
+  // Without the switch, the last event never gets its blank line.
+  `data: {"order":2}${complete ? '\n\n' : '\n'}`,
+];
+
 /** The demo: the raw stream arrives in pieces, and the page hears what the browser makes of it. */
 @Component({
   selector: 'app-event-wire',
@@ -45,14 +57,7 @@ export class Wire {
     const source = server.connect('/orders/stream');
     source.onmessage = ({ data }) => this.heard.update((heard) => [...heard, data]);
 
-    const end = this.complete() ? '\n\n' : '\n';
-    const chunks = [
-      ': still here\n\n',
-      'data: {"order":1}\n\n',
-      'who: me\n\n',
-      `data: {"order":2}${end}`,
-    ];
-    for (const chunk of chunks) {
+    for (const chunk of streamChunks(this.complete())) {
       await pause(600);
       if (this.dropped) return null;
       server.send(chunk);

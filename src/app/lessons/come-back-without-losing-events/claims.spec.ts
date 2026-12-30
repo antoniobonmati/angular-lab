@@ -1,8 +1,11 @@
-// What the lesson says about reconnecting, checked against the demo server. The e2e test in
-// e2e/deep-knowledge/demo-event-source.spec.ts holds that server against the browser's own
-// EventSource, so these checks hold for the real one too. The timing and the Last-Event-ID header
-// are checked in the installed Chromium, not here.
+// What the lesson says about reconnecting, checked against the demo server. The server's likeness
+// to the browser is checked separately: reconnecting, its timing and the Last-Event-ID header were
+// checked in the installed Chromium against server.mjs.
+import { signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { DemoEventServer } from '../../demo-api/demo-event-source';
+import { ComeBackWithoutLosingEvents } from './come-back-without-losing-events';
 
 const tick = () => new Promise((resolve) => setTimeout(resolve, 0));
 
@@ -54,7 +57,7 @@ describe('Come back without losing events: in depth', () => {
     server.close();
   });
 
-  it('a refused connection fires error with readyState CLOSED, and never tries again', async () => {
+  it('an error status fires error with readyState CLOSED, and it never tries again', async () => {
     const server = new DemoEventServer(() => false);
     const source = server.connect('/orders/stream');
     const heard: string[] = [];
@@ -66,5 +69,33 @@ describe('Come back without losing events: in depth', () => {
     await new Promise((resolve) => setTimeout(resolve, 100));
 
     expect([heard, source.readyState, server.requests()]).toEqual([['error 2'], 2, 1]);
+  });
+
+  it('the label code on the page says Disconnected once the source gives up', async () => {
+    TestBed.configureTestingModule({ providers: [provideRouter([])] });
+    const fixture = TestBed.createComponent(ComeBackWithoutLosingEvents);
+    fixture.componentRef.setInput('slug', 'come-back-without-losing-events');
+    await fixture.whenStable();
+    const samples = [...fixture.nativeElement.querySelectorAll('app-code-sample code')]
+      .map((code: Element) => code.textContent ?? '')
+      .filter((code) => code.includes('source.onopen'));
+    expect(samples).toHaveLength(2); // the code behind it, and in depth
+
+    for (const sample of samples) {
+      let requests = 0;
+      // Accepts once, then answers with an error status.
+      const server = new DemoEventServer(() => ++requests === 1, 20);
+      const source = server.connect('/orders/stream');
+      const status = signal('');
+      new Function('source', 'status', sample)(source, status);
+      await tick();
+
+      server.drop();
+      expect([source.readyState, status()]).toEqual([0, 'Reconnecting']);
+      await new Promise((resolve) => setTimeout(resolve, 60));
+
+      expect([source.readyState, status()]).toEqual([2, 'Disconnected']);
+      server.close();
+    }
   });
 });

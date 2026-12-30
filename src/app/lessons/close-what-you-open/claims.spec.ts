@@ -1,9 +1,9 @@
-// What the lesson says about closing, checked against the demo server. The e2e test in
-// e2e/deep-knowledge/demo-event-source.spec.ts holds that server against the browser's own
-// EventSource, so these checks hold for the real one too. The six-connection limit is checked in
-// the installed Chromium, not here.
+// What the lesson says about closing, checked against the demo server. close() and the
+// six-connection limit were also checked in the installed Chromium against server.mjs.
 import { Component, DestroyRef, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TestBed } from '@angular/core/testing';
+import { Observable } from 'rxjs';
 import { DemoEventServer } from '../../demo-api/demo-event-source';
 
 const tick = () => new Promise((resolve) => setTimeout(resolve, 0));
@@ -101,5 +101,28 @@ describe('Close what you open: in depth', () => {
     await new Promise((resolve) => setTimeout(resolve, 50));
 
     expect([source.readyState, server.requests(), server.open()]).toEqual([2, 1, 0]);
+  });
+
+  it('takeUntilDestroyed ends a wrapped source, and its teardown closes it', async () => {
+    await withDemoServer(async (server) => {
+      @Component({ selector: 'app-wrapped', template: '' })
+      class Wrapped {
+        constructor() {
+          new Observable(() => {
+            const source = new EventSource('/orders/stream');
+            return () => source.close();
+          })
+            .pipe(takeUntilDestroyed())
+            .subscribe();
+        }
+      }
+      const fixture = TestBed.createComponent(Wrapped);
+      await tick();
+      expect(server.open()).toBe(1);
+
+      fixture.destroy();
+
+      expect(server.open()).toBe(0);
+    });
   });
 });

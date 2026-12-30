@@ -1,5 +1,5 @@
 <app-experiment
-  question="How many of the three events does onmessage hear?"
+  question="How many of the three events does the page hear?"
   [choices]="[0, 1, 2, 3]"
   [(choice)]="guess"
   (run)="run()"
@@ -24,7 +24,7 @@
         <app-event-names [named]="named()" />
       </div>
     }
-    <p class="note">Each line is one event: the name it was sent under, and its data.</p>
+    <p class="note">Each line is one event that reached your code: its type, and its data.</p>
   </div>
 
   @if (result(); as result) {
@@ -39,12 +39,14 @@
       @if (result.named) {
         <p>
           <code>addEventListener('order-paid')</code> hears exactly the events named
-          <code>order-paid</code>. Every name gets its own listener, and all three arrived.
+          <code>order-paid</code>. Each of the two names now has its own listener,
+          <code>onmessage</code> still hears the event with no name, and all three arrived.
         </p>
       } @else {
         <p>
-          <code>onmessage</code> hears only the events with no name. The other two went out to their
-          own listeners, and nobody was listening for them. Turn the switch on.
+          <code>onmessage</code> hears events of type <code>message</code>: those with no name, and
+          those named <code>message</code>. The other two have names of their own, and the page had
+          no listener for them. Turn the switch on.
         </p>
       }
     </div>
@@ -54,13 +56,13 @@
 <section class="code" aria-labelledby="names-code-title">
   <h2 id="names-code-title">The code behind it</h2>
   <p class="intro">
-    The demo runs this page code against an event server in this page, because the site has no
-    backend of its own. A browser test holds that server against the browser's own EventSource: the
-    same text gives the same events.
+    The demo listens like this to an event server inside this page, because the site has no backend
+    of its own. A browser test gives the same text to that server and to the browser's own
+    <code>EventSource</code>, and compares the events.
   </p>
   <div class="pair">
     <div>
-      <h3>One listener for the events with no name</h3>
+      <h3>One listener for events of type message</h3>
       <app-code-sample [code]="onmessageCode" mark="onmessage" />
     </div>
     <div>
@@ -82,8 +84,9 @@
     </p>
   </ng-container>
   <ng-container done-when>
-    Every 2 s a line appears, like "Order 1 paid", and the type of every event is a name from your
-    union, not a string the compiler cannot check.
+    Every 2 s a line appears, like "Order 1 paid". Then write
+    <code>heard.name === 'order-payed'</code> inside <code>if (heard)</code> in <code>add()</code>:
+    your editor marks it as an error, because that name is not in your union.
   </ng-container>
   <ng-container solution>
     <app-code-sample [code]="typedCode" mark="switch (event.type)" />

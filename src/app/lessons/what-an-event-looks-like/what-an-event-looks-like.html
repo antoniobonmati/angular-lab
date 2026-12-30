@@ -7,9 +7,10 @@
   <div setup>
     <p class="intro">
       A Server-Sent Events stream is plain text. The server sends lines, and a blank line ends an
-      event. The text below is everything the page's code gets to see.
+      event. The text below is what the server sends. The browser reads it, and your code gets only
+      the events.
     </p>
-    <app-code-sample [code]="streamCode" mark=": still here" />
+    <app-code-sample [code]="streamCode()" [mark]="streamMark()" />
     <label class="switch blue">
       <input #box type="checkbox" [checked]="complete()" (change)="setComplete(box.checked)" />
       <span>Add the missing blank line</span>
@@ -22,7 +23,9 @@
         <app-event-wire [complete]="complete()" />
       </div>
     }
-    <p class="note">The text travels exactly as it is shown. The browser does the splitting.</p>
+    <p class="note">
+      The demo sends exactly the text shown, in four pieces, and splits it as a browser does.
+    </p>
   </div>
 
   @if (result(); as result) {
@@ -41,9 +44,10 @@
         </p>
       } @else {
         <p>
-          The comment is for the browser to ignore, and <code>who: me</code> carries no data: an
-          event without data is not an event. The last one never got its blank line, so the page is
-          still waiting for it to end. Turn the switch on.
+          The first line is a comment, and the browser ignores it. <code>who</code> is not a field
+          the format knows, so that line is ignored too, and a block with no <code>data</code> line
+          is not an event. The last event never got its blank line, so the page is still waiting for
+          it to end. Turn the switch on.
         </p>
       }
     </div>
@@ -53,14 +57,15 @@
 <section class="code" aria-labelledby="wire-code-title">
   <h2 id="wire-code-title">The code behind it</h2>
   <p class="intro">
-    The page writes two lines. The demo runs them against an event server in this page, because the
-    site has no backend of its own. A browser test holds that server against the browser's own
-    EventSource: the same text gives the same events.
+    The page creates an <code>EventSource</code> and says what to do with each event. The demo does
+    the same with an event server inside this page, because the site has no backend of its own. A
+    browser test gives the same text to that server and to the browser's own
+    <code>EventSource</code>, and compares the events.
   </p>
   <div class="pair">
     <div>
       <h3>The server sends text</h3>
-      <app-code-sample [code]="streamCode" mark='data: {"order":1}' />
+      <app-code-sample [code]="streamCode()" mark='data: {"order":1}' />
     </div>
     <div>
       <h3>The page hears events</h3>
