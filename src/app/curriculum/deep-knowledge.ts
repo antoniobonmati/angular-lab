@@ -457,12 +457,37 @@ export const DEEP_KNOWLEDGE: Level = {
           title: 'Server-Sent Events',
           question: 'What happens when the line drops?',
           lessons: [
-            { slug: 'what-an-event-looks-like', title: 'What an event looks like' },
-            { slug: 'give-every-event-a-name', title: 'Give every event a name' },
-            { slug: 'close-what-you-open', title: 'Close what you open' },
+            {
+              slug: 'what-an-event-looks-like',
+              title: 'What an event looks like',
+              load: () =>
+                import('../lessons/what-an-event-looks-like/what-an-event-looks-like').then(
+                  (m) => m.WhatAnEventLooksLike,
+                ),
+            },
+            {
+              slug: 'give-every-event-a-name',
+              title: 'Give every event a name',
+              load: () =>
+                import('../lessons/give-every-event-a-name/give-every-event-a-name').then(
+                  (m) => m.GiveEveryEventAName,
+                ),
+            },
+            {
+              slug: 'close-what-you-open',
+              title: 'Close what you open',
+              load: () =>
+                import('../lessons/close-what-you-open/close-what-you-open').then(
+                  (m) => m.CloseWhatYouOpen,
+                ),
+            },
             {
               slug: 'come-back-without-losing-events',
               title: 'Come back without losing events',
+              load: () =>
+                import('../lessons/come-back-without-losing-events/come-back-without-losing-events').then(
+                  (m) => m.ComeBackWithoutLosingEvents,
+                ),
             },
           ],
         },

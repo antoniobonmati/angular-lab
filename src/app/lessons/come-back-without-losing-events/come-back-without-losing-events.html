@@ -1,0 +1,89 @@
+<app-experiment
+  question="How many of the four events does the page miss?"
+  [choices]="[0, 1, 2, 3]"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p class="intro">
+      The page listens to an event stream. The line drops, and while it is down, two events happen.
+      The browser connects again by itself. The question is what it finds when it is back.
+    </p>
+    <label class="switch blue">
+      <input #box type="checkbox" [checked]="replay()" (change)="setReplay(box.checked)" />
+      <span>The server sends ids and replays after Last-Event-ID</span>
+    </label>
+  </div>
+
+  <div stage>
+    @for (current of [round()]; track current) {
+      <div class="demo">
+        <app-event-reconnect [replay]="replay()" />
+      </div>
+    }
+    <p class="note">The browser does the reconnecting. The difference is what the server keeps.</p>
+  </div>
+
+  @if (result(); as result) {
+    <div class="answer rise">
+      <h2>
+        @if (result.guess === result.missed) {
+          Right: {{ result.missed }}.
+        } @else {
+          You said {{ result.guess }}. It was {{ result.missed }}.
+        }
+      </h2>
+      @if (result.replay) {
+        <p>
+          Every event carried an id. Coming back, the browser said which id it had seen last, and
+          the server sent what came after it: order 3 and order 4 arrived, late but not lost.
+        </p>
+      } @else {
+        <p>
+          The page came back and heard nothing new: the two events had already happened, and the
+          server had no way to know what the page had seen. Nothing kept a copy. Turn the switch on.
+        </p>
+      }
+    </div>
+  }
+</app-experiment>
+
+<section class="code" aria-labelledby="reconnect-code-title">
+  <h2 id="reconnect-code-title">The code behind it</h2>
+  <p class="intro">
+    The page writes almost nothing: the browser notices the drop and connects again on its own. The
+    replaying is the server's half. The demo runs both halves against an event server in this page;
+    a browser test holds it against the browser's own EventSource.
+  </p>
+  <div class="pair">
+    <div>
+      <h3>The page shows that it is waiting</h3>
+      <app-code-sample [code]="pageCode" mark="readyState === source.CLOSED" />
+    </div>
+    <div>
+      <h3>The server sends what was missed</h3>
+      <app-code-sample [code]="serverCode" mark="last-event-id" />
+    </div>
+  </div>
+</section>
+
+<app-in-depth />
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      Start the practice server from
+      <a routerLink="/learn/live-data/let-the-server-speak-first">Let the server speak first</a>
+      (<code>node server.mjs</code>). In your own project, show every event with its id, so a
+      missing one is easy to see. The server sends ids and replays whatever you missed.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    The list shows events 1, 2, 3 and on, none missing. Visit
+    <code>http://localhost:4300/drop</code> in another tab: it ends every connection. A moment later
+    your page connects again, and the list still has every number.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="solutionCode" mark="event.lastEventId" />
+  </ng-container>
+</app-build-it>
