@@ -1,0 +1,96 @@
+<app-experiment
+  question="An order is paid and three parts of the page react. How many of them does the sender know?"
+  [choices]="[0, 1, 3]"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p class="intro">
+      The payment handler hears every event of the stream. Three parts of the page react to
+      <code>order-paid</code>: the status, the activity log, and the paid count. The events live in
+      a service, typed like the ones the server sends:
+    </p>
+    <app-code-sample [code]="eventsCode" mark="Subject<OrderEvent>" />
+    <label class="switch blue">
+      <input #box type="checkbox" [checked]="!byEvents()" (change)="setByEvents(!box.checked)" />
+      <span>Call each part from the sender instead</span>
+    </label>
+  </div>
+
+  <div stage>
+    @if (!running()) {
+      <ul class="plan">
+        <li>Order 1 is placed, paid and shipped</li>
+        <li>Order 2 is placed and paid</li>
+      </ul>
+    }
+    <div class="demo">
+      @for (current of [round()]; track current) {
+        <app-checkout [byEvents]="byEvents()" />
+      }
+    </div>
+    <p class="note">The events arrive in the same shape the practice server sends them.</p>
+  </div>
+
+  @if (result(); as result) {
+    <div class="answer rise">
+      <h2>
+        @if (result.guess === result.known) {
+          Right: {{ result.known }}.
+        } @else {
+          You said {{ result.guess }}. It was {{ result.known }}.
+        }
+      </h2>
+      @if (result.byEvents) {
+        <p>
+          The sender published one event and went on. It named no part: the status, the activity log
+          and the paid count heard it on their own, through the service. Now turn the switch on, to
+          see the version that calls each one.
+        </p>
+      } @else {
+        <p>
+          The sender called all three parts by name, so it knows every one. Add a fourth part and
+          you have to edit the sender. With the event, the parts can come and go, and the sender
+          never changes.
+        </p>
+      }
+    </div>
+  }
+</app-experiment>
+
+<section class="code" aria-labelledby="code-title">
+  <h2 id="code-title">The code behind it</h2>
+  <p class="intro">The sender, in the two versions the switch changes between.</p>
+  <div class="pair">
+    <div>
+      <h3>It says what happened</h3>
+      <app-code-sample [code]="sayCode" mark=".next(" />
+    </div>
+    <div>
+      <h3>It calls each one</h3>
+      <app-code-sample [code]="callCode" mark="this.status" />
+    </div>
+  </div>
+</section>
+
+<app-in-depth />
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own project, start the practice server:
+      <a routerLink="/learn/live-data/let-the-server-speak-first">Let the server speak first</a>
+      shows it in full. Connect to <code>/orders/stream</code> with an <code>EventSource</code>, and
+      publish every <code>order-paid</code> event on a <code>Subject</code> in a service. Show the
+      last paid order in two components that subscribe to the service. The listening code names
+      neither component.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    Within two seconds of opening the page, both places show the order that was just paid, and the
+    listening code names neither component.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="paidOrdersCode" mark="Subject<number>" />
+  </ng-container>
+</app-build-it>
