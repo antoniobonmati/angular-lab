@@ -31,7 +31,7 @@ import { Component } from '@angular/core';
           <tr>
             <th scope="row">Reconnecting</th>
             <td>the next ask tries again, if a failure does not end your loop</td>
-            <td>the browser tries again, unless the server refuses</td>
+            <td>the browser tries again, unless the server answers with an error</td>
             <td>you write it yourself</td>
           </tr>
           <tr>
