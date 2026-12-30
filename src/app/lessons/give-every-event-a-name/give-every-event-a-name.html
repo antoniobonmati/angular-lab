@@ -1,0 +1,91 @@
+<app-experiment
+  question="How many of the three events does onmessage hear?"
+  [choices]="[0, 1, 2, 3]"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p class="intro">
+      The stream below has three events. One has no name, and two are called
+      <code>order-paid</code> and <code>order-shipped</code>. The page listens with
+      <code>onmessage</code>.
+    </p>
+    <app-code-sample [code]="streamCode" mark="event: order-paid" />
+    <app-code-sample [code]="onmessageCode" />
+    <label class="switch blue">
+      <input #box type="checkbox" [checked]="named()" (change)="setNamed(box.checked)" />
+      <span>Also listen for the names</span>
+    </label>
+  </div>
+
+  <div stage>
+    @for (current of [round()]; track current) {
+      <div class="demo">
+        <app-event-names [named]="named()" />
+      </div>
+    }
+    <p class="note">Each line is one event: the name it was sent under, and its data.</p>
+  </div>
+
+  @if (result(); as result) {
+    <div class="answer rise">
+      <h2>
+        @if (result.guess === result.count) {
+          Right: {{ result.count }}.
+        } @else {
+          You said {{ result.guess }}. It was {{ result.count }}.
+        }
+      </h2>
+      @if (result.named) {
+        <p>
+          <code>addEventListener('order-paid')</code> hears exactly the events named
+          <code>order-paid</code>. Every name gets its own listener, and all three arrived.
+        </p>
+      } @else {
+        <p>
+          <code>onmessage</code> hears only the events with no name. The other two went out to their
+          own listeners, and nobody was listening for them. Turn the switch on.
+        </p>
+      }
+    </div>
+  }
+</app-experiment>
+
+<section class="code" aria-labelledby="names-code-title">
+  <h2 id="names-code-title">The code behind it</h2>
+  <p class="intro">
+    The demo runs this page code against an event server in this page, because the site has no
+    backend of its own. A browser test holds that server against the browser's own EventSource: the
+    same text gives the same events.
+  </p>
+  <div class="pair">
+    <div>
+      <h3>One listener for the events with no name</h3>
+      <app-code-sample [code]="onmessageCode" mark="onmessage" />
+    </div>
+    <div>
+      <h3>One listener per name</h3>
+      <app-code-sample [code]="byNameCode" mark="addEventListener" />
+    </div>
+  </div>
+</section>
+
+<app-in-depth />
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      Start the practice server from
+      <a routerLink="/learn/live-data/let-the-server-speak-first">Let the server speak first</a>
+      (<code>node server.mjs</code>). In your own project, listen to its three event names and give
+      each of them its own type, so that TypeScript knows what every branch of your code handles.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    Every 2 s a line appears, like "Order 1 paid", and the type of every event is a name from your
+    union, not a string the compiler cannot check.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="typedCode" mark="switch (event.type)" />
+  </ng-container>
+</app-build-it>

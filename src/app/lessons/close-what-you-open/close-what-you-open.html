@@ -1,0 +1,92 @@
+<app-experiment
+  question="How many connections are still open at the end?"
+  [choices]="[0, 1, 2, 3]"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p class="intro">
+      A visitor opens a page, and the page opens one connection to the event server. Then the
+      visitor leaves. This happens three times.
+    </p>
+    <app-code-sample [code]="leakCode" />
+    <label class="switch blue">
+      <input #box type="checkbox" [checked]="closes()" (change)="setCloses(box.checked)" />
+      <span>Close the connection when the page goes</span>
+    </label>
+  </div>
+
+  <div stage>
+    @for (current of [round()]; track current) {
+      <div class="demo">
+        <app-event-visits [closes]="closes()" />
+      </div>
+    }
+    <p class="note">Each visit opens one connection. Watch the count as the pages come and go.</p>
+  </div>
+
+  @if (result(); as result) {
+    <div class="answer rise">
+      <h2>
+        @if (result.guess === result.count) {
+          Right: {{ result.count }}.
+        } @else {
+          You said {{ result.guess }}. It was {{ result.count }}.
+        }
+      </h2>
+      @if (result.closes) {
+        <p>
+          This time each page closed its connection on the way out. When the component is destroyed,
+          <code>DestroyRef</code> runs, and it called <code>close()</code>.
+        </p>
+      } @else {
+        <p>
+          Each visit opened a connection, and leaving the page closed nothing. Nothing in Angular
+          closes an <code>EventSource</code> for you: the component is destroyed, the connection
+          stays. Turn the switch on.
+        </p>
+      }
+    </div>
+  }
+</app-experiment>
+
+<section class="code" aria-labelledby="close-code-title">
+  <h2 id="close-code-title">The code behind it</h2>
+  <p class="intro">
+    The demo counts real connections from an event server in this page, because the site has no
+    backend of its own. A browser test holds that server against the browser's own EventSource. The
+    component code below is what a page in your app would run.
+  </p>
+  <div class="pair">
+    <div>
+      <h3>The leak</h3>
+      <app-code-sample [code]="leakCode" mark="new EventSource" />
+    </div>
+    <div>
+      <h3>The fix, on the way out</h3>
+      <app-code-sample [code]="closeCode" mark="onDestroy(() => source.close())" />
+    </div>
+  </div>
+</section>
+
+<app-in-depth />
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      Start the practice server from
+      <a routerLink="/learn/live-data/let-the-server-speak-first">Let the server speak first</a>
+      (<code>node server.mjs</code>). In your own project, open its stream from a page, and close
+      the connection when the page goes. The server answers any other address with how much has
+      happened and how many connections are open, so <code>http://localhost:4300/status</code> lets
+      you watch them.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    With your page open, <code>http://localhost:4300/status</code> in another tab says "open":1.
+    Leave your page and look again: "open":0.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="solutionCode" mark="onDestroy(() => source.close())" />
+  </ng-container>
+</app-build-it>
