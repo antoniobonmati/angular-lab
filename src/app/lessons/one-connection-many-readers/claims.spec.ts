@@ -1,5 +1,6 @@
 // What the lesson says about sharing a stream, checked against the installed RxJS.
 import { Observable, Subject, share, shareReplay } from 'rxjs';
+import { DemoEventServer } from '../../demo-api/demo-event-source';
 
 describe('One connection, many readers: in depth', () => {
   it('two subscriptions to one cold stream open it twice', () => {
@@ -74,5 +75,39 @@ describe('One connection, many readers: in depth', () => {
     const next: string[] = [];
     shared.subscribe((event) => next.push(event));
     expect(next).toEqual([]);
+  });
+
+  it('share() on an Observable that opens an EventSource: one connection, closed with the last reader', async () => {
+    vi.useFakeTimers();
+    const server = new DemoEventServer();
+    const connection = new Observable<MessageEvent<string>>((subscriber) => {
+      const source = server.connect('/orders/stream');
+      source.addEventListener('order-paid', (event) => subscriber.next(event));
+      return () => source.close();
+    });
+    const events = connection.pipe(share());
+
+    const readers = [events.subscribe(), events.subscribe()];
+    await vi.advanceTimersByTimeAsync(0);
+    expect([server.requests(), server.open()]).toEqual([1, 1]);
+    readers[0].unsubscribe();
+    expect(server.open()).toBe(1);
+    readers[1].unsubscribe();
+    expect(server.open()).toBe(0);
+
+    events.subscribe();
+    await vi.advanceTimersByTimeAsync(0);
+    expect([server.requests(), server.open()]).toEqual([2, 1]);
+    server.close();
+    vi.useRealTimers();
+  });
+
+  it('shareReplay without refCount keeps the connection after the last reader leaves', () => {
+    const events = new Subject<string>();
+    const shared = events.pipe(shareReplay({ bufferSize: 1, refCount: false }));
+
+    shared.subscribe().unsubscribe();
+
+    expect(events.observers.length).toBe(1);
   });
 });

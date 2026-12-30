@@ -55,9 +55,14 @@ export class BuildTheStateFromEvents {
   protected readonly leftOut = signal(false);
   protected readonly running = signal(false);
   protected readonly guess = signal<number | null>(null);
-  protected readonly result = signal<{ guess: number; shipped: number; leftOut: boolean } | null>(
-    null,
-  );
+  protected readonly result = signal<{
+    guess: number;
+    heard: number;
+    placed: number;
+    paid: number;
+    shipped: number;
+    leftOut: boolean;
+  } | null>(null);
   /** A new round draws a new board, at zero. */
   protected readonly round = signal(0);
 
@@ -100,7 +105,12 @@ export class BuildTheStateFromEvents {
     }
     await pause(300);
     if (dropped()) return;
-    this.result.set({ guess, shipped: board.state().shipped, leftOut: this.leftOut() });
+    this.result.set({
+      guess,
+      heard: board.heard().length,
+      ...board.state(),
+      leftOut: this.leftOut(),
+    });
   }
 
   protected readonly reduceCode = `export const reduce = (state: ShopState, event: OrderEvent): ShopState => {
@@ -123,7 +133,36 @@ for (const name of ['order-placed', 'order-paid', 'order-shipped']) {
 
   // The "Now build it" solution: the source of orders-state.ts. build-it.spec.ts runs that file
   // and checks that this is the same code.
-  protected readonly ordersStateCode = `@Service({ autoProvided: false })
+  protected readonly ordersStateCode = `export type OrderEventType = 'order-placed' | 'order-paid' | 'order-shipped';
+
+export interface OrderEvent {
+  readonly type: OrderEventType;
+  readonly order: number;
+}
+
+export interface ShopState {
+  readonly placed: number;
+  readonly paid: number;
+  readonly shipped: number;
+  /** The orders this page saw placed. Others were under way before it opened. */
+  readonly seen: readonly number[];
+}
+
+export const emptyShop: ShopState = { placed: 0, paid: 0, shipped: 0, seen: [] };
+
+/** One event and one state in, the next state out. It changes nothing else. */
+export const reduce = (state: ShopState, { type, order }: OrderEvent): ShopState => {
+  if (type === 'order-placed') {
+    return { ...state, placed: state.placed + 1, seen: [...state.seen, order] };
+  }
+  // A page that joins late did not hear these orders placed: it does not count them.
+  if (!state.seen.includes(order)) return state;
+  return type === 'order-paid'
+    ? { ...state, paid: state.paid + 1 }
+    : { ...state, shipped: state.shipped + 1 };
+};
+
+@Service({ autoProvided: false })
 export class OrdersState {
   readonly state = signal(emptyShop);
   readonly onTheirWay = computed(() => this.state().placed - this.state().shipped);
@@ -134,7 +173,7 @@ export class OrdersState {
   }
 
   listen(): void {
-    this.source = new EventSource('/orders/stream');
+    this.source = new EventSource('http://localhost:4300/orders/stream');
     const hear = (event: MessageEvent<string>): void => {
       const { order } = JSON.parse(event.data) as { order: number };
       this.state.update((state) => reduce(state, { type: event.type as OrderEventType, order }));

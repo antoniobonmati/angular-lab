@@ -1,5 +1,5 @@
 // What the lesson says about building state from events, checked against the installed version.
-import { computed, signal } from '@angular/core';
+import { computed, effect, signal, untracked } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Subject } from 'rxjs';
@@ -50,5 +50,23 @@ describe('Build the state from events: in depth', () => {
     state.update((current) => reduce(current, { type: 'order-shipped', order: 1 }));
 
     expect(shipped()).toBe(1);
+  });
+
+  it('an effect on the signal of the last event runs once for two events that arrive together', () => {
+    const lastEvent = signal<OrderEvent | null>(null);
+    const state = signal<ShopState>(emptyShop);
+    inContext(() =>
+      effect(() => {
+        const event = lastEvent();
+        if (event) untracked(() => state.update((current) => reduce(current, event)));
+      }),
+    );
+    TestBed.tick();
+
+    lastEvent.set(paid(1));
+    lastEvent.set(paid(2));
+    TestBed.tick();
+
+    expect(state().paid).toBe(1);
   });
 });

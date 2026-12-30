@@ -1,4 +1,6 @@
 import { TestBed } from '@angular/core/testing';
+import { DemoEventServer } from '../../demo-api/demo-event-source';
+import { Payments } from './demo';
 import { provideRouter } from '@angular/router';
 import { Progress } from '../../progress';
 import { TheSameEventTwice } from './the-same-event-twice';
@@ -145,5 +147,56 @@ describe('The same event twice', () => {
 
     expect(lesson.demo()).toContain('Paid orders counted: 4');
     expect(lesson.verdict()).toContain('Right: 4.');
+  });
+
+  it('asks a question that starts with "How many"', async () => {
+    const lesson = await render();
+
+    expect(lesson.clean(lesson.host.querySelector('legend'))).toMatch(/^How many /);
+  });
+
+  it('gives every link an address', async () => {
+    const lesson = await render();
+
+    const found = [...lesson.host.querySelectorAll('a')].map((a) => a.getAttribute('href'));
+    expect(found).toEqual([
+      '/learn/server-sent-events/come-back-without-losing-events',
+      '/learn/live-data/let-the-server-speak-first',
+    ]);
+  });
+
+  it('words the verdict and the note with what the desk did', async () => {
+    const lesson = await render();
+    const note = () => lesson.clean(lesson.host.querySelector('.stage .note'));
+    expect(note()).toContain('repeats included');
+    await lesson.predict(4);
+    await lesson.run();
+    await lesson.settle(4000);
+    expect(lesson.verdict()).toContain('the page counted it again: 4 for three paid orders.');
+    expect(lesson.verdict()).toContain('The event carried the same id as before');
+
+    await lesson.toggle();
+    expect(note()).toBe('A repeat is listed, but not counted.');
+    await lesson.predict(3);
+    await lesson.run();
+    await lesson.settle(4000);
+
+    expect(lesson.verdict()).toContain('It heard 4 paid events and counted 3.');
+  });
+
+  it('ignores a repeat that is not the last event, in the demo desk', async () => {
+    vi.useFakeTimers();
+    const server = new DemoEventServer();
+    const fixture = TestBed.createComponent(Payments);
+    fixture.componentRef.setInput('dedupe', true);
+    fixture.componentInstance.start(() => server.connect('/orders/stream'));
+    await vi.advanceTimersByTimeAsync(0);
+
+    for (const id of [2, 5, 2, 5]) {
+      server.send(`id: ${id}\nevent: order-paid\ndata: {"order":1}\n\n`);
+    }
+
+    expect(fixture.componentInstance.counted()).toBe(2);
+    server.close();
   });
 });

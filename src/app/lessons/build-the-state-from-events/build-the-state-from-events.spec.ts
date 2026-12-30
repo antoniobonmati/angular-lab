@@ -134,4 +134,40 @@ describe('Build the state from events', () => {
     expect(lesson.all('.demo dd')).toEqual(['3', '3', '3']);
     expect(lesson.verdict()).toContain('Right: 3.');
   });
+
+  it('asks a question that starts with "How many"', async () => {
+    const lesson = await render();
+
+    expect(lesson.clean(lesson.host.querySelector('legend'))).toMatch(/^How many /);
+  });
+
+  it('gives every link an address', async () => {
+    const lesson = await render();
+
+    const found = [...lesson.host.querySelectorAll('a')].map((a) => a.getAttribute('href'));
+    expect(found).toEqual([
+      '/learn/async-data/streams-into-signals',
+      '/learn/server-sent-events/come-back-without-losing-events',
+      '/learn/live-data/let-the-server-speak-first',
+    ]);
+  });
+
+  it('words the verdict with the numbers the board counted', async () => {
+    const lesson = await render();
+    await lesson.predict(3);
+    await lesson.run();
+    await lesson.settle(4000);
+    expect(lesson.verdict()).toContain(
+      '9 events arrived, and the state counts them: 3 placed, 3 paid and 3 shipped.',
+    );
+
+    await lesson.toggle();
+    await lesson.predict(2);
+    await lesson.run();
+    await lesson.settle(4000);
+
+    expect(lesson.verdict()).toContain(
+      'The page never heard that order 2 shipped, so it counts one shipped less: 3 paid, 2 shipped.',
+    );
+  });
 });

@@ -142,4 +142,58 @@ describe('One connection, many readers', () => {
     expect(lesson.note()).toContain('Requests to the stream: 3');
     expect(lesson.verdict()).toContain('Right: 3.');
   });
+
+  it('asks a question that starts with "How many"', async () => {
+    const lesson = await render();
+
+    expect(lesson.clean(lesson.host.querySelector('legend'))).toMatch(/^How many /);
+  });
+
+  it('gives every link an address', async () => {
+    const lesson = await render();
+
+    const found = [...lesson.host.querySelectorAll('a')].map((a) => a.getAttribute('href'));
+    expect(found).toEqual([
+      '/learn/server-sent-events/close-what-you-open',
+      '/learn/async-data/streams-into-signals',
+      '/learn/live-data/let-the-server-speak-first',
+    ]);
+  });
+
+  it('words the verdict with the connections the server counted', async () => {
+    const lesson = await render();
+    await lesson.predict(3);
+    await lesson.run();
+    await lesson.settle(4000);
+    expect(lesson.verdict()).toContain('3 connections, one per reader.');
+    expect(lesson.verdict()).toContain('the server sent every event 3 times');
+
+    await lesson.toggle();
+    await lesson.predict(1);
+    await lesson.run();
+    await lesson.settle(4000);
+
+    expect(lesson.verdict()).toContain('The feed service opened 1 connection');
+  });
+
+  it('shows whole classes: a template, the listener and the close', async () => {
+    const lesson = await render();
+
+    const [own, feed] = [...lesson.host.querySelectorAll('.code code')].map((c) => c.textContent);
+    expect(own).toContain('template:');
+    for (const code of [own, feed]) {
+      expect(code).toContain('const hear =');
+      expect(code).toContain('this.source?.close()');
+      expect(code).toContain("new EventSource('http://localhost:4300/orders/stream')");
+    }
+  });
+
+  it('shows the Observable that share() is applied to', async () => {
+    const lesson = await render();
+
+    const code = lesson.host.querySelector('app-in-depth app-code-sample code')?.textContent;
+    expect(code).toContain('new Observable<MessageEvent<string>>');
+    expect(code).toContain('return () => source.close();');
+    expect(code).toContain('pipe(share())');
+  });
 });

@@ -1,27 +1,31 @@
 import { Component } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { CodeSample } from '../../lesson/code-sample';
 
 @Component({
   selector: 'app-in-depth',
-  imports: [CodeSample],
+  imports: [CodeSample, RouterLink],
   template: `
     <h2>In depth</h2>
 
     <div class="columns">
       <section>
-        <h3>Again, not never</h3>
+        <h3>When an event repeats</h3>
         <p>
-          A server that cannot be sure what the page received sends the event again. Losing a paid
-          order is worse than counting one twice: the sender repeats, and the page copes. Delivery
-          is at least once, never exactly once.
+          A repeat happens when a server is in doubt about what the page received, and sends an
+          event again rather than lose it. Not every server does that. <code>server.mjs</code> sends
+          only what comes after <code>Last-Event-ID</code>, and a server that replays nothing loses
+          the events sent while the line was down.
         </p>
       </section>
 
       <section>
         <h3>The id travels with the event</h3>
         <p>
-          The stream gives every event an id, and the browser sends the last one it saw back on the
-          next connection, in the <code>Last-Event-ID</code> header. Each event also carries it, as
+          A server can give an event an id, with an <code>id:</code> line. When the same
+          <code>EventSource</code> connects again by itself, the browser sends the last id back in
+          the <code>Last-Event-ID</code> header. A new <code>EventSource</code>, after a reload for
+          example, sends none. Each event carries the last id the stream sent, as
           <code>lastEventId</code>:
         </p>
         <app-code-sample [code]="idCode" mark="lastEventId" />
@@ -30,18 +34,21 @@ import { CodeSample } from '../../lesson/code-sample';
       <section>
         <h3>Make repeats harmless</h3>
         <p>
-          An event that sets can arrive twice with no harm: <code>status = 'paid'</code> twice is
-          still paid. An event that adds cannot: counting one more twice is wrong. Design the event
-          to set where you can, and ignore ids you have already seen where you cannot.
+          An event that sets can arrive twice in a row with no harm: paid twice is still paid. But a
+          repeated "paid" that arrives after "shipped" sets the order back to paid. An event that
+          adds is harmed by any repeat: it counts twice. So set where you can, and in both cases
+          check whether the event is old.
         </p>
       </section>
 
       <section>
         <h3>Keep the check small</h3>
         <p>
-          Events on one connection arrive in order, so the last seen id is enough. When events can
-          arrive out of order, put a version number in the event and ignore the older ones. How the
-          page gets its missed events back in the first place is in
+          If every event has an id, and the ids are numbers that only grow, one number is enough:
+          the highest id seen. After restarting <code>server.mjs</code>, whose ids start again at 1,
+          reload the page. If new events can arrive out of order, this check drops a late one: for
+          events that add, keep every counted id instead. For events that set, put a version number
+          in the event and ignore the older ones. How the page gets its missed events back is in
           <a routerLink="/learn/server-sent-events/come-back-without-losing-events"
             >Come back without losing events</a
           >.
@@ -53,8 +60,9 @@ import { CodeSample } from '../../lesson/code-sample';
 })
 export class InDepth {
   protected readonly idCode = `events.addEventListener('order-paid', (event) => {
-  if (event.lastEventId === this.lastSeen) return;
-  this.lastSeen = event.lastEventId;
+  const id = Number(event.lastEventId);
+  if (id <= this.lastSeen) return;
+  this.lastSeen = id;
   this.counted.update((counted) => counted + 1);
 });`;
 }

@@ -1,9 +1,10 @@
 import { Component } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { CodeSample } from '../../lesson/code-sample';
 
 @Component({
   selector: 'app-in-depth',
-  imports: [CodeSample],
+  imports: [CodeSample, RouterLink],
   template: `
     <h2>In depth</h2>
 
@@ -21,19 +22,26 @@ import { CodeSample } from '../../lesson/code-sample';
       <section>
         <h3>The signal holds the state, not the events</h3>
         <p>
-          Reduce in the listener, as the demo does. A signal of the last event would not do: two
-          events that arrive together leave one out, and the state falls behind.
+          Reduce in the listener, as the demo does. Do not put the last event in a signal and reduce
+          from there: an effect runs once for two events that arrive together, one is left out, and
+          the state falls behind.
           <a routerLink="/learn/async-data/streams-into-signals">Streams into signals</a> shows the
-          same trap with <code>toSignal()</code>.
+          same trap.
         </p>
       </section>
 
       <section>
         <h3>A snapshot first, then events</h3>
         <p>
-          A page that opens late starts from nothing, while the server is already on order 90. Read
-          the current state once, then apply the events that arrive. The practice server replays
-          what you missed after a drop:
+          A page that opens late starts from zero, while the server is far along. Ask for a
+          snapshot: the state now, and the id of the last event in it. Then the stream has to
+          continue after that id, so that no event is lost or counted twice. A new
+          <code>EventSource</code> sends no <code>Last-Event-ID</code>, so your server must take the
+          id another way, in the address for example.
+        </p>
+        <p>
+          <code>server.mjs</code> has no snapshot: that is why the solution counts only the orders
+          it saw placed. After a drop, it sends what came after the last id the page saw:
           <a routerLink="/learn/server-sent-events/come-back-without-losing-events"
             >Come back without losing events</a
           >

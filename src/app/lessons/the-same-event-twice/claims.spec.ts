@@ -40,20 +40,45 @@ describe('The same event twice: in depth', () => {
     expect(counted).toBe(2);
   });
 
-  it('the last seen id ignores the repeat; an older event arriving late still gets through', () => {
-    let lastSeen = '';
+  it('a repeated "paid" after "shipped" sets the order back', () => {
+    let status = 'placed';
+    for (const next of ['paid', 'shipped', 'paid']) status = next;
+
+    expect(status).toBe('paid');
+  });
+
+  it('the highest id ignores old events, and loses a new one that arrives out of order', () => {
+    let highest = 0;
     let counted = 0;
-    const hear = (lastEventId: string) => {
-      if (lastEventId === lastSeen) return;
-      lastSeen = lastEventId;
+    const hear = (id: number) => {
+      if (id <= highest) return;
+      highest = id;
       counted++;
     };
 
-    hear('4');
-    hear('4');
-    expect(counted).toBe(1);
-
-    hear('3');
+    for (const id of [2, 5, 2, 5]) hear(id);
     expect(counted).toBe(2);
+    hear(4); // never counted, but below the highest
+    expect(counted).toBe(2);
+  });
+
+  it('a new EventSource sends no last id; the same one does when it connects again', async () => {
+    vi.useFakeTimers();
+    const sent: string[] = [];
+    const server = new DemoEventServer(({ lastEventId, send }) => {
+      sent.push(lastEventId);
+      send('id: 4\ndata: a\n\n');
+    });
+    server.connect('/orders/stream');
+    await vi.advanceTimersByTimeAsync(0);
+    server.drop();
+    await vi.advanceTimersByTimeAsync(1000);
+    server.close();
+
+    server.connect('/orders/stream'); // what a reload does
+    await vi.advanceTimersByTimeAsync(0);
+    server.close();
+
+    expect(sent).toEqual(['', '4', '']);
   });
 });
