@@ -1,0 +1,93 @@
+<app-experiment
+  question="How many times does the browser connect again by itself?"
+  [choices]="[0, 1, 2, 3]"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p class="intro">
+      The page opens a WebSocket to the server and sends <code>watch</code>. The server answers, and
+      sends prices as they change. At 1.5 seconds it drops the line. After that, for another 2.3
+      seconds, nobody touches the page.
+    </p>
+    <label class="switch blue">
+      <input
+        #box
+        type="checkbox"
+        [checked]="reconnecting()"
+        (change)="setReconnecting(box.checked)"
+      />
+      <span>Write the reconnect in the page</span>
+    </label>
+  </div>
+
+  <div stage>
+    <div class="demo">
+      @for (current of [round()]; track current) {
+        <app-socket-line />
+      }
+    </div>
+    <p class="note">Every line on screen is one the demo really made, in order.</p>
+  </div>
+
+  @if (result(); as result) {
+    <div class="answer rise">
+      <h2>
+        @if (result.guess === result.count) {
+          Right: {{ result.count }}.
+        } @else {
+          You said {{ result.guess }}. It was {{ result.count }}.
+        }
+      </h2>
+      @if (result.count === 0) {
+        <p>
+          The browser opened the socket once. When the line dropped, the page got one close event,
+          code 1006, and then nothing: WebSocket connects once and never again by itself. The price
+          update at 2.4 seconds went nowhere. Turn the switch on to write your own reconnect.
+        </p>
+      } @else {
+        <p>
+          The page's own code opened {{ result.count }} more sockets, one after each drop: the first
+          after 0.4 seconds, the second after 0.8. Each time it sent watch again, and the updates
+          went on arriving. In real code, make every wait longer than the last, with a random part,
+          so a million pages do not knock on the server door at the same moment.
+        </p>
+      }
+    </div>
+  }
+</app-experiment>
+
+<section class="code" aria-labelledby="code-title">
+  <h2 id="code-title">The code behind it</h2>
+  <div class="pair">
+    <div>
+      <h3>What the browser does: nothing</h3>
+      <app-code-sample [code]="silenceCode" mark="onclose" />
+    </div>
+    <div>
+      <h3>Your own reconnect, with growing waits</h3>
+      <app-code-sample [code]="retryCode" mark="2 ** this.tries" />
+    </div>
+  </div>
+</section>
+
+<app-in-depth />
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own project, make a page that opens
+      <code>new WebSocket('ws://localhost:4301')</code>. No server runs on that address, and none is
+      needed. Show the ready state, the close code, and every try in a list. Reconnect yourself:
+      wait one second, then double the wait every time, plus a small random part. Stop when the page
+      closes.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    The ready state says closed, the last close code is 1006, and the list keeps growing: trying
+    again after 1 second, then after 2, then after 4. Close the page: the list stops.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="tryCode" mark="2 ** (this.tries - 1)" />
+  </ng-container>
+</app-build-it>

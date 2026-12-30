@@ -1,0 +1,94 @@
+<app-experiment
+  question="How many requests bring the five updates?"
+  [choices]="[1, 2, 3, 4, 5, 6]"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p class="intro">
+      The server has five updates: <b>order-placed</b>, <b>order-paid</b> and
+      <b>order-shipped</b> for order 1, then <b>order-placed</b> and <b>order-paid</b> for order 2.
+      They happen at 0.5, 1.1, 1.7, 2.3 and 2.9 seconds. The page asks every 0.6 seconds and shows
+      what comes back.
+    </p>
+    <label class="switch blue">
+      <input #box type="checkbox" [checked]="withEvents()" (change)="setWithEvents(box.checked)" />
+      <span>Let the server speak first, with EventSource</span>
+    </label>
+  </div>
+
+  <div stage>
+    <div class="demo">
+      @for (current of [round()]; track current) {
+        @if (withEvents()) {
+          <app-pushed-updates />
+        } @else {
+          <app-asked-updates />
+        }
+      }
+    </div>
+    <p class="note">Every line on screen is one the demo really made, in order.</p>
+  </div>
+
+  @if (result(); as result) {
+    <div class="answer rise">
+      <h2>
+        @if (result.guess === result.count) {
+          Right: {{ result.count }}.
+        } @else {
+          You said {{ result.guess }}. It was {{ result.count }}.
+        }
+      </h2>
+      @if (result.events) {
+        <p>
+          One request opened the line, and the server wrote every update on it the moment it
+          happened. The page asked nothing after that: it listened.
+        </p>
+      } @else {
+        <p>
+          The page asked 6 times. 5 of the asks brought an update, and the first one found nothing
+          new. The update at 0.5 seconds appeared at 1.0 seconds: no ask can show a change sooner
+          than the next one. Turn the switch on to let the server speak first.
+        </p>
+      }
+    </div>
+  }
+</app-experiment>
+
+<section class="code" aria-labelledby="code-title">
+  <h2 id="code-title">The code behind it</h2>
+  <div class="pair">
+    <div>
+      <h3>Ask every 600 ms</h3>
+      <app-code-sample [code]="askCode" mark="firstValueFrom" />
+    </div>
+    <div>
+      <h3>Listen once, hear everything</h3>
+      <app-code-sample [code]="listenCode" mark="addEventListener" />
+    </div>
+  </div>
+</section>
+
+<app-in-depth />
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      Run the practice server below with <code>node server.mjs</code>. In your own project, open
+      <code>EventSource('http://localhost:4300/orders/stream')</code> and show every order event as
+      it arrives, with its name. The server also answers <code>GET http://localhost:4300</code> with
+      what it has sent so far, and <code>/drop</code> ends every connection, so you can watch the
+      browser connect again by itself.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    A new line appears every two seconds: order-placed, order-paid, order-shipped for order 1, then
+    again for order 2. The lines keep coming while the server runs, without the page asking again.
+  </ng-container>
+  <ng-container solution>
+    <p>The server, exactly as it is on disk:</p>
+    <app-code-sample [code]="serverCode" mark="text/event-stream" />
+    <p>The page:</p>
+    <app-code-sample [code]="liveCode" mark="new EventSource" />
+  </ng-container>
+</app-build-it>

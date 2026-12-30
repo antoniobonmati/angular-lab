@@ -446,10 +446,38 @@ export const DEEP_KNOWLEDGE: Level = {
           title: 'Live data',
           question: 'Who speaks first, page or server?',
           lessons: [
-            { slug: 'ask-every-few-seconds', title: 'Ask again every few seconds' },
-            { slug: 'let-the-server-speak-first', title: 'Let the server speak first' },
-            { slug: 'a-conversation-both-ways', title: 'A conversation both ways' },
-            { slug: 'polling-sse-or-websocket', title: 'Polling, SSE or WebSocket?' },
+            {
+              slug: 'ask-every-few-seconds',
+              title: 'Ask again every few seconds',
+              load: () =>
+                import('../lessons/ask-every-few-seconds/ask-every-few-seconds').then(
+                  (m) => m.AskEveryFewSeconds,
+                ),
+            },
+            {
+              slug: 'let-the-server-speak-first',
+              title: 'Let the server speak first',
+              load: () =>
+                import('../lessons/let-the-server-speak-first/let-the-server-speak-first').then(
+                  (m) => m.LetTheServerSpeakFirst,
+                ),
+            },
+            {
+              slug: 'a-conversation-both-ways',
+              title: 'A conversation both ways',
+              load: () =>
+                import('../lessons/a-conversation-both-ways/a-conversation-both-ways').then(
+                  (m) => m.AConversationBothWays,
+                ),
+            },
+            {
+              slug: 'polling-sse-or-websocket',
+              title: 'Polling, SSE or WebSocket?',
+              load: () =>
+                import('../lessons/polling-sse-or-websocket/polling-sse-or-websocket').then(
+                  (m) => m.PollingSseOrWebsocket,
+                ),
+            },
           ],
         },
         {

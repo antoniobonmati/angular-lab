@@ -1,0 +1,16 @@
+ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  padding: 4px 0;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+
+.total {
+  margin: 8px 0 0;
+  color: var(--soft);
+}

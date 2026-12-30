@@ -1,0 +1,9 @@
+/* The practice server's address in the task's text does not fit a phone line. */
+code {
+  overflow-wrap: anywhere;
+}
+
+/* The code samples keep their lines and scroll instead. */
+pre code {
+  overflow-wrap: normal;
+}

@@ -1,0 +1,83 @@
+<app-experiment
+  question="How many requests or connections does the chosen way take?"
+  [choices]="[1, 2, 3, 4, 5, 6, 7, 8]"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p class="intro">
+      Three pages follow the same server for four seconds. The server changes its letter to
+      <b>B</b>, <b>C</b> and <b>D</b> at 0.85, 1.65 and 2.45 seconds. One page asks every 0.6
+      seconds, one listens with EventSource, and one talks over a WebSocket. The switch says which
+      page the question is about.
+    </p>
+    <label class="switch blue">
+      <input #box type="checkbox" [checked]="listening()" (change)="setListening(box.checked)" />
+      <span>Ask about the listening page instead</span>
+    </label>
+  </div>
+
+  <div stage>
+    <div class="demo">
+      @for (current of [round()]; track current) {
+        <app-measured />
+      }
+    </div>
+    <p class="note">Every line on screen is one the demo really made, in order.</p>
+  </div>
+
+  @if (result(); as result) {
+    <div class="answer rise">
+      <h2>
+        @if (result.guess === result.count) {
+          Right: {{ result.count }}.
+        } @else {
+          You said {{ result.guess }}. It was {{ result.count }}.
+        }
+      </h2>
+      @if (result.listening) {
+        <p>
+          One request opened the line and stayed. The server wrote all {{ result.changes }} changes
+          on it the moment they happened. The asking page made 6 requests in the same four seconds,
+          and 3 of its answers found nothing new. The WebSocket way also kept one connection open,
+          and the page could send on it too: {{ result.messages }}.
+        </p>
+      } @else {
+        <p>
+          The page asked at 0.6, 1.2, 1.8, 2.4, 3.0 and 3.6 seconds. {{ result.changes }} answers
+          brought a change; the others carried the letter already on screen. Turn the switch on to
+          ask about the listening page instead.
+        </p>
+      }
+    </div>
+  }
+</app-experiment>
+
+<section class="code" aria-labelledby="code-title">
+  <h2 id="code-title">The code behind it</h2>
+  <p class="intro">
+    The component below does not know which way its updates arrive. The provider decides.
+  </p>
+  <app-code-sample [code]="tokenCode" mark="new InjectionToken" />
+</section>
+
+<app-in-depth />
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own project, put the live updates of the practice server (the lesson
+      <a routerLink="/learn/live-data/let-the-server-speak-first">Let the server speak first</a>
+      shows how to run it) behind one token. The component injects only the token and shows how many
+      events the server has sent. Provide the token first with the asking way, then swap the
+      provider for the listening way, or the talking way.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    The number on screen climbs. Swap the provider: the component file does not change, and the
+    number still climbs.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="liveCode" mark="new InjectionToken" />
+  </ng-container>
+</app-build-it>
