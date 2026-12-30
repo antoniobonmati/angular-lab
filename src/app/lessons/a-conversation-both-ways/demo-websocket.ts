@@ -38,6 +38,7 @@ export class DemoSocket {
 
   private fromPage?: (text: string) => void;
   private pageClosed?: () => void;
+  private opened = false;
 
   /**
    * Sends to the server. Like the real WebSocket, it throws while connecting only: once the line
@@ -70,6 +71,7 @@ export class DemoSocket {
     setTimeout(() => {
       if (this.readyState !== DemoSocket.CONNECTING) return;
       this.readyState = DemoSocket.OPEN;
+      this.opened = true;
       this.onopen?.();
     });
   }
@@ -96,8 +98,8 @@ export class DemoSocket {
     this.readyState = DemoSocket.CLOSED;
     this.fromPage = undefined;
     this.pageClosed = undefined;
-    // Only a line that failed fires "error".
-    if (!close.wasClean) this.onerror?.();
+    // As in Chromium, only a connection that never opened fires "error".
+    if (!this.opened) this.onerror?.();
     this.onclose?.(close);
   }
 }

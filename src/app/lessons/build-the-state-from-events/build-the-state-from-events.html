@@ -75,7 +75,8 @@
       <code>EventSource</code>, and keep one state object in a service: each event gives a new state
       with one counter increased. Orders are already under way when your page connects, so count
       only the orders it saw placed: ignore a payment or a shipment of any other. Show the counters,
-      and derive the number of orders on their way with <code>computed()</code>.
+      and derive the number of orders on their way with <code>computed()</code>. When you restart
+      <code>server.mjs</code>, its orders start again at 1, so reload the page.
     </p>
   </ng-container>
   <ng-container done-when>

@@ -36,12 +36,15 @@ Branch: `feat/live-data`, from `feat/three-levels` · Delivery: local commits, `
 ## Tasks
 
 - [x] L1 (S2, S5) Syllabus, `DemoEventServer`, its comparison with the real `EventSource`, the practice server, a level map with four groups. Route: parent inline. Commit: `feat: add a Live group and a demo event server`.
-- [ ] L2 (S3-S10) Topic Live data. Route: gentle-ai-worker, own worktree.
-- [ ] L3 (S3-S6, S11-S14) Topic Server-Sent Events. Route: gentle-ai-worker, own worktree.
-- [ ] L4 (S3-S6, S15-S18) Topic Event-driven Angular. Route: gentle-ai-worker, own worktree.
-- [ ] L5 (all) Merge, full checks, claims verified by an independent reader, screenshots, docs. Route: parent; gentle-ai-verify.
+- [x] L2 (S3-S10) Topic Live data. Route: gentle-ai-worker, own worktree. Commits: `feat: add the Live data lessons`, then its `fix: correct … after an independent check`.
+- [x] L3 (S3-S6, S11-S14) Topic Server-Sent Events. Route: gentle-ai-worker, own worktree. Commits: `feat: add the Server-Sent Events lessons`, then its `fix: correct … after an independent check`.
+- [x] L4 (S3-S6, S15-S18) Topic Event-driven Angular. Route: gentle-ai-worker, own worktree. Commits: `feat: add the Event-driven Angular lessons`, then its `fix: correct … after an independent check`.
+- [x] L5 (all) Merge, full checks, claims verified by an independent reader, screenshots, docs. Route: parent; gentle-ai-verify.
 
 ## Log
 
 - L1 (owner requests, verbatim): "Do we have options for polling, websocects and event driven archichetrure? in advanded options?"; then, to a proposal of one topic Live data with five lessons: "I meant Server-Sent Events: that derives for event drivent so build it! i use more lessons make it more specific if you consider it".
 - L2: Read as twelve lessons in three topics, so they fill one group like the others. The level goes from nine topics to twelve; its final project keeps the first nine.
+- L3: The three topics were written at the same time in their own worktrees, then merged: 1,637 unit and 674 browser tests passed. Two independent checkers then read every sentence and ran the solutions, and found 53 points the tests had not. The worst: four solutions asked `/orders/stream` on the visitor's own site (404), five never closed their connection, six links had no address, two solutions did not compile as shown, and several statements about `EventSource` and `WebSocket` were false. All are corrected; `src/app/lessons/live-solutions.spec.ts` now holds every solution with an `EventSource` to the practice server's address and to closing.
+- L4: The same checkers confirmed the corrections against Chromium, `server.mjs` and `wscat`: nothing false left. Their last points, three about wording and one about when the demo WebSocket fires `error`, are applied. `npx wscat --listen` stops at once without a terminal, so test it in a pseudo-terminal.
+- L5: Checked on Node 24.22.3 with everything together: ESLint and Prettier clean, 1,715 unit tests, 682 Playwright tests, 132 prerendered pages, first download 414 kB (113 kB compressed), no build warnings. Every new lesson seen at 1440 px light and 390 px dark, the level map at 390, 900 and 1440 px. Not checked: Firefox, Safari, screen readers, real phones, HTTP/2 in the demos, the `afterNextRender` advice in a project with prerendering. Nothing was merged into `feat/three-levels`, pushed or deployed.

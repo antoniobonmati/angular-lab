@@ -66,7 +66,8 @@ export class InDepth {
 
 readonly paid = this.connection.pipe(share());`;
 
-  protected readonly replayCode = `readonly lastPaid = this.connection.pipe(
+  protected readonly replayCode = `// Instead of share(), on the same stream:
+readonly paid = this.connection.pipe(
   shareReplay({ bufferSize: 1, refCount: true }),
 );`;
 }

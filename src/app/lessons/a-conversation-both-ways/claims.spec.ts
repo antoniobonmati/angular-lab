@@ -159,12 +159,12 @@ describe('A conversation both ways: the demo socket does the same where a lesson
     expect(heard).toEqual(['open', 'answer', 'close 1005 true']);
   });
 
-  it('fires error before close for a dropped line only, and close() ends every socket', async () => {
+  it('closes without an error when an open line drops, as Chromium does, and close() ends every socket', async () => {
     const server = new DemoWebSocketServer();
     const dropped = listen(server);
     await vi.advanceTimersByTimeAsync(0);
     server.dropAll();
-    expect(dropped.heard).toEqual(['open', 'error', 'close 1006 false']);
+    expect(dropped.heard).toEqual(['open', 'close 1006 false']);
 
     const left = listen(server);
     await vi.advanceTimersByTimeAsync(0);
