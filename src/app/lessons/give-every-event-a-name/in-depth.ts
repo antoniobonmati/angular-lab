@@ -20,8 +20,9 @@ import { CodeSample } from '../../lesson/code-sample';
       <section>
         <h3>One stream, many names</h3>
         <p>
-          The page opens one connection and listens to each name it cares about. The other events on
-          the same stream cost it nothing.
+          The page opens one connection and listens to each name it cares about. Events with other
+          names still travel to the page and the browser still reads them, but your code is not
+          called.
         </p>
         <app-code-sample [code]="byNameCode" mark="addEventListener" />
       </section>

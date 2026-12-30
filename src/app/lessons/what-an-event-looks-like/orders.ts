@@ -1,9 +1,9 @@
-import { Component, signal } from '@angular/core';
+import { Component, DestroyRef, inject, signal } from '@angular/core';
 
 @Component({
   selector: 'app-orders',
   template: `
-    @for (line of lines(); track line) {
+    @for (line of lines(); track $index) {
       <p>{{ line }}</p>
     }
   `,
@@ -16,6 +16,7 @@ export class Orders {
     for (const name of ['order-placed', 'order-paid', 'order-shipped']) {
       source.addEventListener(name, (event) => this.add(event));
     }
+    inject(DestroyRef).onDestroy(() => source.close());
   }
 
   // The server's text is not typed: check it before trusting it.

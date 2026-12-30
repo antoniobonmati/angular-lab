@@ -21,7 +21,9 @@
         <app-event-reconnect [replay]="replay()" />
       </div>
     }
-    <p class="note">The browser does the reconnecting. The difference is what the server keeps.</p>
+    <p class="note">
+      The connection comes back by itself, as in a browser. The switch changes only the server.
+    </p>
   </div>
 
   @if (result(); as result) {
@@ -40,8 +42,8 @@
         </p>
       } @else {
         <p>
-          The page came back and heard nothing new: the two events had already happened, and the
-          server had no way to know what the page had seen. Nothing kept a copy. Turn the switch on.
+          The two events happened while no connection was open. This server sends no ids and never
+          sends an old event again, so this page will not get them. Turn the switch on.
         </p>
       }
     </div>
@@ -52,12 +54,12 @@
   <h2 id="reconnect-code-title">The code behind it</h2>
   <p class="intro">
     The page writes almost nothing: the browser notices the drop and connects again on its own. The
-    replaying is the server's half. The demo runs both halves against an event server in this page;
-    a browser test holds it against the browser's own EventSource.
+    replaying is the server's half. The demo runs both halves with an event server inside this page,
+    because the site has no backend of its own.
   </p>
   <div class="pair">
     <div>
-      <h3>The page shows that it is waiting</h3>
+      <h3>The page says what state the line is in</h3>
       <app-code-sample [code]="pageCode" mark="readyState === source.CLOSED" />
     </div>
     <div>
@@ -75,13 +77,15 @@
       Start the practice server from
       <a routerLink="/learn/live-data/let-the-server-speak-first">Let the server speak first</a>
       (<code>node server.mjs</code>). In your own project, show every event with its id, so a
-      missing one is easy to see. The server sends ids and replays whatever you missed.
+      missing one is easy to see. The server gives each event an id, and when your
+      <code>EventSource</code> connects again, it sends what came after the last id it saw.
     </p>
   </ng-container>
   <ng-container done-when>
-    The list shows events 1, 2, 3 and on, none missing. Visit
+    The first number is wherever the server is now, and each next one is one higher. Open
     <code>http://localhost:4300/drop</code> in another tab: it ends every connection. A moment later
-    your page connects again, and the list still has every number.
+    your page connects again, and no number is skipped. If you stop the server and start it again,
+    your page connects again, and the new server counts from 1.
   </ng-container>
   <ng-container solution>
     <app-code-sample [code]="solutionCode" mark="event.lastEventId" />

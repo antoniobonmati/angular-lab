@@ -11,29 +11,31 @@ import { CodeSample } from '../../lesson/code-sample';
       <section>
         <h3>Nothing closes it for you</h3>
         <p>
-          Angular destroys the component and stops the subscriptions it made itself, but an
-          <code>EventSource</code> you made with <code>new</code> is not one of them. It stays open
-          after the component is gone. Closing it is your job, in <code>DestroyRef</code>.
+          Destroying a component does not close an <code>EventSource</code> that you made with
+          <code>new</code>. It stays open after the component is gone. Closing it is your job, in
+          <code>DestroyRef</code>.
         </p>
         <app-code-sample [code]="destroyCode" mark="onDestroy(() => source.close())" />
       </section>
 
       <section>
-        <h3>Six connections to one host</h3>
+        <h3>Six connections to one server</h3>
         <p>
-          Over HTTP/1.1, the browser keeps at most six connections to one host at a time. Six
-          <code>EventSource</code> connections use them all: the seventh waits until one closes.
-          Over HTTP/2, one connection carries many streams, so the limit does not bite. If you use
-          HTTP/1.1, one leaking page can hold connections that the rest of the app needs.
+          Over HTTP/1.1, Chromium keeps at most six connections to one server address at a time. Six
+          open <code>EventSource</code> connections use them all: the next one waits, and so does
+          any other request to that address. Over HTTP/2 one connection carries many requests at
+          once, and the server sets how many.
         </p>
       </section>
 
       <section>
         <h3>What close() does</h3>
         <p>
-          <code>close()</code> puts the source in <code>readyState</code> <code>CLOSED</code> for
-          good. It fires no event, nothing arrives after it, and the browser never connects again.
-          If you need to stop and come back later, close the source and make a new one.
+          <code>close()</code> sets <code>readyState</code>&ngsp;to <code>CLOSED</code> for good. It
+          fires no event, nothing arrives after it, and that source never connects again. If you
+          need to stop and come back later, close the source and make a new one. The new one sends
+          no <code>Last-Event-ID</code>, so the events in between are lost unless you load a fresh
+          copy of the data.
         </p>
       </section>
 
@@ -49,18 +51,20 @@ import { CodeSample } from '../../lesson/code-sample';
       <section>
         <h3>While the page is hidden</h3>
         <p>
-          If your page stops its work while it is hidden, close the source when it hides and open a
-          new one when it is seen. What a hidden page does with timers is its own question:
-          <em>Ask again every few seconds</em> covers it.
+          If your page should stop listening while its tab is hidden, close the source then, and
+          make a new one when the tab is seen again. Load a fresh copy of the data at that moment.
+          How a page learns that its tab is hidden, with
+          <code>document.visibilityState</code>&ngsp;and the <code>visibilitychange</code> event, is
+          in <em>Ask again every few seconds</em>.
         </p>
       </section>
 
       <section>
         <h3>If you wrap it in a stream</h3>
         <p>
-          An <code>Observable</code> can close the source in its teardown, and then
-          <code>takeUntilDestroyed()</code> unsubscribes for you when the component goes. How
-          unsubscribing works: <em>When does a subscription end?</em>
+          An <code>Observable</code> can close the source in its teardown. With
+          <code>takeUntilDestroyed()</code>, the subscription ends when the component goes, and the
+          teardown runs. How unsubscribing works: <em>When does a subscription end?</em>
         </p>
       </section>
     </div>

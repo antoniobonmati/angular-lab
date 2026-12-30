@@ -185,4 +185,21 @@ describe('Close what you open', () => {
       lesson.all('app-build-it a').some((a) => a?.includes('Let the server speak first')),
     ).toBe(true);
   });
+
+  it.each([
+    { closes: false, open: 'Connections open: 1' },
+    { closes: true, open: 'Connections open: 0' },
+  ])('each visit is a real component that is destroyed (closes: $closes)', async (visit) => {
+    const lesson = await render();
+    if (visit.closes) await lesson.toggle();
+    await lesson.predict(0);
+    const pages = () => lesson.host.querySelectorAll('.demo app-visited-page').length;
+
+    await lesson.click('.run');
+    await lesson.settle(500);
+    expect([pages(), lesson.open()]).toEqual([1, 'Connections open: 1']);
+
+    await lesson.settle(500);
+    expect([pages(), lesson.open()]).toEqual([0, visit.open]);
+  });
 });

@@ -38,6 +38,7 @@ const withDemoServer = (server: DemoEventServer) =>
 describe('Come back without losing events: the build-it solution', () => {
   afterEach(() => {
     vi.unstubAllGlobals();
+    vi.restoreAllMocks();
     document.body.innerHTML = '';
     localStorage.clear();
   });
@@ -52,12 +53,12 @@ describe('Come back without losing events: the build-it solution', () => {
     const shown = [...host.querySelectorAll('app-build-it app-code-sample code')].map((code) =>
       code.textContent?.trim(),
     );
-    // The lesson shows each file without its import lines.
+    // The lesson shows the whole file after its imports.
     const text = readFileSync(
       'src/app/lessons/come-back-without-losing-events/reconnect-log.ts',
       'utf8',
     );
-    expect(shown).toEqual([text.slice(text.indexOf('@Component(')).trim()]);
+    expect(shown).toEqual([text.replace(/^(?:import\b[\s\S]*?;\s*)+/, '').trim()]);
     expect(host.querySelector('app-build-it mark')?.textContent).toContain('lastEventId');
   });
 
@@ -85,5 +86,54 @@ describe('Come back without losing events: the build-it solution', () => {
     expect(text()).toContain('Event 3: order 1 shipped');
     expect(text()).toContain('Event 4: order 2 placed');
     server.server.close();
+  });
+
+  const withServer = () => {
+    const server = new DemoEventServer();
+    vi.stubGlobal(
+      'EventSource',
+      class {
+        constructor(url: string) {
+          return server.connect(url) as unknown as EventSource;
+        }
+      },
+    );
+    return server;
+  };
+
+  it('closes its connection when it goes', async () => {
+    const server = withServer();
+    const fixture = TestBed.createComponent(ReconnectLog);
+    await tick();
+    expect(server.open()).toBe(1);
+
+    fixture.destroy();
+
+    expect(server.open()).toBe(0);
+    server.close();
+  });
+
+  it('shows the same line twice without a warning, as after a server restart', async () => {
+    const server = withServer();
+    const warn = vi.spyOn(console, 'warn');
+    const fixture = TestBed.createComponent(ReconnectLog);
+    await tick();
+
+    server.send('id: 1\nevent: order-paid\ndata: {"order":1}\n\n');
+    await fixture.whenStable();
+    server.send('id: 1\nevent: order-paid\ndata: {"order":1}\n\n');
+    await fixture.whenStable();
+    // Angular reports a duplicated key on the update after it appears.
+    server.send('id: 1\nevent: order-paid\ndata: {"order":1}\n\n');
+    await fixture.whenStable();
+
+    const lines = [...fixture.nativeElement.querySelectorAll('p')];
+    expect(lines.map((p) => p.textContent?.trim())).toEqual([
+      'Event 1: order 1 paid',
+      'Event 1: order 1 paid',
+      'Event 1: order 1 paid',
+    ]);
+    expect(warn).not.toHaveBeenCalled();
+    server.close();
   });
 });

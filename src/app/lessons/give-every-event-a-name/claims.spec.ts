@@ -62,4 +62,14 @@ describe('Give every event a name: in depth', () => {
     expect(demo.heard().map(({ data }) => data)).toEqual(['1', '3']);
     demo.close();
   });
+
+  it('onmessage also hears an event that is named message', async () => {
+    const demo = await listen((source) => {
+      source.onmessage = (event) => demo.note(event as MessageEvent<string>);
+    });
+    demo.send('event: message\ndata: 5\n\n');
+
+    expect(demo.heard()).toEqual([{ type: 'message', data: '5' }]);
+    demo.close();
+  });
 });

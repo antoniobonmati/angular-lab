@@ -1,10 +1,18 @@
-import { ChangeDetectorRef, Component, inject, input, signal, viewChild } from '@angular/core';
+import {
+  ChangeDetectorRef,
+  Component,
+  computed,
+  inject,
+  input,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { BuildIt } from '../../lesson/build-it';
 import { CodeSample } from '../../lesson/code-sample';
 import { Experiment } from '../../lesson/experiment';
 import { Progress } from '../../progress';
-import { Wire } from './demo';
+import { streamChunks, Wire } from './demo';
 import { InDepth } from './in-depth';
 
 @Component({
@@ -50,17 +58,15 @@ export class WhatAnEventLooksLike {
     this.result.set({ guess, count, complete: this.complete() });
   }
 
-  protected readonly streamCode = `: still here
-
-data: {"order":1}
-
-who: me
-
-data: {"order":2}`;
+  protected readonly streamCode = computed(() => streamChunks(this.complete()).join(''));
+  /** With the switch on, the mark moves to the event that now has its blank line. */
+  protected readonly streamMark = computed(() =>
+    this.complete() ? 'data: {"order":2}\n\n' : ': still here',
+  );
 
   protected readonly listenCode = `const source = new EventSource('/orders/stream');
 source.onmessage = (event) => {
-  // event.data is the text between the blank lines: '{"order":1}'
+  // event.data is the value after "data:", here '{"order":1}'
 };`;
 
   // The "Now build it" solution: the source of orders.ts. build-it.spec.ts runs that file and
@@ -68,7 +74,7 @@ source.onmessage = (event) => {
   protected readonly orderCode = `@Component({
   selector: 'app-orders',
   template: \`
-    @for (line of lines(); track line) {
+    @for (line of lines(); track $index) {
       <p>{{ line }}</p>
     }
   \`,
@@ -81,6 +87,7 @@ export class Orders {
     for (const name of ['order-placed', 'order-paid', 'order-shipped']) {
       source.addEventListener(name, (event) => this.add(event));
     }
+    inject(DestroyRef).onDestroy(() => source.close());
   }
 
   // The server's text is not typed: check it before trusting it.

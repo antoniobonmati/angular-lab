@@ -11,11 +11,12 @@ import { CodeSample } from '../../lesson/code-sample';
       <section>
         <h3>The browser connects again by itself</h3>
         <p>
-          When the connection ends, <code>onerror</code> fires and <code>readyState</code> is
-          <code>CONNECTING</code>: the browser is already waiting to try again. You write no
-          reconnecting code. A source whose server refuses it goes to <code>CLOSED</code> instead
-          and gives up, so a page that wants to keep trying after that has to open a new source
-          itself.
+          When the connection ends or drops, <code>onerror</code> fires and
+          <code>readyState</code> is <code>CONNECTING</code>: the browser waits, then tries again.
+          You write no reconnecting code, and a server that is down is tried again too. But if the
+          server answers with an error status, or with another content type than
+          <code>text/event-stream</code>, the source goes to <code>CLOSED</code> and gives up. To
+          keep trying after that, make a new source.
         </p>
         <app-code-sample [code]="stateCode" mark="readyState" />
       </section>
@@ -24,30 +25,31 @@ import { CodeSample } from '../../lesson/code-sample';
         <h3>How long it waits</h3>
         <p>
           The stream can say so: a <code>retry:</code> field sets the wait in milliseconds. The
-          practice server sends <code>retry: 1000</code>. Without one, the browser waits about three
-          seconds. While the page waits, reading <code>readyState</code> tells people where things
-          stand: <code>CONNECTING</code> or <code>CLOSED</code>.
+          practice server sends <code>retry: 1000</code>. Without one, the browser chooses: Chromium
+          waits about three seconds, and other browsers may differ.
         </p>
         <app-code-sample [code]="retryCode" mark="retry: 1000" />
       </section>
 
       <section>
-        <h3>Show that you are waiting</h3>
+        <h3>Show the state of the line</h3>
         <p>
-          The browser reconnects quietly, so people looking at the page see nothing move. Say so: in
-          <code>onerror</code>, show "Reconnecting" while <code>readyState</code> is
-          <code>CONNECTING</code>, and take it away in <code>onopen</code>.
+          The page shows nothing by itself while the browser reconnects. Say so: in
+          <code>onerror</code>, show "Reconnecting" while <code>readyState</code>&ngsp;is
+          <code>CONNECTING</code>, and "Disconnected" when it is <code>CLOSED</code>. Take the label
+          away in <code>onopen</code>.
         </p>
-        <app-code-sample [code]="pageCode" mark="Reconnecting" />
+        <app-code-sample [code]="pageCode" mark="Disconnected" />
       </section>
 
       <section>
-        <h3>The server keeps what you missed</h3>
+        <h3>The server has to keep events</h3>
         <p>
-          On every new connection, the browser sends the last id it saw in a
-          <code>Last-Event-ID</code> header. The server decides what that is worth: it must have
-          kept its recent events to send what came after the id. The practice server keeps all of
-          them, in a list, and slices it.
+          When the same <code>EventSource</code> connects again after it has seen an id, the browser
+          sends that id in a <code>Last-Event-ID</code> header. The first request has none, and a
+          new <code>EventSource</code> starts with none again, for example after a reload. To send
+          what came after the id, the server must have kept its recent events. The practice server
+          keeps all of them in a list, and sends nothing old when there is no header.
         </p>
         <app-code-sample [code]="serverCode" mark="history.slice(last)" />
       </section>
@@ -55,9 +57,9 @@ import { CodeSample } from '../../lesson/code-sample';
       <section>
         <h3>A page that was away too long</h3>
         <p>
-          A server that kept every event forever would grow without end. If it keeps only recent
-          ones, a page that was away longer than that has a gap no replay can fill. Tell it so, in
-          an event of its own, and let the page load the data it is missing.
+          A server that kept every event would use more and more memory. If it keeps only recent
+          ones, a page that was away for longer has a gap that no replay can fill. The server can
+          say so in an event of its own, and the page then loads a fresh copy of the data.
         </p>
       </section>
     </div>
@@ -72,11 +74,11 @@ export class InDepth {
   protected readonly retryCode = `retry: 1000`;
 
   protected readonly pageCode = `source.onerror = () => {
-  if (source.readyState === source.CLOSED) return;
-  // CONNECTING: the browser is already trying again.
-  reconnecting.set('Reconnecting');
+  // CONNECTING: it is trying again. CLOSED: it gave up.
+  const gaveUp = source.readyState === source.CLOSED;
+  status.set(gaveUp ? 'Disconnected' : 'Reconnecting');
 };
-source.onopen = () => reconnecting.set('');`;
+source.onopen = () => status.set('');`;
 
   protected readonly serverCode = `const last = Number(request.headers['last-event-id'] ?? history.length);
 for (const event of history.slice(last)) write(response, event);`;

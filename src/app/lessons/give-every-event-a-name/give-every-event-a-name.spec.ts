@@ -171,4 +171,10 @@ describe('Give every event a name', () => {
       lesson.all('app-build-it a').some((a) => a?.includes('Let the server speak first')),
     ).toBe(true);
   });
+
+  it('asks what the page hears, which fits the switch off and on', async () => {
+    const lesson = await render();
+
+    expect(lesson.all('legend')).toEqual(['How many of the three events does the page hear?']);
+  });
 });

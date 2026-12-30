@@ -36,8 +36,9 @@
       </h2>
       @if (result.closes) {
         <p>
-          This time each page closed its connection on the way out. When the component is destroyed,
-          <code>DestroyRef</code> runs, and it called <code>close()</code>.
+          This time each page closed its connection on the way out. When a component is destroyed,
+          <code>DestroyRef</code> runs what the component gave it, and here that was
+          <code>close()</code>.
         </p>
       } @else {
         <p>
@@ -53,9 +54,9 @@
 <section class="code" aria-labelledby="close-code-title">
   <h2 id="close-code-title">The code behind it</h2>
   <p class="intro">
-    The demo counts real connections from an event server in this page, because the site has no
-    backend of its own. A browser test holds that server against the browser's own EventSource. The
-    component code below is what a page in your app would run.
+    The demo creates and destroys a real component for each visit, and counts its connections to an
+    event server inside this page, because the site has no backend of its own. The code below is
+    what a component in your app would run.
   </p>
   <div class="pair">
     <div>
@@ -76,15 +77,15 @@
     <p>
       Start the practice server from
       <a routerLink="/learn/live-data/let-the-server-speak-first">Let the server speak first</a>
-      (<code>node server.mjs</code>). In your own project, open its stream from a page, and close
-      the connection when the page goes. The server answers any other address with how much has
-      happened and how many connections are open, so <code>http://localhost:4300/status</code> lets
-      you watch them.
+      (<code>node server.mjs</code>). In your own project, open its stream from a component that you
+      can show and hide, with a button or a route, and close the connection when the component goes.
+      The server answers addresses such as <code>http://localhost:4300/status</code> with how much
+      has happened and how many connections are open.
     </p>
   </ng-container>
   <ng-container done-when>
-    With your page open, <code>http://localhost:4300/status</code> in another tab says "open":1.
-    Leave your page and look again: "open":0.
+    With your component shown, <code>http://localhost:4300/status</code> in another tab says
+    "open":1. Hide the component, without closing its tab, and reload the status: "open":0.
   </ng-container>
   <ng-container solution>
     <app-code-sample [code]="solutionCode" mark="onDestroy(() => source.close())" />
