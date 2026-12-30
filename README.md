@@ -226,3 +226,7 @@ is in no count and never calls `Progress`.
    the page and turns the level's Final project card into a link.
 3. Keep each solution in real files, prove that it works in a new Angular project without a server,
    and test that the page shows the same code.
+
+## Licence
+
+[MIT](LICENSE): use, change and share it, and keep the copyright notice.
