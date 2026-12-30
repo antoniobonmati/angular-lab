@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { Progress } from '../../progress';
 import { AConversationBothWays } from './a-conversation-both-ways';
+import { DemoSocket, DemoWebSocketServer } from './demo-websocket';
 
 const slug = 'a-conversation-both-ways';
 
@@ -38,6 +39,15 @@ async function render() {
   };
 }
 
+/** Every socket the demo opens, to prove that none is left open. */
+const sockets = () => {
+  const connect = vi.spyOn(DemoWebSocketServer.prototype, 'connect');
+  return () => connect.mock.results.map((result) => (result.value as DemoSocket).readyState);
+};
+
+const hello = ['sent: watch', 'got: watching'];
+const lines = (at: string, ...texts: string[]) => texts.map((text) => `${at} s ${text}`);
+
 describe('A conversation both ways', () => {
   afterEach(() => {
     vi.useRealTimers();
@@ -45,9 +55,12 @@ describe('A conversation both ways', () => {
     localStorage.clear();
   });
 
-  it('asks for a prediction before it runs', async () => {
+  it('asks how many times the page connects again, and waits for a prediction', async () => {
     const lesson = await render();
 
+    expect(lesson.host.querySelector('legend')?.textContent?.trim()).toBe(
+      'How many times does the page connect again?',
+    );
     expect(lesson.runDisabled()).toBe(true);
     expect(lesson.verdict()).toBe('');
 
@@ -67,26 +80,30 @@ describe('A conversation both ways', () => {
     expect(TestBed.inject(Progress).isDone(slug)).toBe(true);
   });
 
-  it('the browser connects once, and never again by itself', async () => {
+  it('drops the line twice and never connects again without a handler', async () => {
+    const drops = vi.spyOn(DemoWebSocketServer.prototype, 'dropAll');
+    const states = sockets();
     const lesson = await render();
     await lesson.predict(0);
 
     await lesson.run();
     await lesson.settle(4200);
 
+    expect(drops).toHaveBeenCalledTimes(2);
     expect(lesson.lines()).toEqual([
-      '0.0 s connected',
-      '0.0 s sent: watch',
-      '0.0 s got: watching',
-      '0.6 s got: price 4',
-      '1.2 s got: price 5',
-      '1.5 s closed (code 1006)',
+      ...lines('0.0', 'connected', ...hello),
+      ...lines('0.5', 'got: price 4'),
+      ...lines('1.0', 'closed (code 1006)'),
     ]);
     expect(lesson.verdict()).toContain('Right: 0.');
-    expect(lesson.verdict()).toContain('Turn the switch on to write your own reconnect.');
+    expect(lesson.verdict()).toContain('close event with code 1006');
+    expect(lesson.verdict()).toContain('The server sent 3 prices and the page got 1.');
+    expect(states()).toEqual([DemoSocket.CLOSED]);
   });
 
-  it('reconnects twice from the page, with growing waits', async () => {
+  it('connects again from onclose after each of the same two drops', async () => {
+    const drops = vi.spyOn(DemoWebSocketServer.prototype, 'dropAll');
+    const states = sockets();
     const lesson = await render();
     await lesson.toggle();
     await lesson.predict(2);
@@ -94,25 +111,32 @@ describe('A conversation both ways', () => {
     await lesson.run();
     await lesson.settle(4200);
 
+    expect(drops).toHaveBeenCalledTimes(2);
     expect(lesson.lines()).toEqual([
-      '0.0 s connected',
-      '0.0 s sent: watch',
-      '0.0 s got: watching',
-      '0.6 s got: price 4',
-      '1.2 s got: price 5',
-      '1.5 s closed (code 1006)',
-      '1.9 s connected again (try 1)',
-      '1.9 s connected',
-      '1.9 s sent: watch',
-      '1.9 s got: watching',
-      '2.4 s got: price 6',
-      '2.7 s closed (code 1006)',
-      '3.5 s connected again (try 2)',
-      '3.5 s connected',
-      '3.5 s sent: watch',
-      '3.5 s got: watching',
+      ...lines('0.0', 'connected', ...hello),
+      ...lines('0.5', 'got: price 4'),
+      ...lines('1.0', 'closed (code 1006)'),
+      ...lines('1.4', 'connected', ...hello),
+      ...lines('1.8', 'got: price 5'),
+      ...lines('2.2', 'closed (code 1006)'),
+      ...lines('2.6', 'connected', ...hello),
+      ...lines('3.4', 'got: price 6'),
     ]);
     expect(lesson.verdict()).toContain('Right: 2.');
+    expect(lesson.verdict()).toContain('the page got 3 of the 3 prices');
+    expect(states()).toEqual([DemoSocket.CLOSED, DemoSocket.CLOSED, DemoSocket.CLOSED]);
+  });
+
+  it('connects again only when a close really happens', async () => {
+    vi.spyOn(DemoWebSocketServer.prototype, 'dropAll').mockImplementation(() => undefined);
+    const lesson = await render();
+    await lesson.toggle();
+    await lesson.predict(0);
+
+    await lesson.run();
+    await lesson.settle(4200);
+
+    expect(lesson.verdict()).toContain('Right: 0.');
   });
 
   it('asks for a new prediction when the switch changes', async () => {
@@ -129,31 +153,40 @@ describe('A conversation both ways', () => {
     expect(lesson.runDisabled()).toBe(true);
   });
 
-  it('drops a run in progress when the switch changes', async () => {
-    const lesson = await render();
-    await lesson.predict(0);
-    await lesson.run();
-    await lesson.settle(1600); // the drop happened, the line is closed
-    expect(lesson.lines().length).toBeGreaterThan(0);
+  for (const [when, leave] of [
+    ['the switch changes', (lesson: Awaited<ReturnType<typeof render>>) => lesson.toggle()],
+    [
+      'the lesson is destroyed',
+      async (lesson: Awaited<ReturnType<typeof render>>) => lesson.fixture.destroy(),
+    ],
+  ] as const) {
+    it(`stops the reconnect and closes the sockets when ${when}`, async () => {
+      const states = sockets();
+      const lesson = await render();
+      await lesson.toggle();
+      await lesson.predict(2);
+      await lesson.run();
+      await lesson.settle(1200); // dropped, and waiting to connect again
 
-    await lesson.toggle();
-    await lesson.settle(3000);
+      await leave(lesson);
+      await lesson.settle(3500);
 
-    // A new round drew an empty stage: the dropped run connected nothing more.
-    expect(lesson.lines()).toEqual([]);
-  });
+      expect(states()).toEqual([DemoSocket.CLOSED]);
+      expect(vi.getTimerCount()).toBe(0);
+    });
 
-  it('drops a run in progress when the lesson is destroyed', async () => {
-    const lesson = await render();
-    await lesson.toggle();
-    await lesson.predict(2);
-    await lesson.run();
-    await lesson.settle(2000);
+    it(`closes an open socket at once when ${when}`, async () => {
+      const states = sockets();
+      const lesson = await render();
+      await lesson.predict(0);
+      await lesson.run();
+      await lesson.settle(100);
+      expect(states()).toEqual([DemoSocket.OPEN]);
 
-    lesson.fixture.destroy();
-    await lesson.settle(3000);
+      await leave(lesson);
+      await lesson.settle(1);
 
-    // Nothing reconnects and no timers are left.
-    expect(vi.getTimerCount()).toBe(0);
-  });
+      expect(states()).toEqual([DemoSocket.CLOSED]);
+    });
+  }
 });

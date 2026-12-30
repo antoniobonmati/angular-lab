@@ -21,7 +21,7 @@ const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
   selector: 'app-a-conversation-both-ways',
   imports: [BuildIt, CodeSample, Experiment, InDepth, SocketLine],
   templateUrl: './a-conversation-both-ways.html',
-  styleUrls: ['../../lesson/lesson.css'],
+  styleUrls: ['../../lesson/lesson.css', '../let-the-server-speak-first/task.css'],
 })
 export class AConversationBothWays {
   readonly slug = input.required<string>();
@@ -33,7 +33,14 @@ export class AConversationBothWays {
 
   protected readonly reconnecting = signal(false);
   protected readonly guess = signal<number | null>(null);
-  protected readonly result = signal<{ guess: number; count: number } | null>(null);
+  protected readonly result = signal<{
+    guess: number;
+    count: number;
+    reconnecting: boolean;
+    code: number | null;
+    sent: number;
+    got: number;
+  } | null>(null);
   /** A new number draws a new demo, and drops the run of the old one. */
   protected readonly round = signal(0);
 
@@ -48,7 +55,7 @@ export class AConversationBothWays {
     this.result.set(null);
   }
 
-  /** Runs the four seconds: the server sends prices, and drops the line at 1.5 seconds. */
+  /** The server sends three prices and drops the line twice, with the switch on or off. */
   protected async run(): Promise<void> {
     const guess = this.guess();
     if (guess === null) return;
@@ -59,71 +66,57 @@ export class AConversationBothWays {
     this.view.detectChanges();
 
     const line = this.line();
+    const reconnecting = this.reconnecting();
     const server = new DemoWebSocketServer((connection, data) => {
       if (data === 'watch') connection.send('watching');
     });
     const dropped = () => this.destroyed || this.round() !== round;
+    let sent = 0;
+    const price = () => server.broadcast(`price ${4 + sent++}`);
+    const drop = () => server.dropAll();
+    const script = [
+      [500, price],
+      [1000, drop],
+      [1800, price],
+      [2200, drop],
+      [3400, price],
+    ] as const;
 
-    line.tick(0);
-    line.open(server);
-    await pause(0);
-    if (dropped()) return;
-    line.tick(600);
-    await pause(600);
-    if (dropped()) return;
-    server.broadcast('price 4');
-    line.tick(1200);
-    await pause(600);
-    if (dropped()) return;
-    server.broadcast('price 5');
-    line.tick(1500);
-    await pause(300);
-    if (dropped()) return;
-    server.dropAll();
-
-    if (this.reconnecting()) {
-      line.tick(1900);
+    line.start(server, reconnecting);
+    try {
+      let elapsed = 0;
+      for (const [at, step] of script) {
+        await pause(at - elapsed);
+        elapsed = at;
+        if (dropped()) return;
+        step();
+      }
       await pause(400);
       if (dropped()) return;
-      line.connectedAgain();
-      await pause(0);
-      if (dropped()) return;
+      this.result.set({
+        guess,
+        reconnecting,
+        count: line.again(),
+        code: line.closeCode(),
+        sent,
+        got: line.prices(),
+      });
+    } finally {
+      line.stop();
+      server.close();
     }
-
-    line.tick(2400);
-    await pause(this.reconnecting() ? 500 : 900);
-    if (dropped()) return;
-    server.broadcast('price 6'); // with the line down, this goes nowhere
-
-    if (this.reconnecting()) {
-      line.tick(2700);
-      await pause(300);
-      if (dropped()) return;
-      server.dropAll();
-      line.tick(3500);
-      await pause(800);
-      if (dropped()) return;
-      line.connectedAgain();
-      await pause(0);
-      if (dropped()) return;
-    }
-
-    line.tick(3800);
-    await pause(100);
-    if (dropped()) return;
-    this.result.set({ guess, count: line.reconnectedCount() });
   }
 
   protected readonly silenceCode = `socket.onclose = (event) => {
   this.status.set(\`closed (code \${event.code})\`);
 };
-// The browser stops here. Nothing connects again.`;
+// Nothing else happens: this socket never connects again.`;
 
-  protected readonly retryCode = `socket.onclose = (event) => {
-  this.status.set(\`closed (code \${event.code})\`);
-  this.tries++;
-  const wait = Math.min(1000 * 2 ** this.tries, 30_000) + Math.random() * 1000;
-  setTimeout(() => this.connect(), wait);
+  protected readonly retryCode = `socket.onopen = () => (this.tries = 0); // a good line starts the waits again
+socket.onclose = () => {
+  if (this.stopped) return; // the component is gone
+  const wait = Math.min(1000 * 2 ** this.tries++, 30_000) + Math.random() * 1000;
+  this.timer = setTimeout(() => this.connect(), wait); // clear it when the component goes
 };`;
 
   // The "Now build it" solution: the source of reconnect.ts. build-it.spec.ts runs that file and
@@ -131,8 +124,8 @@ export class AConversationBothWays {
   protected readonly tryCode = `@Component({
   selector: 'app-try',
   template: \`
-    <p>readyState: {{ state() }}</p>
-    <p>Closes: {{ closes() }}. Last code: {{ code() }}.</p>
+    <p>The line is {{ state() }}. Last close code: {{ code() ?? 'none' }}.</p>
+    <button type="button" [disabled]="state() !== 'open'" (click)="send()">Send hello</button>
     <ol>
       @for (line of log(); track $index) {
         <li>{{ line }}</li>
@@ -141,43 +134,66 @@ export class AConversationBothWays {
   \`,
 })
 export class Try {
-  private readonly destroyRef = inject(DestroyRef);
-  private open = true;
+  private socket?: WebSocket;
+  private timer?: ReturnType<typeof setTimeout>;
   private tries = 0;
+  private stopped = false;
 
-  readonly state = signal('connecting');
-  readonly closes = signal(0);
-  readonly code = signal<number | null>(null);
-  readonly log = signal<string[]>([]);
+  protected readonly state = signal<'connecting' | 'open' | 'closed'>('connecting');
+  protected readonly code = signal<number | null>(null);
+  protected readonly log = signal<readonly string[]>([]);
 
   constructor() {
-    this.destroyRef.onDestroy(() => (this.open = false));
+    inject(DestroyRef).onDestroy(() => {
+      this.stopped = true;
+      clearTimeout(this.timer);
+      this.socket?.close();
+    });
     this.connect();
   }
 
+  protected send(): void {
+    this.socket?.send('hello from the page');
+  }
+
   private connect(): void {
+    this.state.set('connecting');
     const socket = new WebSocket('ws://localhost:4301');
-    this.note('opening');
+    this.socket = socket;
     socket.onopen = () => {
+      this.tries = 0; // a good line starts the waits again
       this.state.set('open');
-      this.tries = 0;
+      this.note('connected');
     };
+    socket.onmessage = (event) => this.note(\`received: \${event.data}\`);
     socket.onclose = (event) => {
+      if (this.stopped) return;
       this.state.set('closed');
-      this.closes.update((closes) => closes + 1);
       this.code.set(event.code);
-      if (!this.open) return;
-      this.tries++;
-      const wait = Math.min(1000 * 2 ** (this.tries - 1), 30_000) + Math.random();
-      this.note(\`trying again in \${Math.round(wait)} ms\`);
-      setTimeout(() => {
-        if (this.open) this.connect();
-      }, wait);
+      // 1, 2, 4 ... seconds, at most 30, plus up to one more.
+      const wait = Math.min(1000 * 2 ** this.tries++, 30_000) + Math.random() * 1000;
+      const seconds = (wait / 1000).toFixed(1);
+      this.note(\`closed (code \${event.code}), trying again in \${seconds} s\`);
+      this.timer = setTimeout(() => this.connect(), wait);
     };
   }
 
   private note(text: string): void {
     this.log.update((all) => [...all, text]);
   }
+}
+
+@Component({
+  selector: 'app-chat',
+  imports: [Try],
+  template: \`
+    <button type="button" (click)="shown.set(!shown())">{{ shown() ? 'Remove' : 'Add' }}</button>
+    @if (shown()) {
+      <app-try />
+    }
+  \`,
+})
+export class Chat {
+  protected readonly shown = signal(true);
 }`;
 }

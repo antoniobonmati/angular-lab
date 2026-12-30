@@ -1,6 +1,9 @@
+import { HttpClient } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { DemoEventServer } from '../../demo-api/demo-event-source';
 import { Progress } from '../../progress';
+import { DemoSocket, DemoWebSocketServer } from '../a-conversation-both-ways/demo-websocket';
 import { PollingSseOrWebsocket } from './polling-sse-or-websocket';
 
 const slug = 'polling-sse-or-websocket';
@@ -89,8 +92,15 @@ describe('Polling, SSE or WebSocket', () => {
     ]);
     expect(lesson.verdict()).toContain('Right: 6.');
     expect(lesson.verdict()).toContain(
-      'Turn the switch on to ask about the listening page instead.',
+      'The asking page made 6 requests, at 0.6, 1.2, 1.8, 2.4, 3.0, 3.6 s. ' +
+        '3 answers brought a change and 3 carried the letter already on screen.',
     );
+    expect(lesson.verdict()).toContain('Turn the switch on to ask about the listening page.');
+    expect(lesson.all('.demo section:nth-child(2) li')).toEqual([
+      '0.8 s got B',
+      '1.6 s got C',
+      '2.6 s got D',
+    ]);
   });
 
   it('the listening way takes 1 request', async () => {
@@ -106,6 +116,62 @@ describe('Polling, SSE or WebSocket', () => {
       '1 request, 3 changes on it',
     ]);
     expect(lesson.verdict()).toContain('Right: 1.');
+    expect(lesson.verdict()).toContain('3 changes arrived on it as they happened.');
+    expect(lesson.verdict()).toContain('The asking page made 6 requests in the same time');
+    expect(lesson.verdict()).toContain(
+      'used 1 connection, and could also send on it: 1 sent, 3 got.',
+    );
+  });
+
+  it('asks about the page the switch names', async () => {
+    const lesson = await render();
+    const question = () => lesson.host.querySelector('legend')?.textContent?.trim();
+    expect(question()).toBe('How many requests does the asking page make?');
+
+    await lesson.toggle();
+
+    expect(question()).toBe('How many requests does the listening page make?');
+  });
+
+  it('really sends on the socket, and really asks through HttpClient', async () => {
+    const send = vi.spyOn(DemoSocket.prototype, 'send');
+    const get = vi.spyOn(HttpClient.prototype, 'get');
+    const lesson = await render();
+    await lesson.predict(6);
+
+    await lesson.run();
+    await lesson.settle(4200);
+
+    expect(send.mock.calls).toEqual([['watch']]);
+    expect(get.mock.calls.length).toBe(6);
+  });
+
+  it('counts right while it is still running', async () => {
+    const lesson = await render();
+    await lesson.predict(6);
+
+    await lesson.run();
+    await lesson.settle(900);
+
+    expect(lesson.totals()).toEqual([
+      '1 request, 0 brought a change',
+      '1 request, 1 change on it',
+      '1 connection, 2 messages: 1 sent, 1 got',
+    ]);
+  });
+
+  it('counts the requests the event server really got', async () => {
+    const connect = vi.spyOn(DemoEventServer.prototype, 'connect');
+    const lesson = await render();
+    await lesson.toggle();
+    await lesson.predict(1);
+    await lesson.run();
+    await lesson.settle(1200);
+
+    (connect.mock.contexts[0] as DemoEventServer).drop();
+    await lesson.settle(3000);
+
+    expect(lesson.verdict()).toContain('You said 1. It was 2.');
   });
 
   it('asks for a new prediction when the switch changes', async () => {
@@ -153,17 +219,31 @@ describe('Polling, SSE or WebSocket', () => {
     expect(lesson.ways()).toEqual([]);
   });
 
-  it('drops a run in progress when the lesson is destroyed', async () => {
-    const lesson = await render();
-    await lesson.toggle();
-    await lesson.predict(1);
-    await lesson.run();
-    await lesson.settle(1000);
+  for (const [when, leave] of [
+    ['the switch changes', (lesson: Awaited<ReturnType<typeof render>>) => lesson.toggle()],
+    [
+      'the lesson is destroyed',
+      async (lesson: Awaited<ReturnType<typeof render>>) => lesson.fixture.destroy(),
+    ],
+  ] as const) {
+    it(`closes its connections at once when ${when}`, async () => {
+      const sources = vi.spyOn(DemoEventServer.prototype, 'connect');
+      const sockets = vi.spyOn(DemoWebSocketServer.prototype, 'connect');
+      const get = vi.spyOn(HttpClient.prototype, 'get');
+      const lesson = await render();
+      await lesson.predict(6);
+      await lesson.run();
+      await lesson.settle(1000);
+      const source = sources.mock.results[0].value as EventSource;
+      const socket = sockets.mock.results[0].value as DemoSocket;
+      expect([source.readyState, socket.readyState]).toEqual([1, DemoSocket.OPEN]);
 
-    lesson.fixture.destroy();
-    await lesson.settle(3500);
+      await leave(lesson);
+      await lesson.settle(1);
 
-    // Nothing reconnects and no timers are left.
-    expect(vi.getTimerCount()).toBe(0);
-  });
+      expect([source.readyState, socket.readyState]).toEqual([2, DemoSocket.CLOSED]);
+      await lesson.settle(3500);
+      expect([get.mock.calls.length, vi.getTimerCount()]).toEqual([1, 0]);
+    });
+  }
 });

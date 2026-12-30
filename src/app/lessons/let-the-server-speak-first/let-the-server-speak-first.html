@@ -41,14 +41,16 @@
       </h2>
       @if (result.events) {
         <p>
-          One request opened the line, and the server wrote every update on it the moment it
-          happened. The page asked nothing after that: it listened.
+          {{ result.count }} {{ result.count === 1 ? 'request' : 'requests' }} opened the line, and
+          the server wrote every update on it as it happened. The page asked nothing more: it
+          listened.
         </p>
       } @else {
         <p>
-          The page asked 6 times. 5 of the asks brought an update, and the first one found nothing
-          new. The update at 0.5 seconds appeared at 1.0 seconds: no ask can show a change sooner
-          than the next one. Turn the switch on to let the server speak first.
+          The page made {{ result.requests }} requests. {{ result.count }} of them brought an update
+          and {{ result.requests - result.count }} found nothing new. The first update happened at
+          {{ result.happened }} s and reached the page at {{ result.shown }} s: a change waits for
+          the next ask. Turn the switch on to let the server speak first.
         </p>
       }
     </div>
@@ -60,7 +62,7 @@
   <div class="pair">
     <div>
       <h3>Ask every 600 ms</h3>
-      <app-code-sample [code]="askCode" mark="firstValueFrom" />
+      <app-code-sample [code]="askCode" mark="exhaustMap" />
     </div>
     <div>
       <h3>Listen once, hear everything</h3>
@@ -74,21 +76,24 @@
 <app-build-it>
   <ng-container task>
     <p>
-      Run the practice server below with <code>node server.mjs</code>. In your own project, open
-      <code>EventSource('http://localhost:4300/orders/stream')</code> and show every order event as
-      it arrives, with its name. The server also answers <code>GET http://localhost:4300</code> with
-      what it has sent so far, and <code>/drop</code> ends every connection, so you can watch the
-      browser connect again by itself.
+      Save this practice server as <code>server.mjs</code> and run <code>node server.mjs</code>.
+    </p>
+    <app-code-sample [code]="serverCode" mark="text/event-stream" />
+    <p>
+      In your own project, open
+      <code>new EventSource('http://localhost:4300/orders/stream')</code> and show every order event
+      with its name. While the server runs, <code>http://localhost:4300</code> answers with two
+      counts, the events so far and the connections open now.
+      <code>http://localhost:4300/drop</code> ends every connection, so you can watch the browser
+      connect again by itself.
     </p>
   </ng-container>
   <ng-container done-when>
-    A new line appears every two seconds: order-placed, order-paid, order-shipped for order 1, then
-    again for order 2. The lines keep coming while the server runs, without the page asking again.
+    A new line appears every two seconds. The server does not send a new page what happened before,
+    so your first line is whatever happens next. An order is placed, paid and shipped, and then the
+    same happens to the next one.
   </ng-container>
   <ng-container solution>
-    <p>The server, exactly as it is on disk:</p>
-    <app-code-sample [code]="serverCode" mark="text/event-stream" />
-    <p>The page:</p>
     <app-code-sample [code]="liveCode" mark="new EventSource" />
   </ng-container>
 </app-build-it>

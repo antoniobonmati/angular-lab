@@ -1,87 +1,59 @@
+/// <reference types="node" />
 // What the lesson says about EventSource and resource({stream}), checked against the installed
 // version and a browser-shaped connection.
-import { DemoEventServer } from '../../demo-api/demo-event-source';
-import { Injectable, Injector, inject, resource } from '@angular/core';
-import type { ResourceStreamItem } from '@angular/core';
+import { readFileSync } from 'node:fs';
 import { TestBed } from '@angular/core/testing';
-import { Observable, fromEvent, map, Subject, takeUntil } from 'rxjs';
-import { toSignal } from '@angular/core/rxjs-interop';
-
-interface Update {
-  readonly order: number;
-}
+import { DemoEventServer } from '../../demo-api/demo-event-source';
+import { InDepth } from './in-depth';
+import { LastPaid } from './last-paid';
 
 const settled = (ms = 0) => new Promise((resolve) => setTimeout(resolve, ms));
 
 describe('Let the server speak first: in depth', () => {
-  it('wraps a stream of events in resource({stream}): the value follows the events', async () => {
-    const server = new DemoEventServer();
-    @Injectable()
-    class Page {
-      private readonly injector = inject(Injector);
-      readonly orders = resource({
-        stream: () => {
-          const source = server.connect('/api/orders');
-          const stop = new Subject<void>();
-          const items: Observable<ResourceStreamItem<Update | null>> = fromEvent<MessageEvent>(
-            source,
-            'order-paid',
-          ).pipe(
-            map((event) => ({ value: JSON.parse(event.data) as Update })),
-            takeUntil(stop),
-          );
-          return toSignal(items, {
-            initialValue: { value: null },
-            injector: this.injector,
-          });
-        },
-      });
-    }
-    TestBed.configureTestingModule({ providers: [Page] });
-    const page = TestBed.inject(Page);
-    TestBed.tick();
-    await settled(); // the connection opens before anything is sent
-    expect(page.orders.value()).toBeNull();
+  afterEach(() => void vi.unstubAllGlobals());
 
-    server.send('event: order-paid\ndata: {"order":1}\n\n');
-    await settled();
-    TestBed.tick();
-    expect(page.orders.value()).toEqual({ order: 1 });
+  it('shows the resource sample exactly as it is tested', async () => {
+    const fixture = TestBed.createComponent(InDepth);
+    await fixture.whenStable();
+    const shown = [...(fixture.nativeElement as HTMLElement).querySelectorAll('code')].map((code) =>
+      code.textContent?.trim(),
+    );
+    const file = readFileSync('src/app/lessons/let-the-server-speak-first/last-paid.ts', 'utf8');
 
-    server.send('event: order-paid\ndata: {"order":2}\n\n');
-    await settled();
-    TestBed.tick();
-    expect(page.orders.value()).toEqual({ order: 2 });
-    server.close();
+    expect(shown).toContain(
+      file
+        .split(/^import[\s\S]*?from '[^']+';\n/m)
+        .at(-1)!
+        .trim(),
+    );
   });
 
-  it('resource({stream}) takes an {error} item as a failure', async () => {
-    const items = new Subject<ResourceStreamItem<Update | null>>();
-    @Injectable()
-    class Page {
-      private readonly injector = inject(Injector);
-      readonly orders = resource({
-        stream: () =>
-          toSignal(items as Observable<ResourceStreamItem<Update | null>>, {
-            initialValue: { value: null },
-            injector: this.injector,
-          }),
-      });
+  it('the resource sample follows the events, and closes the line with its component', async () => {
+    const server = new DemoEventServer();
+    const addresses: string[] = [];
+    vi.stubGlobal('EventSource', function fake(url: string) {
+      addresses.push(url);
+      return server.connect(url);
+    });
+    const fixture = TestBed.createComponent(LastPaid);
+    const text = () => (fixture.nativeElement as HTMLElement).textContent?.trim();
+    await settled(10);
+    await fixture.whenStable();
+    expect(addresses).toEqual(['http://localhost:4300/orders/stream']);
+    expect(text()).toBe('Last paid order: none yet');
+
+    for (const order of [1, 2]) {
+      server.send(`event: order-paid\ndata: {"order":${order}}\n\n`);
+      await settled(10);
+      await fixture.whenStable();
+      expect(text()).toBe(`Last paid order: ${order}`);
     }
-    TestBed.configureTestingModule({ providers: [Page] });
-    const page = TestBed.inject(Page);
-    TestBed.tick();
+    expect(server.open()).toBe(1);
 
-    items.next({ value: { order: 1 } });
-    await settled();
-    TestBed.tick();
-    expect(page.orders.value()).toEqual({ order: 1 });
+    fixture.destroy();
 
-    items.next({ error: new Error('line down') });
-    await settled();
-    TestBed.tick();
-    expect(page.orders.status()).toBe('error');
-    expect(page.orders.error()?.message).toBe('line down');
+    expect(server.open()).toBe(0);
+    server.close();
   });
 
   it('a named event reaches only the listeners of its name', async () => {

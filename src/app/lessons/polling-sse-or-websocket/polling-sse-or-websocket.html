@@ -1,5 +1,9 @@
 <app-experiment
-  question="How many requests or connections does the chosen way take?"
+  [question]="
+    listening()
+      ? 'How many requests does the listening page make?'
+      : 'How many requests does the asking page make?'
+  "
   [choices]="[1, 2, 3, 4, 5, 6, 7, 8]"
   [(choice)]="guess"
   (run)="run()"
@@ -7,13 +11,13 @@
   <div setup>
     <p class="intro">
       Three pages follow the same server for four seconds. The server changes its letter to
-      <b>B</b>, <b>C</b> and <b>D</b> at 0.85, 1.65 and 2.45 seconds. One page asks every 0.6
-      seconds, one listens with EventSource, and one talks over a WebSocket. The switch says which
-      page the question is about.
+      <b>B</b>, <b>C</b> and <b>D</b> at 0.8, 1.6 and 2.6 seconds. One page asks every 0.6 seconds,
+      one listens with EventSource, and one talks over a WebSocket. With the switch off, the
+      question is about the asking page. Turn it on to ask about the listening page.
     </p>
     <label class="switch blue">
       <input #box type="checkbox" [checked]="listening()" (change)="setListening(box.checked)" />
-      <span>Ask about the listening page instead</span>
+      <span>Ask about the listening page</span>
     </label>
   </div>
 
@@ -37,16 +41,18 @@
       </h2>
       @if (result.listening) {
         <p>
-          One request opened the line and stayed. The server wrote all {{ result.changes }} changes
-          on it the moment they happened. The asking page made 6 requests in the same four seconds,
-          and 3 of its answers found nothing new. The WebSocket way also kept one connection open,
-          and the page could send on it too: {{ result.messages }}.
+          {{ result.opened }} {{ result.opened === 1 ? 'request' : 'requests' }} opened the line,
+          and it stayed open. {{ result.changes }} changes arrived on it as they happened. The
+          asking page made {{ result.asked }} requests in the same time, and
+          {{ result.asked - result.brought }} answers had nothing new. The WebSocket page used
+          {{ result.connections }} connection, and could also send on it: {{ result.sent }} sent,
+          {{ result.got }} got.
         </p>
       } @else {
         <p>
-          The page asked at 0.6, 1.2, 1.8, 2.4, 3.0 and 3.6 seconds. {{ result.changes }} answers
-          brought a change; the others carried the letter already on screen. Turn the switch on to
-          ask about the listening page instead.
+          The asking page made {{ result.asked }} requests, at {{ result.times }} s.
+          {{ result.brought }} answers brought a change and {{ result.asked - result.brought }}
+          carried the letter already on screen. Turn the switch on to ask about the listening page.
         </p>
       }
     </div>
@@ -58,7 +64,7 @@
   <p class="intro">
     The component below does not know which way its updates arrive. The provider decides.
   </p>
-  <app-code-sample [code]="tokenCode" mark="new InjectionToken" />
+  <app-code-sample [code]="tokenCode" mark="inject(LIVE)" />
 </section>
 
 <app-in-depth />
@@ -66,18 +72,29 @@
 <app-build-it>
   <ng-container task>
     <p>
-      In your own project, put the live updates of the practice server (the lesson
+      In your own project, put the live count of events from the practice server behind one token.
+      The lesson
       <a routerLink="/learn/live-data/let-the-server-speak-first">Let the server speak first</a>
-      shows how to run it) behind one token. The component injects only the token and shows how many
-      events the server has sent. Provide the token first with the asking way, then swap the
-      provider for the listening way, or the talking way.
+      shows the server. Give the component its own file, let it inject only the token, and provide
+      the token in <code>app.config.ts</code>. Start with the asking way, then swap in the listening
+      way.
+    </p>
+    <p>
+      For the WebSocket way, run <code>npx wscat --listen 4301</code> in a terminal, reload the
+      page, and type <code>&#123;"events": 7&#125;</code> there. wscat talks to one page at a time.
+      This provider does not connect again by itself. This is for a project without prerendering,
+      which <code>ng new</code> makes by default. With prerendering, start these only in the
+      browser, with <code>afterNextRender</code>.
     </p>
   </ng-container>
   <ng-container done-when>
-    The number on screen climbs. Swap the provider: the component file does not change, and the
-    number still climbs.
+    With <code>server.mjs</code> running, the number climbs. Swap <code>POLL_LIVE</code> for
+    <code>SSE_LIVE</code>: the component file does not change, and the number climbs again from the
+    next event. With <code>WS_LIVE</code>, the page shows the number you type.
   </ng-container>
   <ng-container solution>
     <app-code-sample [code]="liveCode" mark="new InjectionToken" />
+    <app-code-sample [code]="boardCode" mark="inject(LIVE)" />
+    <app-code-sample [code]="configCode" mark="providers: [POLL_LIVE]" />
   </ng-container>
 </app-build-it>

@@ -11,10 +11,11 @@ import { CodeSample } from '../../lesson/code-sample';
       <section>
         <h3>A small, plain format</h3>
         <p>
-          The server answers <code>text/event-stream</code> and writes small blocks of lines, each
+          The server answers with <code>text/event-stream</code> and writes blocks of lines, each
           ended by an empty line: <code>data:</code>, an optional <code>event:</code> name, an
-          optional <code>id:</code>. The practice server above sends exactly that. The next topic,
-          Server-Sent Events, reads the format line by line.
+          optional <code>id:</code>. The practice server, under Now build it, sends these, and one
+          <code>retry:</code> line first. The next topic, Server-Sent Events, reads the format line
+          by line.
         </p>
       </section>
 
@@ -31,27 +32,29 @@ import { CodeSample } from '../../lesson/code-sample';
         <p>
           A resource can take a stream instead of one answer: its value follows the events as they
           arrive. In Angular 22, <code>stream</code> is part of the stable public API of
-          <code>resource()</code>. It does not close the source for you; close it when the page
-          closes.
+          <code>resource()</code>. It does not close the source for you. It aborts
+          <code>abortSignal</code> when it is destroyed, so close the source there.
         </p>
-        <app-code-sample [code]="streamCode" mark="stream:" />
+        <app-code-sample [code]="streamCode" mark="abortSignal.addEventListener" />
       </section>
 
       <section>
         <h3>Text only, and no headers</h3>
         <p>
-          An event carries text, not bytes. And the page cannot add request headers to the one
-          request it makes. To sign in, rely on cookies, which EventSource sends when
-          <code>withCredentials</code> is set for another origin, or put a token in the address.
+          An event carries text, not bytes. EventSource cannot add request headers, so you cannot
+          send a token that way. Use a cookie: it goes to your own origin by itself, and to another
+          origin only with <code>withCredentials: true</code>, if that server allows it. A token in
+          the address works too, but addresses often end up in logs.
         </p>
       </section>
 
       <section>
         <h3>It belongs to the browser</h3>
         <p>
-          During prerendering the component also renders on the server, where there is no browser
-          and no EventSource. Open it when the page runs in the browser, never in a field that runs
-          at build time.
+          Node, which prerenders pages, has no EventSource by default. The solution below opens it
+          in the constructor, which is fine in a new project, because it renders only in the
+          browser. A project with prerendering needs <code>afterNextRender</code>, which runs only
+          in the browser.
         </p>
       </section>
     </div>
@@ -59,15 +62,24 @@ import { CodeSample } from '../../lesson/code-sample';
   styleUrls: ['../../lesson/lesson.css'],
 })
 export class InDepth {
-  protected readonly streamCode = `readonly orders = resource({
-  stream: () => {
-    const source = new EventSource('/api/orders');
-    return toSignal(
-      fromEvent<MessageEvent>(source, 'order-paid').pipe(
-        map((event) => ({ value: JSON.parse(event.data) })),
-      ),
-      { initialValue: { value: null } },
-    );
-  },
-});`;
+  // The source of last-paid.ts. claims.spec.ts runs that file and checks that this is the same.
+  protected readonly streamCode = `@Component({
+  selector: 'app-last-paid',
+  template: '<p>Last paid order: {{ paid.value() ?? "none yet" }}</p>',
+})
+export class LastPaid {
+  readonly paid = resource({
+    stream: ({ abortSignal }) => {
+      const source = new EventSource('http://localhost:4300/orders/stream');
+      // The resource aborts this signal when the component goes away.
+      abortSignal.addEventListener('abort', () => source.close());
+      const last = signal<{ value: number | null }>({ value: null });
+      source.addEventListener('order-paid', (event) => {
+        const { order } = JSON.parse(event.data) as { order: number };
+        last.set({ value: order });
+      });
+      return last;
+    },
+  });
+}`;
 }

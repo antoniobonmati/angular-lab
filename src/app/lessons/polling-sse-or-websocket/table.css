@@ -1,6 +1,7 @@
 /* The table of the three ways is wider than a phone: it scrolls inside its box. */
 .table {
   overflow-x: auto;
+  margin: 12px 0 20px;
 }
 
 table {

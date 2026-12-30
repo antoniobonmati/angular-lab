@@ -39,20 +39,26 @@ export class DemoSocket {
   private fromPage?: (text: string) => void;
   private pageClosed?: () => void;
 
-  /** Sends to the server. Like the real WebSocket, it refuses before the socket is open. */
+  /**
+   * Sends to the server. Like the real WebSocket, it throws while connecting only: once the line
+   * is closing or closed, the message is lost without a word.
+   */
   send(text: string): void {
-    if (this.readyState !== DemoSocket.OPEN) {
-      throw new DOMException('The socket is not open.', 'InvalidStateError');
+    if (this.readyState === DemoSocket.CONNECTING) {
+      throw new DOMException('The socket is still connecting.', 'InvalidStateError');
     }
-    this.fromPage?.(text);
+    if (this.readyState === DemoSocket.OPEN) this.fromPage?.(text);
   }
 
-  /** Closes the line from the page, the normal way. */
+  /** Closes the line from the page. The close event comes on a later turn. */
   close(): void {
     if (this.readyState >= DemoSocket.CLOSING) return;
+    const connecting = this.readyState === DemoSocket.CONNECTING;
     this.readyState = DemoSocket.CLOSING;
     this.pageClosed?.();
-    this.shut({ code: 1000, wasClean: true });
+    setTimeout(() =>
+      this.shut(connecting ? { code: 1006, wasClean: false } : { code: 1005, wasClean: true }),
+    );
   }
 
   // The server calls the members below.
@@ -62,16 +68,17 @@ export class DemoSocket {
     this.fromPage = fromPage;
     this.pageClosed = pageClosed;
     setTimeout(() => {
-      if (this.readyState >= DemoSocket.CLOSING) return;
+      if (this.readyState !== DemoSocket.CONNECTING) return;
       this.readyState = DemoSocket.OPEN;
       this.onopen?.();
     });
   }
 
-  /** A message from the server. */
+  /** A message from the server. It arrives on a later turn, as from a network. */
   receive(text: string): void {
-    if (this.readyState !== DemoSocket.OPEN) return;
-    this.onmessage?.({ data: text });
+    setTimeout(() => {
+      if (this.readyState === DemoSocket.OPEN) this.onmessage?.({ data: text });
+    });
   }
 
   /** The line failed without a close handshake, as a dropped connection does. */
@@ -89,19 +96,18 @@ export class DemoSocket {
     this.readyState = DemoSocket.CLOSED;
     this.fromPage = undefined;
     this.pageClosed = undefined;
-    this.onerror?.();
+    // Only a line that failed fires "error".
+    if (!close.wasClean) this.onerror?.();
     this.onclose?.(close);
   }
 }
 
-/** One small server, for a demo: it takes connections, sends, and drops. */
 const nothing = () => undefined;
 
+/** One small server, for a demo: it takes connections, sends, and drops. */
 export class DemoWebSocketServer {
-  private readonly connections = new Set<{
-    socket: DemoSocket;
-    connection: DemoServerConnection | null;
-  }>();
+  private readonly connections = new Set<DemoServerConnection>();
+  private readonly sockets = new Set<DemoSocket>();
 
   constructor(
     /** What the server does with a message from a page. */
@@ -111,39 +117,40 @@ export class DemoWebSocketServer {
   /** What `new WebSocket(url)` does on the page. */
   connect(): DemoSocket {
     const socket = new DemoSocket();
-    const entry = { socket, connection: null as DemoServerConnection | null };
     const connection: DemoServerConnection = {
       send: (text) => {
         if (socket.readyState === DemoSocket.OPEN) socket.receive(text);
       },
       drop: () => {
-        if (this.connections.has(entry)) socket.fail();
+        if (this.connections.delete(connection)) socket.fail();
       },
       close: (code = 1000) => {
-        if (this.connections.has(entry)) socket.closedByServer(code);
+        if (this.connections.delete(connection)) socket.closedByServer(code);
       },
     };
-    entry.connection = connection;
-    this.connections.add(entry);
+    this.connections.add(connection);
+    this.sockets.add(socket);
     socket.accept(
       (text) => this.onMessage(connection, text),
-      () => this.connections.delete(entry),
+      () => this.connections.delete(connection),
     );
     return socket;
   }
 
   /** Sends to every open connection. */
   broadcast(text: string): void {
-    for (const { connection } of [...this.connections]) connection?.send(text);
+    for (const connection of this.connections) connection.send(text);
   }
 
   /** Ends every connection the hard way. */
   dropAll(): void {
-    for (const { connection } of [...this.connections]) connection?.drop();
+    for (const connection of [...this.connections]) connection.drop();
   }
 
-  /** Forgets every connection, so nothing answers any more. */
+  /** The server goes away: every socket it still has is closed. */
   close(): void {
     this.connections.clear();
+    for (const socket of this.sockets) socket.closedByServer(1001);
+    this.sockets.clear();
   }
 }

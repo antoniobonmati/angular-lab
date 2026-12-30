@@ -2,7 +2,17 @@
 import { readFileSync } from 'node:fs';
 import { TestBed } from '@angular/core/testing';
 import { AskEveryFewSeconds } from './ask-every-few-seconds';
-import { Room } from './poll';
+import { House, Sensor } from './poll';
+
+const read = (file: string) =>
+  readFileSync(`src/app/lessons/ask-every-few-seconds/${file}`, 'utf8');
+
+/** A file from its first declaration: all of it but the imports. */
+const declarations = (file: string) =>
+  read(file)
+    .split(/^import[\s\S]*?from '[^']+';\n/m)
+    .at(-1)!
+    .trim();
 
 describe('Ask again every few seconds: the build-it solution', () => {
   afterEach(() => {
@@ -12,7 +22,7 @@ describe('Ask again every few seconds: the build-it solution', () => {
     localStorage.clear();
   });
 
-  it('shows the source of the solution exactly as it is tested', async () => {
+  it('shows the whole solution file, as it is tested', async () => {
     const fixture = TestBed.createComponent(AskEveryFewSeconds);
     fixture.componentRef.setInput('slug', 'ask-every-few-seconds');
     await fixture.whenStable();
@@ -21,38 +31,55 @@ describe('Ask again every few seconds: the build-it solution', () => {
     const shown = [...host.querySelectorAll('app-build-it app-code-sample code')].map((code) =>
       code.textContent?.trim(),
     );
-    // The lesson shows each file without its import lines.
-    const source = (file: string, from: string) => {
-      const text = readFileSync(`src/app/lessons/ask-every-few-seconds/${file}`, 'utf8');
-      return text.slice(text.indexOf(from)).trim();
-    };
-    expect(shown).toEqual([source('poll.ts', '@Component')]);
-    expect(host.querySelector('app-build-it mark')?.textContent).toContain('pause(this.every)');
+
+    expect(shown).toEqual([declarations('poll.ts')]);
+    expect(host.querySelector('app-build-it mark')?.textContent).toContain('await pause(700)');
   });
 
-  it('asks one at a time, shows each change, and stops asking when the page is gone', async () => {
+  async function house() {
     vi.useFakeTimers();
-    const fixture = TestBed.createComponent(Room);
+    const fixture = TestBed.createComponent(House);
     const host: HTMLElement = fixture.nativeElement;
-    const settle = async (ms: number) => {
-      await vi.advanceTimersByTimeAsync(ms);
-    };
+    const wait = (ms: number) => vi.advanceTimersByTimeAsync(ms);
     const read = () => [...host.querySelectorAll('p')].map((p) => p.textContent?.trim());
-    await settle(400); // the first answer is in
-    expect(read()).toEqual(['The sensor says: cool', 'Asked 1 times.']);
+    const press = async () => {
+      host.querySelector('button')!.click();
+      await wait(10);
+    };
+    return { fixture, host, wait, read, press };
+  }
 
-    await settle(1000); // ask 2 hears the first change
-    expect(read()).toEqual(['The sensor says: warm', 'Asked 2 times.']);
+  it('shows each change about once a second, and stops asking when the room is left', async () => {
+    const page = await house();
 
-    await settle(1000); // ask 3 hears the second change
-    expect(read()).toEqual(['The sensor says: hot', 'Asked 3 times.']);
+    await page.wait(400);
+    expect(page.read()).toEqual(['The sensor says: cool', 'Asks so far: 1']);
+    for (const [text, asks] of [
+      ['warm', 2],
+      ['hot', 3],
+      ['cold', 4],
+    ]) {
+      await page.wait(1000);
+      expect(page.read()).toEqual([`The sensor says: ${text}`, `Asks so far: ${asks}`]);
+    }
 
-    await settle(1000); // ask 4 hears the third change
-    expect(read()).toEqual(['The sensor says: cold', 'Asked 4 times.']);
+    expect(page.host.querySelector('button')?.textContent?.trim()).toBe('Leave the room');
+    await page.press();
+    await page.wait(5000);
+    expect(page.read()).toEqual(['Asks so far: 4']);
 
-    fixture.destroy();
-    await settle(2000); // nothing asks again, and nothing changes on screen
+    await page.press();
+    await page.wait(400);
+    expect(page.read()).toEqual(['The sensor says: cold', 'Asks so far: 5']);
+  });
 
-    expect(read()).toEqual(['The sensor says: cold', 'Asked 4 times.']);
+  it('goes on asking after a failed ask', async () => {
+    vi.spyOn(Sensor.prototype, 'ask').mockRejectedValueOnce(new Error('lost'));
+    const page = await house();
+
+    await page.wait(1100);
+
+    expect(page.read()[0]).toBe('The sensor says: warm');
+    page.fixture.destroy();
   });
 });

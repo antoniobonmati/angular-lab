@@ -1,11 +1,15 @@
-// The demo's page end: it opens sockets on a small server, sends, hears, and may reconnect.
-import { Component, input, signal } from '@angular/core';
-import { DemoClose, DemoWebSocketServer } from './demo-websocket';
+// The demo's page end: it opens a socket on a small server, sends, hears, and may connect again
+// from onclose.
+import { Component, DestroyRef, inject, signal } from '@angular/core';
+import { DemoSocket, DemoWebSocketServer } from './demo-websocket';
 
 interface Line {
   readonly at: number;
   readonly text: string;
 }
+
+/** How long the demo's page waits before it connects again. */
+const WAIT = 400;
 
 /** What the demo's page shows: the conversation, and the connections after the first one. */
 @Component({
@@ -17,55 +21,66 @@ interface Line {
           <li>{{ at(line.at) }} {{ line.text }}</li>
         }
       </ol>
-      <p class="total">{{ connections() }} connections after the first one.</p>
+      <p class="total">{{ again() }} connections after the first one.</p>
     }
   `,
   styleUrl: './demo.css',
 })
 export class SocketLine {
-  readonly reconnecting = input(false);
-
   private readonly lines = signal<readonly Line[]>([]);
-  private readonly connections = signal(0);
-  private server?: DemoWebSocketServer;
-  private now = 0;
-
-  protected readonly shown = this.lines.asReadonly();
-  protected readonly count = this.connections.asReadonly();
-  protected readonly at = (at: number) => `${(at / 1000).toFixed(1)} s`;
-
-  /** The run's clock, so every line shows when it really happened. */
-  tick(at: number): void {
-    this.now = at;
-  }
-
-  /** Opens a socket to the server, and hears what it says. */
-  open(server: DemoWebSocketServer): void {
-    this.server = server;
-    const socket = server.connect();
-    socket.onopen = () => {
-      this.say('connected');
-      this.say('sent: watch');
-      socket.send('watch'); // the server answers on its own
-    };
-    socket.onmessage = (event) => this.say(`got: ${event.data}`);
-    socket.onclose = (close: DemoClose) => this.say(`closed (code ${close.code})`);
-  }
-
-  /** The page's own reconnect: it opens the socket again. */
-  connectedAgain(): void {
-    if (!this.server) return;
-    this.connections.update((count) => count + 1);
-    this.say(`connected again (try ${this.connections()})`);
-    this.open(this.server);
-  }
+  private socket?: DemoSocket;
+  private timer?: ReturnType<typeof setTimeout>;
+  private started = 0;
 
   /** What the run measured. */
-  reconnectedCount(): number {
-    return this.connections();
+  readonly again = signal(0);
+  readonly prices = signal(0);
+  readonly closeCode = signal<number | null>(null);
+
+  protected readonly at = (at: number) => `${(at / 1000).toFixed(1)} s`;
+
+  constructor() {
+    inject(DestroyRef).onDestroy(() => this.stop());
+  }
+
+  /** Opens the first socket. With `reconnect`, every close opens the next one. */
+  start(server: DemoWebSocketServer, reconnect: boolean): void {
+    this.started = Date.now();
+    this.open(server, reconnect);
+  }
+
+  /** Closes the socket and forgets the try that is waiting. */
+  stop(): void {
+    clearTimeout(this.timer);
+    if (!this.socket) return;
+    this.socket.onopen = this.socket.onmessage = this.socket.onclose = null;
+    this.socket.close();
+  }
+
+  private open(server: DemoWebSocketServer, reconnect: boolean): void {
+    const socket = server.connect();
+    this.socket = socket;
+    socket.onopen = () => {
+      this.say('connected');
+      socket.send('watch');
+      this.say('sent: watch');
+    };
+    socket.onmessage = ({ data }) => {
+      if (data.startsWith('price')) this.prices.update((count) => count + 1);
+      this.say(`got: ${data}`);
+    };
+    socket.onclose = ({ code }) => {
+      this.closeCode.set(code);
+      this.say(`closed (code ${code})`);
+      if (!reconnect) return;
+      this.timer = setTimeout(() => {
+        this.again.update((count) => count + 1);
+        this.open(server, reconnect);
+      }, WAIT);
+    };
   }
 
   private say(text: string): void {
-    this.lines.update((all) => [...all, { at: this.now, text }]);
+    this.lines.update((all) => [...all, { at: Date.now() - this.started, text }]);
   }
 }

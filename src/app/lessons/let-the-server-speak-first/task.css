@@ -1,0 +1,6 @@
+/* The paragraphs and the code of a longer "Now build it" task do not touch. */
+app-build-it p + p,
+app-build-it p + app-code-sample,
+app-build-it app-code-sample + p {
+  margin-top: 12px;
+}

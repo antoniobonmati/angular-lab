@@ -45,6 +45,16 @@ describe('Ask again every few seconds: in depth', () => {
     expect(document.visibilityState).toBe('visible');
   });
 
+  it('reload() answers false while the resource is already loading', () => {
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(withInterceptors([])), provideHttpClientTesting()],
+    });
+    const books = TestBed.runInInjectionContext(() => httpResource<string[]>(() => '/api/list'));
+    TestBed.tick();
+
+    expect(books.reload()).toBe(false);
+  });
+
   it('reload() asks for the same request again', async () => {
     TestBed.configureTestingModule({
       providers: [provideHttpClient(withInterceptors([])), provideHttpClientTesting()],
@@ -59,6 +69,7 @@ describe('Ask again every few seconds: in depth', () => {
     TestBed.tick();
     const again = http.expectOne('/api/list');
     expect(books.isLoading()).toBe(true);
+    expect(books.value()).toEqual(['old']); // it stays while the resource asks
     again.flush(['new']);
     await settled();
 

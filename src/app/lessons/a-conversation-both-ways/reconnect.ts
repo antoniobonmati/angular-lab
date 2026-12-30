@@ -4,8 +4,8 @@ import { Component, DestroyRef, inject, signal } from '@angular/core';
 @Component({
   selector: 'app-try',
   template: `
-    <p>readyState: {{ state() }}</p>
-    <p>Closes: {{ closes() }}. Last code: {{ code() }}.</p>
+    <p>The line is {{ state() }}. Last close code: {{ code() ?? 'none' }}.</p>
+    <button type="button" [disabled]="state() !== 'open'" (click)="send()">Send hello</button>
     <ol>
       @for (line of log(); track $index) {
         <li>{{ line }}</li>
@@ -14,42 +14,65 @@ import { Component, DestroyRef, inject, signal } from '@angular/core';
   `,
 })
 export class Try {
-  private readonly destroyRef = inject(DestroyRef);
-  private open = true;
+  private socket?: WebSocket;
+  private timer?: ReturnType<typeof setTimeout>;
   private tries = 0;
+  private stopped = false;
 
-  readonly state = signal('connecting');
-  readonly closes = signal(0);
-  readonly code = signal<number | null>(null);
-  readonly log = signal<string[]>([]);
+  protected readonly state = signal<'connecting' | 'open' | 'closed'>('connecting');
+  protected readonly code = signal<number | null>(null);
+  protected readonly log = signal<readonly string[]>([]);
 
   constructor() {
-    this.destroyRef.onDestroy(() => (this.open = false));
+    inject(DestroyRef).onDestroy(() => {
+      this.stopped = true;
+      clearTimeout(this.timer);
+      this.socket?.close();
+    });
     this.connect();
   }
 
+  protected send(): void {
+    this.socket?.send('hello from the page');
+  }
+
   private connect(): void {
+    this.state.set('connecting');
     const socket = new WebSocket('ws://localhost:4301');
-    this.note('opening');
+    this.socket = socket;
     socket.onopen = () => {
+      this.tries = 0; // a good line starts the waits again
       this.state.set('open');
-      this.tries = 0;
+      this.note('connected');
     };
+    socket.onmessage = (event) => this.note(`received: ${event.data}`);
     socket.onclose = (event) => {
+      if (this.stopped) return;
       this.state.set('closed');
-      this.closes.update((closes) => closes + 1);
       this.code.set(event.code);
-      if (!this.open) return;
-      this.tries++;
-      const wait = Math.min(1000 * 2 ** (this.tries - 1), 30_000) + Math.random();
-      this.note(`trying again in ${Math.round(wait)} ms`);
-      setTimeout(() => {
-        if (this.open) this.connect();
-      }, wait);
+      // 1, 2, 4 ... seconds, at most 30, plus up to one more.
+      const wait = Math.min(1000 * 2 ** this.tries++, 30_000) + Math.random() * 1000;
+      const seconds = (wait / 1000).toFixed(1);
+      this.note(`closed (code ${event.code}), trying again in ${seconds} s`);
+      this.timer = setTimeout(() => this.connect(), wait);
     };
   }
 
   private note(text: string): void {
     this.log.update((all) => [...all, text]);
   }
+}
+
+@Component({
+  selector: 'app-chat',
+  imports: [Try],
+  template: `
+    <button type="button" (click)="shown.set(!shown())">{{ shown() ? 'Remove' : 'Add' }}</button>
+    @if (shown()) {
+      <app-try />
+    }
+  `,
+})
+export class Chat {
+  protected readonly shown = signal(true);
 }

@@ -1,6 +1,8 @@
+import { HttpClient } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { Progress } from '../../progress';
 import { AskEveryFewSeconds } from './ask-every-few-seconds';
+import { SensorServer } from './demo';
 
 const slug = 'ask-every-few-seconds';
 
@@ -87,6 +89,10 @@ describe('Ask again every few seconds', () => {
       '3.5 s asked: got D (no change)',
     ]);
     expect(lesson.verdict()).toContain('Right: 3.');
+    expect(lesson.verdict()).toContain(
+      'The page asked 7 times, and 3 answers brought a change: B, C, D.',
+    );
+    expect(lesson.verdict()).toContain('B happened at 0.8 s and was shown at 1.0 s.');
     expect(lesson.verdict()).toContain('Now turn the switch on.');
   });
 
@@ -105,6 +111,35 @@ describe('Ask again every few seconds', () => {
       '3.1 s asked: got D (change)',
     ]);
     expect(lesson.verdict()).toContain('Right: 2.');
+    expect(lesson.verdict()).toContain('It never showed B.');
+    expect(lesson.verdict()).toContain(
+      'no ask fell in that time: the asks came at 0.5, 1.8, 3.1 s.',
+    );
+    expect(lesson.verdict()).toContain('C stayed just as long, but an ask fell inside its time.');
+  });
+
+  it('asks a server through HttpClient', async () => {
+    const get = vi.spyOn(HttpClient.prototype, 'get');
+    const lesson = await render();
+    await lesson.predict(3);
+
+    await lesson.run();
+    await lesson.settle(3700);
+
+    expect(get.mock.calls.map(([url]) => url)).toEqual(Array(7).fill('/api/letter'));
+  });
+
+  it("stops the server's changes at once when the lesson is destroyed", async () => {
+    const stop = vi.spyOn(SensorServer.prototype, 'stop');
+    const lesson = await render();
+    await lesson.predict(3);
+    await lesson.run();
+    await lesson.settle(600);
+    expect(stop).not.toHaveBeenCalled();
+
+    lesson.fixture.destroy();
+
+    expect(stop).toHaveBeenCalled();
   });
 
   it('asks for a new prediction when the switch changes', async () => {

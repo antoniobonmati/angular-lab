@@ -33,27 +33,29 @@ import { CodeSample } from '../../lesson/code-sample';
         <h3>After a failure, wait longer</h3>
         <p>
           A server that fails or answers slowly needs a break. Grow the wait after every failure and
-          set it back after a good answer. Retrying is for reads only; a person can press Save
-          again.
+          set it back after a good answer. Retry by itself only what is safe to send twice, such as
+          a read. A save that failed may still have reached the server.
         </p>
-        <app-code-sample [code]="backoffCode" mark="wait * 2" />
+        <app-code-sample [code]="backoffCode" mark="this.wait * 2" />
       </section>
 
       <section>
         <h3>Stop asking when the page goes</h3>
         <p>
-          The loop above runs while the component lives. Clear the timer and stop the loop in
-          <code>DestroyRef</code>, or the asks go on after the visitor left. How a stream stops is
-          the lesson <i>When does a subscription end?</i>.
+          A loop or an interval does not end because its component is gone. Set the loop's
+          <code>open</code> to false in <code>DestroyRef</code>, or end the interval with
+          <code>takeUntilDestroyed()</code>, or the asks go on after the visitor left. How a stream
+          stops is the lesson <i>When does a subscription end?</i>.
         </p>
       </section>
 
       <section>
         <h3>Ask again with reload()</h3>
         <p>
-          A resource asks again when its request changes. To ask again for the same request,
-          <code>httpResource.reload()</code> does it. It answers <code>true</code> when it asked,
-          and the value stays on screen while it waits.
+          A resource asks again when its request changes. To ask again for the same request, call
+          <code>reload()</code> on an <code>httpResource</code>. The value stays on screen while it
+          asks. It returns <code>false</code>, and does nothing, while the resource is idle or
+          already loading.
         </p>
         <app-code-sample [code]="reloadCode" mark="reload()" />
       </section>
@@ -62,7 +64,8 @@ import { CodeSample } from '../../lesson/code-sample';
   styleUrls: ['../../lesson/lesson.css'],
 })
 export class InDepth {
-  protected readonly backoffCode = `this.wait = Math.min(this.wait * 2, 30_000);`;
+  protected readonly backoffCode = `// after each answer, good or bad
+this.wait = ok ? 1000 : Math.min(this.wait * 2, 30_000);`;
 
   protected readonly reloadCode = `readonly books = httpResource<Book[]>(() => '/api/books');
 

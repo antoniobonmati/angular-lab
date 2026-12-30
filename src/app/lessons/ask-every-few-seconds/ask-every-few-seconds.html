@@ -37,17 +37,19 @@
       @if (result.spaced) {
         <p>
           The page asked {{ result.asked }} times, and {{ result.changed }} answers brought a
-          change: {{ result.fresh }}. The change to B lasted 0.8 seconds, less than the 1.3 seconds
-          between asks, so B was never shown. And every change appeared late, by up to one interval.
-          Asking less often saves requests, and can hide changes.
+          change: {{ result.fresh }}. It never showed {{ result.missed }}. B was on the server from
+          0.8 to 1.6 seconds, and no ask fell in that time: the asks came at {{ result.times }} s. C
+          stayed just as long, but an ask fell inside its time. A change that comes and goes between
+          two asks is lost. Asking less often saves requests, and can hide changes.
         </p>
       } @else {
         <p>
           The page asked {{ result.asked }} times, and {{ result.changed }} answers brought a
           change: {{ result.fresh }}. The other answers carried the letter already on screen. No
-          change was missed, because B stayed long enough for the next ask, but each one appeared
-          late: B happened at 0.8 seconds and was shown at 1.0 seconds. Asking sooner shows changes
-          sooner. Now turn the switch on.
+          change was missed, because every letter stayed longer than the time between two asks. Each
+          one still appeared late: {{ result.first.letter }} happened at
+          {{ result.first.happened }} s and was shown at {{ result.first.shown }} s. Asking more
+          often shows changes sooner. Now turn the switch on.
         </p>
       }
     </div>
@@ -62,7 +64,7 @@
       <app-code-sample [code]="loopCode" mark="await pause(this.every)" />
     </div>
     <div>
-      <h3>Or let exhaustMap drop the extra asks</h3>
+      <h3>Or let exhaustMap skip the extra ticks</h3>
       <app-code-sample [code]="exhaustCode" mark="exhaustMap" />
     </div>
   </div>
@@ -73,16 +75,18 @@
 <app-build-it>
   <ng-container task>
     <p>
-      In your own project, make a page that asks a stand-in sensor once a second and shows its
-      value. The stand-in answers after 300 ms and changes its value three times while you watch.
-      Count the asks on screen, and make sure one slow answer can never overlap the next ask.
+      In your own project, make a component that asks a stand-in sensor, shows its value, and asks
+      again about a second later. The stand-in answers after 300 ms and changes its value three
+      times. Make sure that a slow answer can never overlap the next ask, and that a failed ask does
+      not end the asking. Count the asks in the stand-in, and add a button that removes the asking
+      component.
     </p>
   </ng-container>
   <ng-container done-when>
-    The text goes cool, warm, hot, cold, one step about every second, and the counter climbs with
-    it. Close the page: the counter stops climbing.
+    The text goes cool, warm, hot, cold, about one step each second, and the count of asks climbs.
+    Press “Leave the room”: the count stops.
   </ng-container>
   <ng-container solution>
-    <app-code-sample [code]="pollCode" mark="await pause(this.every)" />
+    <app-code-sample [code]="pollCode" mark="await pause(700)" />
   </ng-container>
 </app-build-it>

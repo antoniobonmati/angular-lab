@@ -136,3 +136,127 @@ test("the browser's own WebSocket never reconnects by itself", async ({ page }) 
   expect(events.slice(0, 3)).toEqual(['send threw InvalidStateError', 'error', 'close 1006 false']);
   expect(events.length).toBe(3);
 });
+
+// "send() throws while connecting only", and the close codes a page may pass.
+test('the browser loses a message sent on a closing socket, without a word', async ({ page }) => {
+  await page.goto('/');
+
+  const seen = await page.evaluate(
+    () =>
+      new Promise<string[]>((resolve) => {
+        const seen: string[] = [];
+        const threw = (work: () => void) => {
+          try {
+            work();
+            return 'nothing';
+          } catch (error) {
+            return (error as DOMException).name;
+          }
+        };
+        // Nothing has to listen: the socket is closed before it could open.
+        const socket = new WebSocket('ws://127.0.0.1:9');
+        seen.push(`close(1001): ${threw(() => socket.close(1001))}`);
+        socket.close();
+        seen.push(`closing ${socket.readyState}: ${threw(() => socket.send('lost'))}`);
+        socket.onclose = () => {
+          seen.push(`closed ${socket.readyState}: ${threw(() => socket.send('lost'))}`);
+          resolve(seen);
+        };
+      }),
+  );
+
+  expect(seen).toEqual([
+    'close(1001): InvalidAccessError',
+    'closing 2: nothing',
+    'closed 3: nothing',
+  ]);
+});
+
+// "The browser sends Origin, and cookies when their rules allow it": real handshakes.
+test("the browser's WebSocket sends its Origin, and a cookie of the same site only", async ({
+  page,
+  context,
+}) => {
+  const headers: Record<string, unknown>[] = [];
+  const server = createHttpServer();
+  server.on('upgrade', (request, socket) => {
+    headers.push(request.headers);
+    socket.destroy();
+  });
+  await new Promise<void>((resolve) => server.listen(0, resolve));
+  const { port } = server.address() as { port: number };
+  try {
+    // The page is on localhost: 127.0.0.1 is another site, and its cookie is not sent along.
+    for (const host of ['localhost', '127.0.0.1']) {
+      await context.addCookies([{ name: 'session', value: host, url: `http://${host}:${port}` }]);
+    }
+    await page.goto('/');
+    for (const [index, host] of ['localhost', '127.0.0.1'].entries()) {
+      await page.evaluate((url) => void new WebSocket(url), `ws://${host}:${port}`);
+      await expect.poll(() => headers.length).toBe(index + 1);
+    }
+
+    const origin = new URL(page.url()).origin;
+    expect(headers.map((sent) => [sent['origin'], sent['cookie']])).toEqual([
+      [origin, 'session=localhost'],
+      [origin, undefined],
+    ]);
+  } finally {
+    server.close();
+  }
+});
+
+// "The browser tries again, unless the server refuses."
+test("the browser's EventSource gives up when the server refuses", async ({ page }) => {
+  let requests = 0;
+  await page.route('**/refused', (route) => {
+    requests++;
+    void route.fulfill({ status: 500 });
+  });
+  await page.goto('/');
+
+  const state = await page.evaluate(
+    () =>
+      new Promise<number>((resolve) => {
+        const source = new EventSource('/refused');
+        // Longer than the few seconds the browser waits before it would try again.
+        setTimeout(() => resolve(source.readyState), 4500);
+      }),
+  );
+
+  expect([state, requests]).toEqual([2, 1]);
+});
+
+// "A cookie goes to your own origin by itself, and to another origin only with withCredentials."
+test("the browser's EventSource sends a cookie to another origin only when asked", async ({
+  page,
+  context,
+}) => {
+  const cookies = new Map<string, string | undefined>();
+  const server = createHttpServer((request, response) => {
+    cookies.set(request.url!, request.headers.cookie);
+    response.writeHead(200, {
+      'Content-Type': 'text/event-stream',
+      'Access-Control-Allow-Origin': request.headers.origin ?? '',
+      'Access-Control-Allow-Credentials': 'true',
+    });
+    response.write('data: hello\n\n');
+  });
+  await new Promise<void>((resolve) => server.listen(0, resolve));
+  // Another port is another origin.
+  const address = `http://localhost:${(server.address() as { port: number }).port}`;
+  try {
+    await context.addCookies([{ name: 'session', value: 'abc', url: address }]);
+    await page.goto('/');
+    await page.evaluate((address) => {
+      new EventSource(`${address}/plain`);
+      new EventSource(`${address}/asked`, { withCredentials: true });
+    }, address);
+    await expect.poll(() => cookies.size).toBe(2);
+
+    expect([cookies.get('/plain'), cookies.get('/asked')]).toEqual([undefined, 'session=abc']);
+  } finally {
+    server.closeAllConnections();
+    server.close();
+  }
+});

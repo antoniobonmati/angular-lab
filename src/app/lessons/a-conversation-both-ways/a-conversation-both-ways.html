@@ -1,14 +1,14 @@
 <app-experiment
-  question="How many times does the browser connect again by itself?"
+  question="How many times does the page connect again?"
   [choices]="[0, 1, 2, 3]"
   [(choice)]="guess"
   (run)="run()"
 >
   <div setup>
     <p class="intro">
-      The page opens a WebSocket to the server and sends <code>watch</code>. The server answers, and
-      sends prices as they change. At 1.5 seconds it drops the line. After that, for another 2.3
-      seconds, nobody touches the page.
+      The page opens a WebSocket to the server and sends <code>watch</code>. The server answers,
+      then sends a price at 0.5, 1.8 and 3.4 seconds. At 1.0 and 2.2 seconds the line drops. Nobody
+      touches the page.
     </p>
     <label class="switch blue">
       <input
@@ -17,7 +17,7 @@
         [checked]="reconnecting()"
         (change)="setReconnecting(box.checked)"
       />
-      <span>Write the reconnect in the page</span>
+      <span>Connect again from <code>onclose</code></span>
     </label>
   </div>
 
@@ -39,18 +39,19 @@
           You said {{ result.guess }}. It was {{ result.count }}.
         }
       </h2>
-      @if (result.count === 0) {
+      @if (result.reconnecting) {
         <p>
-          The browser opened the socket once. When the line dropped, the page got one close event,
-          code 1006, and then nothing: WebSocket connects once and never again by itself. The price
-          update at 2.4 seconds went nowhere. Turn the switch on to write your own reconnect.
+          The <code>onclose</code> handler opened a new socket {{ result.count }} times. Each new
+          socket sent <code>watch</code> again, and the page got {{ result.got }} of the
+          {{ result.sent }} prices. The demo waits 0.4 seconds before each try. With a real server
+          that stays down, make each wait longer.
         </p>
       } @else {
         <p>
-          The page's own code opened {{ result.count }} more sockets, one after each drop: the first
-          after 0.4 seconds, the second after 0.8. Each time it sent watch again, and the updates
-          went on arriving. In real code, make every wait longer than the last, with a random part,
-          so a million pages do not knock on the server door at the same moment.
+          The page connected once. When the line dropped, it got a close event with code
+          {{ result.code }}, and nothing connected again: a WebSocket never does that by itself. The
+          server sent {{ result.sent }} prices and the page got {{ result.got }}. Turn the switch on
+          to connect again.
         </p>
       }
     </div>
@@ -61,12 +62,12 @@
   <h2 id="code-title">The code behind it</h2>
   <div class="pair">
     <div>
-      <h3>What the browser does: nothing</h3>
+      <h3>Without your code: nothing happens</h3>
       <app-code-sample [code]="silenceCode" mark="onclose" />
     </div>
     <div>
       <h3>Your own reconnect, with growing waits</h3>
-      <app-code-sample [code]="retryCode" mark="2 ** this.tries" />
+      <app-code-sample [code]="retryCode" mark="2 ** this.tries++" />
     </div>
   </div>
 </section>
@@ -76,18 +77,27 @@
 <app-build-it>
   <ng-container task>
     <p>
-      In your own project, make a page that opens
-      <code>new WebSocket('ws://localhost:4301')</code>. No server runs on that address, and none is
-      needed. Show the ready state, the close code, and every try in a list. Reconnect yourself:
-      wait one second, then double the wait every time, plus a small random part. Stop when the page
-      closes.
+      In a terminal, start a WebSocket server that you do not have to write:
+      <code>npx wscat --listen 4301</code>. npx may ask before it downloads it: answer y. wscat
+      talks to one page at a time, so keep one tab open.
+    </p>
+    <p>
+      In your own project, open <code>new WebSocket('ws://localhost:4301')</code>. Show the state of
+      the line and what arrives, and add a button that sends a message. In <code>onclose</code>,
+      connect again yourself: wait about one second, then double the wait each time, plus a random
+      part. Stop when the component is removed. This is for a project without prerendering, which
+      <code>ng new</code> makes by default. With prerendering, open the socket in
+      <code>afterNextRender</code>.
     </p>
   </ng-container>
   <ng-container done-when>
-    The ready state says closed, the last close code is 1006, and the list keeps growing: trying
-    again after 1 second, then after 2, then after 4. Close the page: the list stops.
+    wscat says “Client connected”. Type a line in that terminal and press Enter: it shows on the
+    page. Press Send hello: the terminal shows “&lt; hello from the page”. Press Ctrl+C: the page
+    says closed and keeps trying, after 1 to 2 seconds, then 2 to 3, then 4 to 5. Run the command
+    again: the page connects at its next try. Press Remove: the terminal says “Disconnected”, and
+    the page does not come back.
   </ng-container>
   <ng-container solution>
-    <app-code-sample [code]="tryCode" mark="2 ** (this.tries - 1)" />
+    <app-code-sample [code]="tryCode" mark="2 ** this.tries++" />
   </ng-container>
 </app-build-it>
