@@ -1,5 +1,5 @@
 <div class="trunk"></div>
-<ul class="branches">
+<ul class="branches" [style.--groups]="groups().length">
   @for (group of groups(); track group.title) {
     <li>
       <h2>{{ group.title }}</h2>

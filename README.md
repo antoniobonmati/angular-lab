@@ -3,13 +3,13 @@
 A free, public website that teaches Angular 22 from beginner to expert: you guess what Angular will
 do, then see the answer.
 
-There are three levels, each with nine topics and its own final project:
+There are three levels, each with its own final project:
 
-| Level          | For somebody who                       | Lessons |
-| -------------- | -------------------------------------- | ------- |
-| First steps    | knows basic HTML, CSS and JavaScript   | 30      |
-| Consolidation  | can build a page and wants a whole app | 35      |
-| Deep knowledge | ships apps and wants to know why       | 47      |
+| Level          | For somebody who                       | Topics | Lessons |
+| -------------- | -------------------------------------- | ------ | ------- |
+| First steps    | knows basic HTML, CSS and JavaScript   | 9      | 30      |
+| Consolidation  | can build a page and wants a whole app | 9      | 35      |
+| Deep knowledge | ships apps and wants to know why       | 12     | 59      |
 
 Lessons become available as they are written: a lesson with `load` in the curriculum is
 prerendered and linked; every other lesson says "Coming soon" and is never a link. A lesson counts
@@ -114,6 +114,24 @@ http.post('/api/books?error=500', book); // fails with 500, adds nothing
 Both work together, and `params` works as well as the address. Unsubscribing before the answer
 (which `httpResource` does when its request changes) cancels the request: it never changes the data.
 While prerendering there is no delay, so the build never waits.
+
+## The demo event server
+
+The demo API answers once per request, so lessons about live data use `DemoEventServer`
+(`src/app/demo-api/demo-event-source.ts`). `connect()` returns what `new EventSource(url)` would: the
+same members and events, the same wire format, a new connection after a drop with the last event's
+id. A browser test compares it with the real `EventSource`.
+
+```ts
+const server = new DemoEventServer(({ lastEventId, send }) => send('data: hello\n\n'));
+const source = server.connect('/api/orders'); // an EventSource
+server.send('id: 1\nevent: order-paid\ndata: {"order":1}\n\n'); // to every connection
+server.drop(); // the page connects again after a second, or after the `retry:` it was sent
+server.close(); // when the lesson goes away
+```
+
+`requests()` and `open()` are signals: how many requests arrived, how many connections are open.
+Create a server when a demo runs, never while prerendering.
 
 ## Adding a lesson
 

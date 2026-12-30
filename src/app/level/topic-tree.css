@@ -14,15 +14,16 @@
 .branches {
   position: relative;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(var(--groups), 1fr);
 }
 
 .branches::before {
   content: '';
   position: absolute;
   top: 0;
-  left: 16.666%;
-  right: 16.666%;
+  /* From the middle of the first group to the middle of the last. */
+  left: calc(50% / var(--groups));
+  right: calc(50% / var(--groups));
   height: 2px;
   background: var(--line);
   animation: spread 0.5s 0.25s var(--ease) both;

@@ -438,11 +438,55 @@ export const DEEP_KNOWLEDGE: Level = {
         },
       ],
     },
+    {
+      title: 'Live',
+      topics: [
+        {
+          slug: 'live-data',
+          title: 'Live data',
+          question: 'Who speaks first, page or server?',
+          lessons: [
+            { slug: 'ask-every-few-seconds', title: 'Ask again every few seconds' },
+            { slug: 'let-the-server-speak-first', title: 'Let the server speak first' },
+            { slug: 'a-conversation-both-ways', title: 'A conversation both ways' },
+            { slug: 'polling-sse-or-websocket', title: 'Polling, SSE or WebSocket?' },
+          ],
+        },
+        {
+          slug: 'server-sent-events',
+          title: 'Server-Sent Events',
+          question: 'What happens when the line drops?',
+          lessons: [
+            { slug: 'what-an-event-looks-like', title: 'What an event looks like' },
+            { slug: 'give-every-event-a-name', title: 'Give every event a name' },
+            { slug: 'close-what-you-open', title: 'Close what you open' },
+            {
+              slug: 'come-back-without-losing-events',
+              title: 'Come back without losing events',
+            },
+          ],
+        },
+        {
+          slug: 'event-driven',
+          title: 'Event-driven Angular',
+          question: 'Who needs to know that it happened?',
+          lessons: [
+            { slug: 'say-what-happened', title: 'Say what happened, not what to do' },
+            { slug: 'build-the-state-from-events', title: 'Build the state from events' },
+            {
+              slug: 'one-connection-many-readers',
+              title: 'One connection, many readers',
+            },
+            { slug: 'the-same-event-twice', title: 'The same event twice' },
+          ],
+        },
+      ],
+    },
   ],
   finalProject: {
     slug: 'final-project',
     title: 'Final project',
-    question: 'One app that needs all nine topics',
+    question: 'One app from the first nine topics',
     lessons: [
       {
         slug: 'conference-planner',

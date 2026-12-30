@@ -293,9 +293,13 @@ describe('Conference planner, the page', () => {
     expect(page.complete).not.toHaveBeenCalled();
   });
 
-  it('links written lessons in every step, and covers all nine topics', async () => {
+  it('links written lessons in every step, and covers the nine topics before Live', async () => {
     const page = await open();
-    const topics = level.groups.flatMap((group) => group.topics).map((topic) => topic.slug);
+    const topics = level.groups
+      .filter((group) => group.title !== 'Live')
+      .flatMap((group) => group.topics)
+      .map((topic) => topic.slug);
+    expect(topics).toHaveLength(9);
 
     const linked = [...page.host.querySelectorAll('app-project-step')].map((step) =>
       [...step.querySelectorAll('a[href]')].map((link) => {
