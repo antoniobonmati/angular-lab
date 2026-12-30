@@ -1,5 +1,5 @@
 <app-experiment
-  question="Three parts of the page show the same live orders. How many connections to the stream do they open?"
+  question="How many connections to the stream do three parts of the page open to show the same live orders?"
   [choices]="[1, 2, 3]"
   [(choice)]="guess"
   (run)="run()"
@@ -18,7 +18,7 @@
   <div stage>
     @if (!running()) {
       <ul class="plan">
-        <li>The readers connect</li>
+        <li>The page connects to the stream</li>
         <li>Order 1 is placed and paid, then order 2</li>
       </ul>
     }
@@ -41,15 +41,14 @@
       </h2>
       @if (result.shared) {
         <p>
-          One connection, opened by the feed service. All three readers read its signals, and the
-          server sent every event once. Now turn the switch off, and let each reader connect by
-          itself.
+          The feed service opened {{ result.requests }} connection, and every reader reads its
+          signals. Now turn the switch off, and let each reader connect by itself.
         </p>
       } @else {
         <p>
-          Three connections, one per reader. The data is the same, the requests are not: the server
-          sent every event three times, and a fourth reader would open a fourth connection. Turn the
-          switch on to share one.
+          {{ result.requests }} connections, one per reader. The data is the same, the requests are
+          not: the server sent every event {{ result.requests }} times, and one more reader would
+          open one more connection. Turn the switch on to share one.
         </p>
       }
     </div>
@@ -58,6 +57,7 @@
 
 <section class="code" aria-labelledby="code-title">
   <h2 id="code-title">The code behind it</h2>
+  <p class="intro">Shortened: each one keeps only the data of the last event.</p>
   <div class="pair">
     <div>
       <h3>Each reader connects by itself</h3>
@@ -78,13 +78,13 @@
       In your own project, start the practice server:
       <a routerLink="/learn/live-data/let-the-server-speak-first">Let the server speak first</a>
       shows it in full. Make an <code>OrdersFeed</code> service that opens one connection to
-      <code>/orders/stream</code> and holds what it hears in signals. Show the events in three
-      components that inject the service. Then open the Network tab of the browser tools.
+      <code>http://localhost:4300/orders/stream</code> and holds what it hears in signals. Show the
+      events in three components that inject the service. Then open the Network tab of the browser
+      tools and reload the page.
     </p>
   </ng-container>
   <ng-container done-when>
-    The Network tab shows one request to <code>/orders/stream</code> while three places on the page
-    update.
+    The Network tab shows one request to the stream while three places on the page update.
   </ng-container>
   <ng-container solution>
     <app-code-sample [code]="ordersFeedCode" mark="listen()" />

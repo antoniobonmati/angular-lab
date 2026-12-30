@@ -1,5 +1,5 @@
 <app-experiment
-  question="An order is paid and three parts of the page react. How many of them does the sender know?"
+  question="How many of the three parts that react to a paid order does the sender know?"
   [choices]="[0, 1, 3]"
   [(choice)]="guess"
   (run)="run()"
@@ -7,8 +7,8 @@
   <div setup>
     <p class="intro">
       The payment handler hears every event of the stream. Three parts of the page react to
-      <code>order-paid</code>: the status, the activity log, and the paid count. The events live in
-      a service, typed like the ones the server sends:
+      <code>order-paid</code>: the status, the activity log, and the paid count. The events go
+      through a service, with the names the server sends:
     </p>
     <app-code-sample [code]="eventsCode" mark="Subject<OrderEvent>" />
     <label class="switch blue">
@@ -43,15 +43,15 @@
       </h2>
       @if (result.byEvents) {
         <p>
-          The sender published one event and went on. It named no part: the status, the activity log
-          and the paid count heard it on their own, through the service. Now turn the switch on, to
-          see the version that calls each one.
+          For each payment the sender published an event, and called {{ result.known }} of the parts
+          by name. The status, the activity log and the paid count heard it on their own, through
+          the service. Now turn the switch on, to see the version that calls each one.
         </p>
       } @else {
         <p>
-          The sender called all three parts by name, so it knows every one. Add a fourth part and
-          you have to edit the sender. With the event, the parts can come and go, and the sender
-          never changes.
+          The sender called {{ result.known }} parts by name, so it knows every one. Add another
+          part and you have to edit the sender. With the event, parts can come and go, and the
+          sender never changes.
         </p>
       }
     </div>
@@ -80,15 +80,15 @@
     <p>
       In your own project, start the practice server:
       <a routerLink="/learn/live-data/let-the-server-speak-first">Let the server speak first</a>
-      shows it in full. Connect to <code>/orders/stream</code> with an <code>EventSource</code>, and
-      publish every <code>order-paid</code> event on a <code>Subject</code> in a service. Show the
-      last paid order in two components that subscribe to the service. The listening code names
-      neither component.
+      shows it in full. Connect to <code>http://localhost:4300/orders/stream</code> with an
+      <code>EventSource</code>, and publish the order number of every <code>order-paid</code> event
+      on a <code>Subject</code> in a service. Show the number of the last paid order in two
+      components that subscribe to the service. The listening code names neither component.
     </p>
   </ng-container>
   <ng-container done-when>
-    Within two seconds of opening the page, both places show the order that was just paid, and the
-    listening code names neither component.
+    Within six seconds of opening the page, with <code>server.mjs</code> running, both places show
+    the number of the order that was just paid, and the listening code names neither component.
   </ng-container>
   <ng-container solution>
     <app-code-sample [code]="paidOrdersCode" mark="Subject<number>" />

@@ -135,4 +135,37 @@ describe('Say what happened', () => {
     expect(lesson.demo()).toContain('Paid orders: 2');
     expect(lesson.verdict()).toContain('Right: 0.');
   });
+
+  it('asks a question that starts with "How many"', async () => {
+    const lesson = await render();
+
+    expect(lesson.clean(lesson.host.querySelector('legend'))).toMatch(/^How many /);
+  });
+
+  it('gives every link an address', async () => {
+    const lesson = await render();
+
+    const found = [...lesson.host.querySelectorAll('a')].map((a) => a.getAttribute('href'));
+    expect(found).toEqual([
+      '/learn/async-data/streams-into-signals',
+      '/learn/live-data/let-the-server-speak-first',
+    ]);
+  });
+
+  it('words the verdict with the number the demo counted', async () => {
+    const lesson = await render();
+    await lesson.predict(0);
+    await lesson.run();
+    await lesson.settle(4000);
+    expect(lesson.verdict()).toContain(
+      'For each payment the sender published an event, and called 0 of the parts by name.',
+    );
+
+    await lesson.toggle();
+    await lesson.predict(3);
+    await lesson.run();
+    await lesson.settle(4000);
+
+    expect(lesson.verdict()).toContain('The sender called 3 parts by name');
+  });
 });

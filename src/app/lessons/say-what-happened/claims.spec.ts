@@ -1,5 +1,6 @@
 // What the lesson says about events in the page, checked against the installed version.
-import { Component, output, signal } from '@angular/core';
+import { Component, inject, output, Service, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TestBed } from '@angular/core/testing';
 import { Subject } from 'rxjs';
 
@@ -40,5 +41,33 @@ describe('Say what happened: in depth', () => {
     fixture.nativeElement.querySelector('button').click();
 
     expect(fixture.componentInstance.heard()).toBe(1);
+  });
+
+  it('a signal inside a late part misses the event; the signal in the service has it', () => {
+    @Service()
+    class Payments {
+      readonly paid = new Subject<number>();
+      readonly last = signal(0);
+
+      pay(order: number): void {
+        this.last.set(order);
+        this.paid.next(order);
+      }
+    }
+
+    @Component({ selector: 'app-late', template: '' })
+    class Late {
+      readonly payments = inject(Payments);
+      readonly own = signal(0);
+
+      constructor() {
+        this.payments.paid.pipe(takeUntilDestroyed()).subscribe((order) => this.own.set(order));
+      }
+    }
+
+    TestBed.inject(Payments).pay(3);
+    const late = TestBed.createComponent(Late).componentInstance;
+
+    expect([late.own(), late.payments.last()]).toEqual([0, 3]);
   });
 });

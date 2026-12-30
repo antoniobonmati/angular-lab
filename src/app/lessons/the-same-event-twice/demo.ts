@@ -28,14 +28,15 @@ export class Payments {
   readonly dedupe = input.required<boolean>();
   readonly counted = signal(0);
   readonly heard = signal<{ id: number; line: string }[]>([]);
-  private lastSeen = '';
+  private lastSeen = 0;
   private lines = 0;
 
   start(open: () => EventSource): void {
     const stream = open();
     stream.addEventListener('order-paid', (event: MessageEvent<string>) => {
       const { order } = JSON.parse(event.data) as { order: number };
-      const again = this.dedupe() && event.lastEventId === this.lastSeen;
+      const id = Number(event.lastEventId);
+      const again = this.dedupe() && id <= this.lastSeen;
       this.lines++;
       this.heard.update((heard) => [
         ...heard,
@@ -45,7 +46,7 @@ export class Payments {
         },
       ]);
       if (again) return;
-      this.lastSeen = event.lastEventId;
+      this.lastSeen = id;
       this.counted.update((counted) => counted + 1);
     });
   }

@@ -104,35 +104,56 @@ export class OneConnectionManyReaders {
     this.result.set({ guess, requests: server.requests(), shared: this.shared() });
   }
 
-  protected readonly ownCode = `@Component({ selector: 'app-reader' })
+  protected readonly ownCode = `@Component({
+  selector: 'app-reader',
+  template: '<p>{{ last() }}</p>',
+})
 export class Reader {
+  protected readonly last = signal('no events yet');
+  private source?: EventSource;
+
+  constructor() {
+    inject(DestroyRef).onDestroy(() => this.source?.close());
+  }
+
+  /** Each reader opens its own connection. */
   listen(): void {
-    // Each reader opens its own connection.
-    const events = new EventSource('/orders/stream');
-    events.addEventListener('order-placed', this.hear);
-    events.addEventListener('order-paid', this.hear);
+    this.source = new EventSource('http://localhost:4300/orders/stream');
+    const hear = (event: MessageEvent<string>) => this.last.set(event.data);
+    this.source.addEventListener('order-placed', hear);
+    this.source.addEventListener('order-paid', hear);
   }
 }`;
 
   protected readonly feedCode = `@Service({ autoProvided: false })
 export class OrdersFeed {
   readonly last = signal('no events yet');
-  readonly placed = signal(0);
-  readonly paid = signal(0);
   private source?: EventSource;
+
+  constructor() {
+    inject(DestroyRef).onDestroy(() => this.source?.close());
+  }
 
   /** Opens the one connection. Calling it again would open another. */
   connect(): void {
-    this.source = new EventSource('/orders/stream');
-    for (const name of ['order-placed', 'order-paid', 'order-shipped']) {
-      this.source.addEventListener(name, this.hear);
-    }
+    this.source = new EventSource('http://localhost:4300/orders/stream');
+    const hear = (event: MessageEvent<string>) => this.last.set(event.data);
+    this.source.addEventListener('order-placed', hear);
+    this.source.addEventListener('order-paid', hear);
   }
 }`;
 
   // The "Now build it" solution: the source of orders-feed.ts. build-it.spec.ts runs that file
   // and checks that this is the same code.
-  protected readonly ordersFeedCode = `@Service({ autoProvided: false })
+  protected readonly ordersFeedCode = `export type OrderEventType = 'order-placed' | 'order-paid' | 'order-shipped';
+
+export const describe = (type: OrderEventType, order: number): string => {
+  if (type === 'order-placed') return \`Order \${order} was placed\`;
+  if (type === 'order-paid') return \`Order \${order} was paid\`;
+  return \`Order \${order} was shipped\`;
+};
+
+@Service({ autoProvided: false })
 export class OrdersFeed {
   readonly last = signal('no events yet');
   readonly placed = signal(0);
@@ -145,7 +166,7 @@ export class OrdersFeed {
 
   /** Opens the one connection, however many readers inject this service. */
   listen(): void {
-    this.source = new EventSource('/orders/stream');
+    this.source = new EventSource('http://localhost:4300/orders/stream');
     const hear = (event: MessageEvent<string>): void => {
       const { order } = JSON.parse(event.data) as { order: number };
       if (event.type === 'order-placed') this.placed.update((placed) => placed + 1);

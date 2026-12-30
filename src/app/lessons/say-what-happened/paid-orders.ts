@@ -1,4 +1,4 @@
-import { Component, Service, inject, signal } from '@angular/core';
+import { Component, DestroyRef, Service, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Subject } from 'rxjs';
 
@@ -6,10 +6,15 @@ import { Subject } from 'rxjs';
 export class PaidOrders {
   /** Says what happened, in the past tense. It keeps nothing for who arrives late. */
   readonly paid = new Subject<number>();
+  private source?: EventSource;
+
+  constructor() {
+    inject(DestroyRef).onDestroy(() => this.source?.close());
+  }
 
   listen(): void {
-    const events = new EventSource('/orders/stream');
-    events.addEventListener('order-paid', (event: MessageEvent<string>) => {
+    this.source = new EventSource('http://localhost:4300/orders/stream');
+    this.source.addEventListener('order-paid', (event: MessageEvent<string>) => {
       const { order } = JSON.parse(event.data) as { order: number };
       this.paid.next(order);
     });
@@ -18,29 +23,33 @@ export class PaidOrders {
 
 @Component({
   selector: 'app-paid-status',
-  template: '<p>Status: {{ status() ? "Paid" : "Waiting" }}</p>',
+  template: '<p>Status: {{ order() ? "order " + order() + " was paid" : "waiting" }}</p>',
 })
 export class PaidStatus {
-  protected readonly status = signal(false);
+  protected readonly order = signal(0);
 
   constructor() {
     inject(PaidOrders)
       .paid.pipe(takeUntilDestroyed())
-      .subscribe(() => this.status.set(true));
+      .subscribe((order) => this.order.set(order));
   }
 }
 
 @Component({
   selector: 'app-paid-count',
-  template: '<p>Paid orders: {{ count() }}</p>',
+  template: '<p>Paid orders: {{ count() }}{{ last() ? ", the last was order " + last() : "" }}</p>',
 })
 export class PaidCount {
   protected readonly count = signal(0);
+  protected readonly last = signal(0);
 
   constructor() {
     inject(PaidOrders)
       .paid.pipe(takeUntilDestroyed())
-      .subscribe(() => this.count.update((count) => count + 1));
+      .subscribe((order) => {
+        this.count.update((count) => count + 1);
+        this.last.set(order);
+      });
   }
 }
 

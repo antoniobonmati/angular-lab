@@ -21,7 +21,7 @@ export class OrdersFeed {
 
   /** Opens the one connection, however many readers inject this service. */
   listen(): void {
-    this.source = new EventSource('/orders/stream');
+    this.source = new EventSource('http://localhost:4300/orders/stream');
     const hear = (event: MessageEvent<string>): void => {
       const { order } = JSON.parse(event.data) as { order: number };
       if (event.type === 'order-placed') this.placed.update((placed) => placed + 1);

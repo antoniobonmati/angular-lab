@@ -1,9 +1,10 @@
 import { Component } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { CodeSample } from '../../lesson/code-sample';
 
 @Component({
   selector: 'app-in-depth',
-  imports: [CodeSample],
+  imports: [CodeSample, RouterLink],
   template: `
     <h2>In depth</h2>
 
@@ -12,8 +13,8 @@ import { CodeSample } from '../../lesson/code-sample';
         <h3>Names in the past tense</h3>
         <p>
           <code>order-paid</code>, not <code>payOrder</code>. The name says what happened; what to
-          do about it is every listener's own business, and a listener may ignore it. The demo event
-          stream of this level speaks only in the past tense: placed, paid, shipped.
+          do about it is every listener's own business, and a listener may ignore it. The events of
+          this topic are all in the past tense: placed, paid, shipped.
         </p>
       </section>
 
@@ -22,7 +23,7 @@ import { CodeSample } from '../../lesson/code-sample';
         <p>
           The type of the event says which events exist, and the listener reads
           <code>event.type</code>. The service is provided where the parts are: here, on the
-          checkout page. A root service would carry the events to every page.
+          checkout page. A root service would be one stream for the whole app.
         </p>
         <app-code-sample [code]="typedCode" mark="event.type" />
       </section>
@@ -31,8 +32,8 @@ import { CodeSample } from '../../lesson/code-sample';
         <h3>A Subject keeps nothing</h3>
         <p>
           A part that subscribes after the event hears nothing. That is right for an event: it
-          happened, it is over. A part that needs the last state holds a signal, or reads it from a
-          service.
+          happened, it is over. A part that arrives late and needs the last state cannot keep it in
+          its own signal, which was not there to hear it. Keep that signal in a service that was.
           <a routerLink="/learn/async-data/streams-into-signals">Streams into signals</a> shows what
           a signal does keep.
         </p>
@@ -50,10 +51,10 @@ import { CodeSample } from '../../lesson/code-sample';
       <section>
         <h3>When a bus is a problem</h3>
         <p>
-          Follow one event through many publishers and readers and the page becomes hard to follow.
-          Keep a bus small, let one place publish, and when one parent asks one child for one thing,
-          pass it directly. The gain here is the parts the sender does not have to know; if you do
-          not need that, do not add the service.
+          With many publishers and readers it is hard to follow where an event comes from and what
+          happens next. Keep a bus small and let one place publish. When a parent asks one child for
+          one thing, do it directly. What you gain from the event is that the sender does not have
+          to know who listens; if you do not need that, do not add the service.
         </p>
       </section>
 

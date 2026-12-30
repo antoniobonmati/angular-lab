@@ -1,13 +1,13 @@
 <app-experiment
-  question="Three orders are paid, but one paid event arrives twice. How many paid orders does the page count?"
+  question="How many paid orders does the page count when three orders are paid and one paid event arrives twice?"
   [choices]="[2, 3, 4]"
   [(choice)]="guess"
   (run)="run()"
 >
   <div setup>
     <p class="intro">
-      The page counts every <code>order-paid</code> event the stream brings. In this demo the server
-      plays one that cannot be sure what the page received: after a drop it sends its last event
+      The page counts every <code>order-paid</code> event the stream brings. The demo server acts
+      like one that is in doubt about what the page received: after a drop it sends its last event
       again.
     </p>
     <app-code-sample [code]="withoutCode" mark="counted +" />
@@ -30,7 +30,13 @@
         <app-payments [dedupe]="dedupe()" />
       }
     </div>
-    <p class="note">The count comes from the events the page heard, repeats included.</p>
+    <p class="note">
+      @if (dedupe()) {
+        A repeat is listed, but not counted.
+      } @else {
+        Every event in the list is counted, repeats included.
+      }
+    </p>
   </div>
 
   @if (result(); as result) {
@@ -44,15 +50,17 @@
       </h2>
       @if (result.dedupe) {
         <p>
-          The page kept the last id it had seen and ignored the copy. Three orders, three counts. A
-          server may repeat an event; the page makes the repeat harmless. Turn the switch off to see
-          the count without that check.
+          The page kept the highest id it had counted and ignored the copy. It heard
+          {{ result.heard }} paid events and counted {{ result.counted }}. A server may repeat an
+          event; this check makes the repeat harmless. Turn the switch off to see the count without
+          it.
         </p>
       } @else {
         <p>
-          The server sent order 2's paid event again after the drop, and the page counted it twice.
-          Without ids it cannot tell a repeat from a new event. Turn the switch on, and let the page
-          ignore ids it has already seen.
+          The server sent order 2's paid event again after the drop, and the page counted it again:
+          {{ result.counted }} for three paid orders. The event carried the same id as before, and
+          the page did not look at it. Turn the switch on, and let the page ignore ids it has
+          already seen.
         </p>
       }
     </div>
@@ -61,15 +69,15 @@
 
 <section class="code" aria-labelledby="code-title">
   <h2 id="code-title">The code behind it</h2>
-  <p class="intro">Counting without the check is what the setup shows; the repeat is the result.</p>
+  <p class="intro">The same listener, now with the check. <code>lastSeen</code> starts at 0.</p>
   <app-code-sample
     code="events.addEventListener('order-paid', (event) => {
-  // The stream gave the event an id, and the page saw it before.
-  if (event.lastEventId === this.lastSeen) return;
-  this.lastSeen = event.lastEventId;
+  const id = Number(event.lastEventId);
+  if (id <= this.lastSeen) return; // this id was counted already
+  this.lastSeen = id;
   this.counted.update((counted) => counted + 1);
 });"
-    mark="lastEventId === this.lastSeen"
+    mark="id <= this.lastSeen"
   />
 </section>
 
@@ -80,14 +88,17 @@
     <p>
       In your own project, start the practice server:
       <a routerLink="/learn/live-data/let-the-server-speak-first">Let the server speak first</a>
-      shows it in full. Count the paid orders live, and make the count safe: keep the last seen id
-      in the service, and ignore an event whose id you have already counted. Prove the check with a
-      test that sends the same paid event twice.
+      shows it in full. Count the <code>order-paid</code> events of
+      <code>http://localhost:4300/orders/stream</code>. Keep the highest id you have counted,
+      starting at 0, and ignore an event whose id is not higher. This needs ids that are numbers and
+      only grow: when you restart <code>server.mjs</code>, its ids start again at 1, so reload the
+      page. The server does not repeat an event by itself, so add a button that hands the last paid
+      event to the same check again.
     </p>
   </ng-container>
   <ng-container done-when>
-    The page counts each paid order once as the events arrive. In the test, the second copy of the
-    paid event changes nothing.
+    The count goes up by one every six seconds, when an order is paid. Press the button: the count
+    does not change. Take the check out and press it again: the count goes up.
   </ng-container>
   <ng-container solution>
     <app-code-sample [code]="paidCountCode" mark="lastSeen" />

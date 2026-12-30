@@ -1,5 +1,5 @@
 <app-experiment
-  question="Three orders are placed, paid and shipped. How many shipped orders does the page show at the end?"
+  question="How many shipped orders does the page show after three orders are placed, paid and shipped?"
   [choices]="[1, 2, 3]"
   [(choice)]="guess"
   (run)="run()"
@@ -42,14 +42,16 @@
       </h2>
       @if (result.leftOut) {
         <p>
-          The page never heard that order 2 shipped, so its state still says paid. Events are all it
-          knows. A page that builds its state from events is exactly as good as the events it
-          received. Turn the switch off to send every event.
+          The page never heard that order 2 shipped, so it counts one shipped less:
+          {{ result.paid }} paid, {{ result.shipped }} shipped. Events are all it knows: its state
+          can only be as complete as the events it received. Turn the switch off to send every
+          event.
         </p>
       } @else {
         <p>
-          Nine events arrived, three for each order, and the state counts them: three shipped. Now
-          turn the switch on, and leave one event out on the way.
+          {{ result.heard }} events arrived, and the state counts them: {{ result.placed }} placed,
+          {{ result.paid }} paid and {{ result.shipped }} shipped. Now turn the switch on, and leave
+          one event out on the way.
         </p>
       }
     </div>
@@ -69,14 +71,16 @@
     <p>
       In your own project, start the practice server:
       <a routerLink="/learn/live-data/let-the-server-speak-first">Let the server speak first</a>
-      shows it in full. Connect to <code>/orders/stream</code> with an <code>EventSource</code>, and
-      keep one state object in a service: for every event, a new state with one counter increased.
-      Show the counters, and derive one number with <code>computed()</code>.
+      shows it in full. Connect to <code>http://localhost:4300/orders/stream</code> with an
+      <code>EventSource</code>, and keep one state object in a service: each event gives a new state
+      with one counter increased. Orders are already under way when your page connects, so count
+      only the orders it saw placed: ignore a payment or a shipment of any other. Show the counters,
+      and derive the number of orders on their way with <code>computed()</code>.
     </p>
   </ng-container>
   <ng-container done-when>
-    Placed, paid and shipped climb as the server sends its events, and the page never reloads. The
-    number you derived moves on its own as the counters change.
+    Placed, paid and shipped climb as the server sends its events, without reloading the page, and
+    the number on their way is never below 0.
   </ng-container>
   <ng-container solution>
     <app-code-sample [code]="ordersStateCode" mark="reduce(" />
