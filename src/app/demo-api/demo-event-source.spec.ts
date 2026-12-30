@@ -110,6 +110,17 @@ describe('DemoEventServer', () => {
     expect([server.requests(), server.open()]).toEqual([1, 0]);
   });
 
+  it('has no open connection after dropping one while it accepts it', () => {
+    const server = new DemoEventServer(({ drop }) => drop());
+    const heard = listen(server.connect());
+
+    vi.advanceTimersByTime(0);
+
+    expect([server.requests(), server.open()]).toEqual([1, 0]);
+    expect(heard).toEqual(['error 0']);
+    server.close();
+  });
+
   it('delivers nothing after close(), even in the middle of a chunk', () => {
     const server = new DemoEventServer();
     const source = server.connect();

@@ -124,7 +124,8 @@ id. A browser test compares it with the real `EventSource`.
 
 ```ts
 const server = new DemoEventServer(({ lastEventId, send }) => send('data: hello\n\n'));
-const source = server.connect('/api/orders'); // an EventSource
+const source = server.connect('/api/orders'); // an EventSource; it opens a moment later, as a real one
+// once it is open:
 server.send('id: 1\nevent: order-paid\ndata: {"order":1}\n\n'); // to every connection
 server.drop(); // the page connects again after a second, or after the `retry:` it was sent
 server.close(); // when the lesson goes away

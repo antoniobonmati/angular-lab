@@ -93,10 +93,12 @@ export class DemoEventServer {
     const page = new DemoEventSource(url, this.retry, {
       request: (connection) => {
         this.requestCount.update((count) => count + 1);
-        if (this.accept(connection) === false) return false;
+        // Counted before it is accepted: accept() may drop it at once.
         this.connections.add(connection);
+        const accepted = this.accept(connection) !== false;
+        if (!accepted) this.connections.delete(connection);
         this.openCount.set(this.connections.size);
-        return true;
+        return accepted;
       },
       ended: (connection) => {
         this.connections.delete(connection);
