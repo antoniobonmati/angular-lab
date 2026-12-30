@@ -1,0 +1,92 @@
+<app-experiment
+  question="Three parts of the page show the same live orders. How many connections to the stream do they open?"
+  [choices]="[1, 2, 3]"
+  [(choice)]="guess"
+  (run)="run()"
+>
+  <div setup>
+    <p class="intro">
+      Three readers want the same events: the last event, the orders placed, and the orders paid.
+      Each one can open the stream itself, or they can all read one feed in a service.
+    </p>
+    <label class="switch blue">
+      <input #box type="checkbox" [checked]="shared()" (change)="setShared(box.checked)" />
+      <span>Share one connection in a service</span>
+    </label>
+  </div>
+
+  <div stage>
+    @if (!running()) {
+      <ul class="plan">
+        <li>The readers connect</li>
+        <li>Order 1 is placed and paid, then order 2</li>
+      </ul>
+    }
+    <div class="demo">
+      @for (current of [round()]; track current) {
+        <app-readers [shared]="shared()" />
+      }
+    </div>
+    <p class="note">Requests to the stream: {{ requests() }} · Open now: {{ open() }}.</p>
+  </div>
+
+  @if (result(); as result) {
+    <div class="answer rise">
+      <h2>
+        @if (result.guess === result.requests) {
+          Right: {{ result.requests }}.
+        } @else {
+          You said {{ result.guess }}. It was {{ result.requests }}.
+        }
+      </h2>
+      @if (result.shared) {
+        <p>
+          One connection, opened by the feed service. All three readers read its signals, and the
+          server sent every event once. Now turn the switch off, and let each reader connect by
+          itself.
+        </p>
+      } @else {
+        <p>
+          Three connections, one per reader. The data is the same, the requests are not: the server
+          sent every event three times, and a fourth reader would open a fourth connection. Turn the
+          switch on to share one.
+        </p>
+      }
+    </div>
+  }
+</app-experiment>
+
+<section class="code" aria-labelledby="code-title">
+  <h2 id="code-title">The code behind it</h2>
+  <div class="pair">
+    <div>
+      <h3>Each reader connects by itself</h3>
+      <app-code-sample [code]="ownCode" mark="new EventSource" />
+    </div>
+    <div>
+      <h3>One connection, in a service</h3>
+      <app-code-sample [code]="feedCode" mark="connect()" />
+    </div>
+  </div>
+</section>
+
+<app-in-depth />
+
+<app-build-it>
+  <ng-container task>
+    <p>
+      In your own project, start the practice server:
+      <a routerLink="/learn/live-data/let-the-server-speak-first">Let the server speak first</a>
+      shows it in full. Make an <code>OrdersFeed</code> service that opens one connection to
+      <code>/orders/stream</code> and holds what it hears in signals. Show the events in three
+      components that inject the service. Then open the Network tab of the browser tools.
+    </p>
+  </ng-container>
+  <ng-container done-when>
+    The Network tab shows one request to <code>/orders/stream</code> while three places on the page
+    update.
+  </ng-container>
+  <ng-container solution>
+    <app-code-sample [code]="ordersFeedCode" mark="listen()" />
+  </ng-container>
+</app-build-it>

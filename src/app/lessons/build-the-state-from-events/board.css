@@ -1,0 +1,15 @@
+dl {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+}
+
+dt {
+  color: var(--soft);
+}
+
+dd {
+  margin: 0 0 10px;
+  font-size: 1.5rem;
+  font-weight: 700;
+}

@@ -471,13 +471,38 @@ export const DEEP_KNOWLEDGE: Level = {
           title: 'Event-driven Angular',
           question: 'Who needs to know that it happened?',
           lessons: [
-            { slug: 'say-what-happened', title: 'Say what happened, not what to do' },
-            { slug: 'build-the-state-from-events', title: 'Build the state from events' },
+            {
+              slug: 'say-what-happened',
+              title: 'Say what happened, not what to do',
+              load: () =>
+                import('../lessons/say-what-happened/say-what-happened').then(
+                  (m) => m.SayWhatHappened,
+                ),
+            },
+            {
+              slug: 'build-the-state-from-events',
+              title: 'Build the state from events',
+              load: () =>
+                import('../lessons/build-the-state-from-events/build-the-state-from-events').then(
+                  (m) => m.BuildTheStateFromEvents,
+                ),
+            },
             {
               slug: 'one-connection-many-readers',
               title: 'One connection, many readers',
+              load: () =>
+                import('../lessons/one-connection-many-readers/one-connection-many-readers').then(
+                  (m) => m.OneConnectionManyReaders,
+                ),
             },
-            { slug: 'the-same-event-twice', title: 'The same event twice' },
+            {
+              slug: 'the-same-event-twice',
+              title: 'The same event twice',
+              load: () =>
+                import('../lessons/the-same-event-twice/the-same-event-twice').then(
+                  (m) => m.TheSameEventTwice,
+                ),
+            },
           ],
         },
       ],
